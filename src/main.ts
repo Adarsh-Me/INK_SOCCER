@@ -15,6 +15,7 @@ import { Fx } from './fx/fx';
 import { HEX, SUN_DIR, PAL } from './render/palette';
 import { applyCel, createCelMaterial, updateCelGlobals } from './render/celMaterial';
 import { createSky } from './render/sky';
+import { SprintPuffs } from './render/puffs';
 import { makeBallTexture, makeBlobTexture, makeGlowTexture } from './render/textures';
 import { buildWorld } from './world/world';
 import { createPlayerMesh } from './players/playerMesh';
@@ -317,6 +318,8 @@ function projectToScreen(pos: THREE.Vector3, yOff:number){
   return { x: (_proj.x*0.5+0.5)*window.innerWidth, y: (-_proj.y*0.5+0.5)*window.innerHeight };
 }
 let runPhases = players.map(()=>0);
+const sprintPuffs = new SprintPuffs();
+scene.add(sprintPuffs.mesh);
 const renderPosX = players.map(p=>p.pos.x); const renderPosZ = players.map(p=>p.pos.z);
 
 function renderFrame(dt:number, alpha:number, t:number){
@@ -363,6 +366,7 @@ function renderFrame(dt:number, alpha:number, t:number){
       sliding: p.slideTimer>0, stunned: p.stunTimer>0, celebrate,
       hasBall: p.hasBall, idleT: t + i*1.7, jumpT: p.jumpT, sprintBlend: p.sprintBlend, diveT: p.diveT, diveDir: p.diveDir, heldBall: ball.inHands && ball.ownerId===i, ready: p.role==='gk' && phase==='play' && !p.hasBall && p.speed<2.5,
     });
+    sprintPuffs.updatePlayer(i, dt, _rp.x, _rp.z, hd, p.speed, p.sprintBlend ?? 0, runPhases[i], p.slideTimer > 0);
     // blob + ring
     const bl = playerBlobs[i];
     bl.position.set(_rp.x + shadowOff.x*0.35, 0.02, _rp.z + shadowOff.z*0.35);
@@ -380,6 +384,7 @@ function renderFrame(dt:number, alpha:number, t:number){
       }
     }
   }
+  sprintPuffs.update(dt);
   // ball
   _bp.lerpVectors(ball.prevPos, ball.pos, alpha);
   ballMesh.position.copy(_bp); ballMesh.position.y += (1.32-1)*CONFIG.ball.radius;
