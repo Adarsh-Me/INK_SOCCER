@@ -1,0 +1,22 @@
+{
+  "name": "ink-striker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "INK STRIKER — cel-shaded arcade soccer on a snowy dusk pitch. Zero external assets, everything generated in code.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "shots": "node harness/capture.mjs",
+    "probe": "node harness/probe.mjs"
+  },
+  "dependencies": { "three": "^0.185.1" },
+  "devDependencies": {
+    "@types/three": "^0.185.1",
+    "playwright": "^1.62.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.2.0"
+  }
+}

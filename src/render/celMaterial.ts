@@ -1,0 +1,388 @@
+/**
+ * Cel material factory — the one material every solid surface in INK STRIKER
+ * is built from. Custom ShaderMaterial (GLSL1 style, three converts it for
+ * WebGL2), ending each fragment with tonemapping + colorspace includes.
+ *
+ * Look:
+ *  - 3-4 hard ramp bands on half-lambert NdotL, edges anti-aliased with fwidth
+ *  - shadow band shifted chromatically toward violetShadow (never to black)
+ *  - banded specular (hard step on pow(NdotH)) and a stepped fresnel rim
+ *  - quantised 4-plateau fog by camera distance (near 35, far 260;
+ *    strengths 0 / 0.22 / 0.50 / 0.82 toward skyHorizon) — stacked-paper depth
+ *
+ * Instancing: the vertex shader guards instanceMatrix with USE_INSTANCING for
+ * both the main pass and the outline hull, so a material works unchanged on
+ * Mesh and InstancedMesh. Camera position comes from three's built-in
+ * cameraPosition uniform in the fragment shader.
+ *
+ * Usage is deliberately trivial:
+ *   applyCel(mesh, { color: HEX.teamBlue, outlinePx: 2.4, rimStrength: 0.5 });
+ *   applyCel(pitchMesh, { map: makePitchTexture(), fog: true });
+ *   createCelMaterial({ color: HEX.pine, unlit: true });
+ *
+ * Ramp option: either explicit band colours shadow->lit as hex numbers
+ * (3 or 4 entries, taken from HEX/PAL authoring), or scalar multipliers
+ * 0..1 of the base color (auto-detected when every entry is <= 1; each
+ * multiplier is floored so a band can never crush to black). With no ramp,
+ * bands are derived from the base color, leaning toward violetShadow.
+ */
+
+import * as THREE from 'three';
+import { HEX, PAL, SUN_DIR } from './palette';
+
+export interface CelOptions {
+  color?: number;
+  ramp?: number[];
+  outlinePx?: number;
+  rimStrength?: number;
+  rimColor?: number;
+  specStrength?: number;
+  specPower?: number;
+  map?: THREE.Texture | null;
+  fog?: boolean;
+  transparent?: boolean;
+  opacity?: number;
+  side?: THREE.Side;
+  unlit?: boolean;
+  alphaTest?: number;
+  depthWrite?: boolean;
+}
+
+// ── Shared uniforms (one object per name, referenced by every material) ──────
+const shared = {
+  uSunDir: { value: SUN_DIR.clone() },
+  uTanFov: { value: Math.tan(THREE.MathUtils.degToRad(29)) },
+  uViewportH: { value: 800 },
+  uTime: { value: 0 },
+  uVioletShadow: { value: PAL.violetShadow.clone() },
+  uFogColor: { value: PAL.skyHorizon.clone() },
+};
+
+/** 1x1 white texture bound when a material has no map (keeps the sampler valid). */
+const WHITE_TEX = ((): THREE.Texture => {
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+})();
+
+const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+
+/**
+ * Build the 4-entry band ladder (shadow -> lit) plus the count actually used.
+ * Entry colors are linear-working-space THREE.Color (plain new Color(hex)).
+ */
+function buildRamp(baseHex: number, rampOpt: number[] | undefined): { colors: THREE.Color[]; count: number } {
+  const base = new THREE.Color(baseHex);
+  const violet = PAL.violetShadow;
+  const derived = (): THREE.Color[] => {
+    const b0 = base.clone().lerp(violet, 0.62).multiplyScalar(0.52).add(violet.clone().multiplyScalar(0.12));
+    const b1 = base.clone().lerp(violet, 0.30).multiplyScalar(0.78);
+    const b2 = base.clone().lerp(PAL.sun, 0.03);
+    const b3 = base.clone().lerp(PAL.sun, 0.10).multiplyScalar(1.0);
+    return [b0, b1, b2, b3];
+  };
+
+  if (!rampOpt || rampOpt.length === 0) return { colors: derived(), count: 4 };
+
+  // Scalar-multiplier form: every entry in 0..1 (hex colours are >> 1).
+  const isMultiplier = rampOpt.every((v) => v <= 1 && v >= 0);
+  if (isMultiplier) {
+    const cols = derived().map((c, i) => {
+      const m = rampOpt[Math.min(i, rampOpt.length - 1)] ?? 1;
+      return base.clone().multiplyScalar(Math.max(m, 0.14));
+    });
+    return { colors: cols, count: Math.min(Math.max(rampOpt.length, 1), 4) };
+  }
+
+  // Explicit hex bands, shadow -> lit.
+  const hexes = rampOpt.slice(0, 4);
+  const cols = hexes.map((h) => new THREE.Color(h));
+  const d = derived();
+  while (cols.length < 4) {
+    // Pad missing bands: darker derived shades at the front, a sun-warmed
+    // copy of the last supplied band at the top.
+    if (cols.length < 3) cols.unshift(d[cols.length].clone());
+    else cols.push(cols[cols.length - 1].clone().lerp(PAL.sun, 0.35));
+  }
+  return { colors: cols, count: Math.min(Math.max(hexes.length, 1), 4) };
+}
+
+// ── Shaders ───────────────────────────────────────────────────────────────────
+
+const VERT_MAIN = /* glsl */ `
+varying vec3 vNormalW;
+varying vec3 vWorldPos;
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  vec4 worldPos = vec4(position, 1.0);
+  vec3 objNormal = normal;
+  #ifdef USE_INSTANCING
+    worldPos = instanceMatrix * worldPos;
+    objNormal = mat3(instanceMatrix) * objNormal;
+  #endif
+  worldPos = modelMatrix * worldPos;
+  vWorldPos = worldPos.xyz;
+  vNormalW = normalize(mat3(modelMatrix) * objNormal);
+  gl_Position = projectionMatrix * viewMatrix * worldPos;
+}
+`;
+
+const FRAG_MAIN = /* glsl */ `
+uniform vec3 uColor;
+uniform vec3 uRamp[4];
+uniform int uRampCount;
+uniform vec3 uSunDir;
+uniform vec3 uVioletShadow;
+uniform vec3 uFogColor;
+uniform vec3 uRimColor;
+uniform float uRimStrength;
+uniform float uRimPower;
+uniform vec3 uSpecColor;
+uniform float uSpecStrength;
+uniform float uSpecPower;
+uniform sampler2D uMap;
+uniform float uHasMap;
+uniform float uOpacity;
+uniform float uAlphaTest;
+uniform float uUnlit;
+uniform float uFogEnabled;
+
+varying vec3 vNormalW;
+varying vec3 vWorldPos;
+varying vec2 vUv;
+
+float celLuma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+
+void main() {
+  vec3 texRgb = vec3(1.0);
+  float texA = 1.0;
+  if (uHasMap > 0.5) {
+    vec4 tx = texture2D(uMap, vUv);
+    texRgb = tx.rgb;
+    texA = tx.a;
+  }
+  float alpha = uOpacity * texA;
+  if (uAlphaTest > 0.001 && alpha < uAlphaTest) discard;
+
+  vec3 N = normalize(vNormalW);
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  vec3 lit = uColor;
+
+  if (uUnlit < 0.5) {
+    // Half-lambert: terminator pushed past geometric so the lit band owns
+    // most of the form and the shadow bands read as a drawn wedge.
+    float ndl = dot(N, uSunDir) * 0.5 + 0.5;
+    float aa = max(fwidth(ndl), 0.0015);
+
+    float t1; float t2; float t3;
+    if (uRampCount >= 4) { t1 = 0.30; t2 = 0.56; t3 = 0.84; }
+    else { t1 = 0.36; t2 = 0.66; t3 = 2.0; }
+
+    vec3 band = uRamp[0];
+    band = mix(band, uRamp[1], smoothstep(t1 - aa, t1 + aa, ndl));
+    band = mix(band, uRamp[2], smoothstep(t2 - aa, t2 + aa, ndl));
+    if (uRampCount >= 4) band = mix(band, uRamp[3], smoothstep(t3 - aa, t3 + aa, ndl));
+
+    // Chromatic shadow: lean the dark band toward violetShadow at the
+    // band's own luminance, so shadow shifts hue instead of crushing.
+    float shAmt = 1.0 - smoothstep(t1 - aa, t1 + aa, ndl);
+    float bl = max(celLuma(band), 0.001);
+    float vl = max(celLuma(uVioletShadow), 0.001);
+    band = mix(band, uVioletShadow * (bl / vl), shAmt * 0.45);
+
+    lit = band * texRgb;
+
+    // Banded specular: a drawn highlight shape, hard steps on pow(NdotH).
+    if (uSpecStrength > 0.001) {
+      vec3 H = normalize(uSunDir + V);
+      float sp = pow(max(dot(N, H), 0.0), uSpecPower);
+      float saa = max(fwidth(sp), 0.002);
+      float core = smoothstep(0.38 - saa, 0.38 + saa, sp);
+      float shoulder = smoothstep(0.12 - saa, 0.12 + saa, sp) * 0.30;
+      lit += uSpecColor * uSpecStrength * clamp(core + shoulder, 0.0, 1.0);
+    }
+
+    // Stepped fresnel rim.
+    if (uRimStrength > 0.001) {
+      float fres = 1.0 - max(dot(N, V), 0.0);
+      float rp = pow(fres, uRimPower);
+      float raa = max(fwidth(rp), 0.002);
+      float rimBand = smoothstep(0.40 - raa, 0.40 + raa, rp);
+      lit += uRimColor * rimBand * uRimStrength;
+    }
+  } else {
+    lit = uColor * texRgb;
+  }
+
+  // Quantised fog: four flat plateaus by camera distance. Plateau 0 is
+  // exactly zero so nothing near the lens gets hazed. The fog colour warms
+  // slightly on the sun side of the view.
+  if (uFogEnabled > 0.5) {
+    vec3 toFrag = vWorldPos - cameraPosition;
+    float dist = length(toFrag);
+    float ft = clamp((dist - 35.0) / (260.0 - 35.0), 0.0, 1.0);
+    float amt = 0.0;
+    amt = mix(amt, 0.22, step(0.30, ft));
+    amt = mix(amt, 0.50, step(0.60, ft));
+    amt = mix(amt, 0.82, step(0.88, ft));
+    float sunSide = pow(max(dot(normalize(toFrag), uSunDir), 0.0), 3.0);
+    vec3 fogCol = mix(uFogColor, uFogColor * 1.18 + vec3(0.06, 0.02, 0.0), sunSide * 0.35);
+    lit = mix(lit, fogCol, amt);
+  }
+
+  gl_FragColor = vec4(lit, alpha);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+const VERT_OUTLINE = /* glsl */ `
+uniform float uOutlinePx;
+uniform float uTanFov;
+uniform float uViewportH;
+
+void main() {
+  vec4 worldPos = vec4(position, 1.0);
+  vec3 objNormal = normal;
+  #ifdef USE_INSTANCING
+    worldPos = instanceMatrix * worldPos;
+    objNormal = mat3(instanceMatrix) * objNormal;
+  #endif
+  worldPos = modelMatrix * worldPos;
+  vec3 worldNormal = normalize(mat3(modelMatrix) * objNormal);
+
+  // Push along the normal by a constant number of screen pixels:
+  // unitsPerPixel = 2 * depth * tan(fov/2) / viewportHeight.
+  vec4 mvPosition = viewMatrix * worldPos;
+  float depth = max(-mvPosition.z, 0.001);
+  float unitsPerPixel = 2.0 * depth * uTanFov / max(uViewportH, 1.0);
+  vec3 displaced = worldPos.xyz + worldNormal * (uOutlinePx * unitsPerPixel);
+
+  gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
+}
+`;
+
+const FRAG_OUTLINE = /* glsl */ `
+uniform vec3 uColor;
+uniform float uOpacity;
+
+void main() {
+  gl_FragColor = vec4(uColor, uOpacity);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+// ── Factory ───────────────────────────────────────────────────────────────────
+
+export function createCelMaterial(opts: CelOptions = {}): THREE.ShaderMaterial {
+  const colorHex = opts.color ?? HEX.white;
+  const base = new THREE.Color(colorHex);
+  const ramp = buildRamp(colorHex, opts.ramp);
+
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT_MAIN,
+    fragmentShader: FRAG_MAIN,
+    uniforms: {
+      uSunDir: shared.uSunDir,
+      uVioletShadow: shared.uVioletShadow,
+      uFogColor: shared.uFogColor,
+      uColor: { value: base },
+      uRamp: { value: ramp.colors },
+      uRampCount: { value: ramp.count },
+      uRimColor: { value: new THREE.Color(opts.rimColor ?? HEX.sun) },
+      uRimStrength: { value: clamp01(opts.rimStrength ?? 0) },
+      uRimPower: { value: 3.0 },
+      uSpecColor: { value: PAL.sun.clone() },
+      uSpecStrength: { value: clamp01(opts.specStrength ?? 0.2) },
+      uSpecPower: { value: Math.max(opts.specPower ?? 28, 1) },
+      uMap: { value: opts.map ?? WHITE_TEX },
+      uHasMap: { value: opts.map ? 1 : 0 },
+      uOpacity: { value: clamp01(opts.opacity ?? 1) },
+      uAlphaTest: { value: opts.alphaTest ?? 0 },
+      uUnlit: { value: opts.unlit ? 1 : 0 },
+      uFogEnabled: { value: (opts.fog ?? true) ? 1 : 0 },
+    },
+    side: opts.side ?? THREE.FrontSide,
+    transparent: opts.transparent ?? false,
+    depthWrite: opts.depthWrite ?? !(opts.transparent ?? false),
+  });
+  return mat;
+}
+
+function createOutlineMaterial(outlinePx: number, opts: CelOptions): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader: VERT_OUTLINE,
+    fragmentShader: FRAG_OUTLINE,
+    uniforms: {
+      uTanFov: shared.uTanFov,
+      uViewportH: shared.uViewportH,
+      uOutlinePx: { value: Math.max(outlinePx, 0) },
+      uColor: { value: PAL.ink.clone() },
+      uOpacity: { value: clamp01(opts.opacity ?? 1) },
+    },
+    side: THREE.BackSide,
+    transparent: opts.transparent ?? false,
+    depthWrite: opts.transparent ? false : (opts.depthWrite ?? true),
+  });
+}
+
+/**
+ * Assign the cel material to a mesh and, when outlinePx > 0, add an inverted
+ * hull outline child sharing the same geometry (BackSide, ink, pushed along
+ * the normal by a constant screen-pixel width). Re-applying replaces any
+ * previous outline child. Returns the main material.
+ *
+ * userData: the mesh gets `userData.cel` = main material; the outline child
+ * gets `userData.skipOutline = true` (so traversals/raycast code can ignore
+ * it) and its raycast is disabled.
+ */
+export function applyCel(mesh: THREE.Mesh, opts: CelOptions = {}): THREE.ShaderMaterial {
+  const mat = createCelMaterial(opts);
+  mesh.material = mat;
+  mesh.userData.cel = mat;
+
+  // Remove a previous outline child (re-apply must not stack hulls).
+  const stale: THREE.Object3D[] = [];
+  for (const child of mesh.children) {
+    if (child.userData.isCelOutline) stale.push(child);
+  }
+  for (const child of stale) mesh.remove(child);
+
+  const px = opts.outlinePx ?? 0;
+  mesh.userData.outlinePx = px;
+  if (px > 0) {
+    const outlineMat = createOutlineMaterial(px, opts);
+    let outline: THREE.Mesh;
+    if (mesh instanceof THREE.InstancedMesh) {
+      const inst = new THREE.InstancedMesh(mesh.geometry, outlineMat, mesh.count);
+      inst.instanceMatrix = mesh.instanceMatrix; // SHARE attribute: placements set after applyCel must move the hull too
+      inst.frustumCulled = mesh.frustumCulled;
+      outline = inst;
+    } else {
+      outline = new THREE.Mesh(mesh.geometry, outlineMat);
+      outline.frustumCulled = mesh.frustumCulled;
+    }
+    outline.name = mesh.name ? mesh.name + '_outline' : 'cel_outline';
+    outline.userData.isCelOutline = true;
+    outline.userData.skipOutline = true;
+    outline.userData.cel = mat;
+    outline.raycast = () => {};
+    mesh.add(outline);
+  }
+  return mat;
+}
+
+/**
+ * Per-frame global update: sun direction, outline pixel scale and time.
+ * Camera position is read from three's built-in cameraPosition in shaders,
+ * so only fov / viewport height / time need pushing here.
+ */
+export function updateCelGlobals(camera: THREE.PerspectiveCamera, viewportHeightPx: number, time: number): void {
+  shared.uTime.value = time;
+  shared.uViewportH.value = Math.max(viewportHeightPx, 1);
+  shared.uTanFov.value = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+  shared.uSunDir.value.copy(SUN_DIR);
+}
