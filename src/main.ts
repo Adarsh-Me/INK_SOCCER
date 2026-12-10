@@ -353,7 +353,7 @@ function renderFrame(dt:number, alpha:number, t:number){
     if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0){
       const amp = 0.62*clamp01(p.speed/2.5)*(1+0.25*(p.sprintBlend??0));
       const stride = 2*0.82*Math.sin(Math.min(amp,1.35));
-      if (stride>0.06) runPhases[i] += dt*Math.min(22, Math.PI*p.speed/stride);
+      if (stride>0.06) runPhases[i] += dt*Math.min(36, Math.PI*p.speed/stride) // cadence must match ground speed or feet skate;
     }
     const celebrate = (phase==='goal' && p.team===match.scorerTeam) || (phase==='finished' && p.team===winner);
     rig.setPose({
