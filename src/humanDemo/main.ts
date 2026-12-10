@@ -196,7 +196,7 @@ function pose(t: number) {
   let bodyY = 0.95 + Math.abs(sinP) * 0.055 * s;
   body.position.y = bodyY;
   body.rotation.set(slide ? -0.95 * slide : 0, 0, slide ? 0.55 * slide : 0); // side-slide: diagonal recline + side roll (ref pose)
-  if (slide) body.position.y = mix(bodyY, 0.36, slide);
+  if (slide) body.position.y = mix(bodyY, 0.3, slide);
   torsoG.rotation.set(torsoX, sinP * 0.1 * s, sinP * 0.05 * s);
   pelvis.rotation.y = mix(sinP * 0.16 * s, 0.55, slide); // hips turn sideways into the slide
   headG.rotation.set(-torsoX * 0.55 + 0.7 * slide, 0.55 * slide, 0); // head up + turned toward travel/ball
@@ -207,21 +207,22 @@ function pose(t: number) {
     torsoG.rotation.y = mix(torsoG.rotation.y, -0.48, e); elbR = mix(elbR, -0.3, e); elbL = mix(elbL, -1.1, e);
   }
   if (slide) {
-    thighRx = mix(thighRx, -0.85, slide); kneeRx = mix(kneeRx, 0.03, slide);
-    thighLx = mix(thighLx, 0.7, slide); kneeLx = mix(kneeLx, 1.8, slide);
-    shRx = mix(shRx, 1.35, slide); shLx = mix(shLx, -0.55, slide); elbL = mix(elbL, -0.25, slide); elbR = mix(elbR, -0.05, slide);
+    thighLx = mix(thighLx, -0.25, slide); kneeLx = mix(kneeLx, 0.03, slide); // LEFT leg = top/extended tackling leg, foot just above ground
+    thighRx = mix(thighRx, -0.15, slide); kneeRx = mix(kneeRx, 2.45, slide); // RIGHT leg = tucked trailing leg, shin folded flat along ground
+    shRx = mix(shRx, 1.15, slide); shLx = mix(shLx, -0.55, slide); elbL = mix(elbL, -0.25, slide); elbR = mix(elbR, -1.0, slide);
     // chest turns sideways (facing the side camera), slight curl over the tackling leg
     torsoG.rotation.set(mix(torsoG.rotation.x, 0.18, slide), mix(torsoG.rotation.y, -0.55, slide), mix(torsoG.rotation.z, 0.3, slide));
   }
   legL.hip.rotation.set(thighLx, 0, 0.05); legR.hip.rotation.set(thighRx, 0, -0.05);
+  if (slide > 0) legR.hip.rotation.z = mix(legR.hip.rotation.z, -0.4, slide); // trail leg abducts out to the side, knee lifts clear of clipping
   legL.knee.rotation.set(kneeLx, 0, 0); legR.knee.rotation.set(kneeRx, 0, 0);
   // ankles: keep foot roughly flat, toe-off flicks at push-off
   legL.ank.rotation.set(-(thighLx + kneeLx) * 0.45 + bendL * 0.35 * s, 0, 0);
   legR.ank.rotation.set(-(thighRx + kneeRx) * 0.45 + bendR * 0.35 * s, 0, 0);
   if (slide > 0) {
     // tackling foot dorsiflexed (toe up, blocking the ball); trail foot tucked/pointed
-    legR.ank.rotation.x = mix(legR.ank.rotation.x, -0.55, slide);
-    legL.ank.rotation.x = mix(legL.ank.rotation.x, 0.75, slide);
+    legL.ank.rotation.x = mix(legL.ank.rotation.x, -0.55, slide);
+    legR.ank.rotation.x = mix(legR.ank.rotation.x, -0.35, slide); // trail toe pointed back along the shin
   }
   armL.sh.rotation.set(shLx, 0, 0.1); armR.sh.rotation.set(shRx, 0, -0.1);
   armL.el.rotation.set(elbL, 0, 0); armR.el.rotation.set(elbR, 0, 0);
@@ -249,6 +250,7 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize();
+(window as unknown as { __human?: unknown }).__human = { body, pelvis, legL, legR, armL, armR, headG };
 const VIEW = new URLSearchParams(location.search).get('view');
 const T0 = Number.parseFloat(new URLSearchParams(location.search).get('t') ?? '');
 renderer.setAnimationLoop(() => {
