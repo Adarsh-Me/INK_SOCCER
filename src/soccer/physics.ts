@@ -46,16 +46,17 @@ export function stepPlayerMotor(p: PlayerState, it: Intent, dt: number, canPlay:
   // smooth sprint ramp: cap eases up over ~0.45s instead of snapping to sprint speed
   p.sprintBlend = damp(p.sprintBlend, wantSprint? 1: 0, wantSprint? 1.8: 4.2, dt);
   let cap: number = C.topSpeed;
-  if(it.dribble) cap = C.dribbleSpeed; else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
+  if(it.dribble) cap = C.dribbleSpeed * (p.boostT > 0 ? C.dribbleBoostMul : 1); else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
   if(!canPlay) cap = 0;
 
-  // stamina
+  // stamina (boost drain first — shield boost burns stamina while active)
+  if(p.boostT > 0){ p.stamina = Math.max(0, p.stamina - C.boostDrain*dt); p.sinceSprint = 0; if(p.stamina <= 0.5) p.sprintLockout = true; }
   if(wantSprint){
     p.stamina = Math.max(0, p.stamina - C.sprintDrain*dt); p.sinceSprint = 0;
     if(p.stamina <= 0.5) p.sprintLockout = true;
-  } else if(p.sinceSprint > C.staminaDelay){
+  } else if(p.sinceSprint > C.staminaDelay && p.boostT <= 0){
     p.stamina = Math.min(100, p.stamina + C.staminaRegen*dt);
-    if(p.stamina > 22) p.sprintLockout = false;
+    if(p.stamina > 25) p.sprintLockout = false;
   }
 
   const inv = moveMag > 0.001 ? 1/Math.max(moveMag, 1e-5) : 0;
@@ -138,16 +139,18 @@ export function stepBall(b: BallState, dt:number): BallEvents {
     if(b.vel.y < 0){
       const impact = -b.vel.y;
       ev.bounceVol = clamp01(impact/14);
-      b.vel.y = impact > 1.1 ? impact*C.groundRestitution : 0;
-      b.vel.x *= C.groundTangentRetention; b.vel.z *= C.groundTangentRetention;
-      if(impact > 4) ev.saved = false; // (save detection handled in gameplay by proximity)
+      if(impact > 1.1){
+        b.vel.y = impact*C.groundRestitution;
+        b.vel.x *= C.groundTangentRetention; b.vel.z *= C.groundTangentRetention;
+      } else {
+        b.vel.y = 0; // roll contact: tangent retention applies per BOUNCE, not per step (would kill rolling balls at 120Hz)
+      }
     }
     if(b.vel.y === 0){
       const k = Math.exp(-C.rollFrictionExp*dt); b.vel.x*=k; b.vel.z*=k;
       if(Math.hypot(b.vel.x,b.vel.z) < 0.03){ b.vel.x=0; b.vel.z=0; }
     }
   }
-
   const gx = HALF_L, gw2 = P.goalWidth/2, gh = P.goalHeight;
   const inMouthX = Math.abs(b.pos.x) > gx && Math.abs(b.pos.x) < gx + P.goalDepth;
   const inMouthY = b.pos.y - r < gh && Math.abs(b.pos.z) < gw2;

@@ -426,6 +426,7 @@ export class AiController {
       this.shotAim.delete(p.id);
       p.wantShoot = false; p.wantTackle = false;
       if (hasBall) {
+        if (ball.inHands) { it.moveX = 0; it.moveZ = 0; it.sprint = false; return it; } // throw handled by GoalkeeperAI/gameplay
         const nd = this.nearestOppDist(players, p.team, p.pos.x, p.pos.z);
         if (nd < 2.5) {
           const mate = this.pickMostForwardMate(p, players, ball, s, false) ?? this.pickMostForwardMate(p, players, ball, s, true);
@@ -489,7 +490,7 @@ export class AiController {
       if (shotDest && (chargingAtEntry || releasedThisStep)) { destX = shotDest.x; destZ = shotDest.z; }
       p.destX = destX; p.destZ = destZ;
       if (releasedThisStep) this.shotAim.delete(p.id);
-      it.dribble = od < 4.2;
+      it.dribble = od < 4.2 || ((p.dribbleHoldT ?? 0) > 1.2 && od < 6 && p.shieldT <= 0 && p.shieldCd <= 0); // bait: hold dribble to bait a tackle -> shield
       this.moveToward(it, p, destX, destZ, 2.2, od > 7);
 
       if (tick && !chargingAtEntry && !releasedThisStep && p.slideTimer <= 0 && p.stunTimer <= 0) {
@@ -508,7 +509,9 @@ export class AiController {
           for (const q of players) {
             if (q.team === p.team && q.id !== p.id && requestTimeOf(q.id) > 0) requesterExists = true;
           }
-          if (od < A.passThreatDist || requesterExists) {
+          const closingSpeed = opp ? Math.max(0, ((p.pos.x-opp.pos.x)*opp.vel.x + (p.pos.z-opp.pos.z)*opp.vel.z) / Math.max(od, 0.001)) : 0;
+          const tThreat = opp ? od / Math.max(closingSpeed + 2, 1) : Infinity;
+          if (od < A.passThreatDist || tThreat < 0.55 || requesterExists) {
             const receiver = this.pickCarrierReceiver(p, players, ball, s, requestTimeOf);
             if (receiver) {
               const d = this.predictedDest(receiver, ball);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG, HALF_L, HALF_W } from '../core/config';
 import { clamp, clamp01 } from '../core/mathx';
 import type { BallState, Intent, PlayerState, TeamId } from '../core/types';
-import { GoalkeeperAI } from '../ai/GoalkeeperAI';
+import { GoalkeeperAI, chooseThrowTarget } from '../ai/GoalkeeperAI';
 import { collidePlayers, fwdOf, headingTo, stepBall, stepPlayerMotor } from './physics';
 
 export type GameEvent =
@@ -12,6 +12,7 @@ export type GameEvent =
   | { type:'lob'; playerId:number }
   | { type:'tackleStart'; playerId:number }
   | { type:'tackleWin'; playerId:number; victimId:number }
+  | { type:'tackleBlocked'; playerId:number }
   | { type:'steal'; playerId:number; fromId:number }
   | { type:'save'; playerId:number }
   | { type:'bounce'; vol:number; x:number; y:number; z:number }
@@ -29,17 +30,29 @@ export class Gameplay {
   private slideHitCd = new Map<string, number>();
   private requestT = new Map<number, number>();
   private pendingShots = new Map<number, { t:number; ax:number; az:number; power:number }>();
+  private pendingThrows = new Map<number, { t:number; dur:number; targetId:number }>();
+  private gkHold = new Map<number, number>();
 
-  reset(){ this.captureCd.clear(); this.slideHitCd.clear(); this.requestT.clear(); this.pendingShots.clear(); gkAI.reset(); }
+  reset(){ this.captureCd.clear(); this.slideHitCd.clear(); this.requestT.clear(); this.pendingShots.clear(); this.pendingThrows.clear(); this.gkHold.clear(); gkAI.reset(); }
   requestTime(id:number){ return this.requestT.get(id) ?? 0; }
 
   private distXZ(a:{x:number,z:number}, b:{x:number,z:number}){ return Math.hypot(a.x-b.x, a.z-b.z); }
   private canKickBall(p:PlayerState, ball:BallState){
     return (ball.ownerId===p.id || (this.distXZ(p.pos,ball.pos) < 1.35 && ball.pos.y < 1.15)) && p.stunTimer<=0 && p.slideTimer<=0;
   }
-  private releaseBall(ball:BallState, id:number){ ball.ownerId=-1; ball.lastTouchId=id; for(const f of [id]) void f; }
+  private releaseBall(ball:BallState, id:number){ ball.ownerId=-1; ball.inHands=false; ball.lastTouchId=id; for(const f of [id]) void f; }
 
   findPassTarget(p:PlayerState, players:PlayerState[], aimX:number, aimZ:number, specificId=-1): PlayerState | null {
+    if (p.id === 0 && specificId < 0) {
+      // human RMB/LMB pass: nearest teammate to the passer (predictable, spec)
+      let nb: PlayerState | null = null, nd = Infinity;
+      for (const q of players) {
+        if (q.team !== p.team || q.id === p.id) continue;
+        const d = Math.hypot(q.pos.x - p.pos.x, q.pos.z - p.pos.z);
+        if (d <= KC.passMaxDist + 6 && d < nd) { nd = d; nb = q; }
+      }
+      if (nb) return nb;
+    }
     let best: PlayerState|null=null, bestScore=-1e9;
     const al = Math.hypot(aimX,aimZ) || 1; const ax=aimX/al, az=aimZ/al;
     for(const m of players){
@@ -63,6 +76,27 @@ export class Gameplay {
     for(const [k,v] of this.captureCd){ const n=v-dt; if(n<=0) this.captureCd.delete(k); else this.captureCd.set(k,n); }
     for(const [k,v] of this.slideHitCd){ const n=v-dt; if(n<=0) this.slideHitCd.delete(k); else this.slideHitCd.set(k,n); }
 
+    // pending GK throws (charged by distance, released at contact)
+    for(const [pid, th] of this.pendingThrows){
+      if(!canPlay) continue;
+      th.t-=dt;
+      const pp=players[pid];
+      if(pp) pp.charge = clamp01(1 - th.t/th.dur);
+      if(th.t>0) continue;
+      this.pendingThrows.delete(pid);
+      if(!pp || ball.ownerId!==pid || !ball.inHands) continue;
+      const mate=players[th.targetId];
+      if(mate){
+        const dist=Math.hypot(mate.pos.x-ball.pos.x, mate.pos.z-ball.pos.z);
+        const flightT=clamp(dist/19,0.5,1.7);
+        const tx=mate.pos.x+mate.vel.x*flightT*0.8, tz=mate.pos.z+mate.vel.z*flightT*0.8;
+        ball.vel.set((tx-ball.pos.x)/flightT, (CONFIG.ball.radius-ball.pos.y)/flightT + 0.5*CONFIG.ball.gravity*flightT, (tz-ball.pos.z)/flightT);
+      }
+      ball.ownerId=-1; ball.inHands=false; ball.lastTouchId=pid;
+      this.captureCd.set(pid,0.4); this.gkHold.delete(pid); pp.charge=0; pp.kickAnim=0;
+      ev.push({type:'pass', playerId:pid});
+    }
+
     // pending shot execution at swing contact (~0.105s after release trigger)
     for(const [pid, sh] of this.pendingShots){
       if(!canPlay) continue; // frozen outside play (menu/countdown/goal): no phantom shots
@@ -78,6 +112,18 @@ export class Gameplay {
       ball.pos.x += sh.ax*0.3; ball.pos.z += sh.az*0.3;
       this.releaseBall(ball, pid); this.captureCd.set(pid, 0.3);
       ev.push({type:'shoot', playerId:pid, power:sh.power});
+    }
+
+    // dribble shield/boost state (all players incl bots): hold dribble 2s moving -> shield+boost
+    for(const p of players){
+      if(p.shieldCd>0) p.shieldCd-=dt;
+      if(p.boostT>0) p.boostT-=dt;
+      if(p.shieldT>0){ p.shieldT-=dt; if(p.shieldT<=0) p.shieldCd=CONFIG.player.dribbleShieldCd; }
+      const holding = canPlay && intents[p.id].dribble && ball.ownerId===p.id && p.speed>2 && p.stunTimer<=0 && p.slideTimer<=0;
+      if(holding && p.shieldT<=0 && p.shieldCd<=0 && p.boostT<=0){
+        p.dribbleHoldT+=dt;
+        if(p.dribbleHoldT>=CONFIG.player.dribbleShieldHold){ p.shieldT=CONFIG.player.dribbleShieldTime; p.boostT=CONFIG.player.dribbleShieldTime; p.dribbleHoldT=0; }
+      } else if(!holding) p.dribbleHoldT=0;
     }
 
     // ---- actions (before motors so tackles/kicks use current heading)
@@ -171,6 +217,12 @@ export class Gameplay {
         const ballClose = this.distXZ(p.pos,ball.pos) < 1.5 && ball.pos.y < 1.3;
         if(d < 1.15 || ballClose){
           this.slideHitCd.set(key, 0.7);
+          const immuneGuard = (o.shieldT>0 || (o.role==='gk' && ball.inHands)) && (ball.ownerId===o.id || ballClose);
+          if(immuneGuard){
+            p.stunTimer = Math.max(p.stunTimer, 0.35); p.slideTimer = 0; p.charge = 0;
+            ev.push({type:'tackleBlocked', playerId:p.id});
+            break;
+          }
           o.stunTimer = C.stunTime; o.charge=0;
           o.vel.x = p.slideDirX*6.5; o.vel.z = p.slideDirZ*6.5;
           const wonBall = ball.ownerId===o.id || ballClose;
@@ -187,7 +239,21 @@ export class Gameplay {
 
     collidePlayers(players);
 
-    // ---- GK jump + catch/deflect (high balls toward goal) ----
+        // GK in-hands hold: timed charged throw to best receiver (release guaranteed by the 5s deadline)
+    for(const p of players){
+      if(p.role!=='gk' || ball.ownerId!==p.id || !ball.inHands){ if(p.role==='gk') this.gkHold.delete(p.id); continue; }
+      const hold=(this.gkHold.get(p.id)??0)+dt; this.gkHold.set(p.id,hold);
+      if(this.pendingThrows.has(p.id) || !canPlay) continue;
+      const forced = hold >= CONFIG.player.gkHoldMax - 1.0;
+      if(hold > 0.25 || forced){
+        const dec = chooseThrowTarget(p, players, ball);
+        if(dec && (dec.score > 2.5 || forced)){
+          this.pendingThrows.set(p.id, { t: dec.charge, dur: dec.charge, targetId: dec.targetId });
+        }
+      }
+    }
+
+// ---- GK jump + catch/deflect (high balls toward goal) ----
     for(const p of players){
       p.jumpT += dt; p.diveT += dt;
       if(p.role!=='gk' || p.stunTimer>0 || ball.ownerId>=0) continue;
@@ -212,7 +278,7 @@ export class Gameplay {
         if(Math.hypot(ball.pos.x-cxp, ball.pos.z-czp) < 1.6){
           const bsx = ball.vel.length();
           if(bsx < 26){
-            ball.ownerId = p.id; ball.lastTouchId = p.id;
+            ball.inHands = true; ball.ownerId = p.id; ball.lastTouchId = p.id;
             ev.push({type:'save', playerId:p.id});
           } else {
             const away = -defSign;
@@ -225,7 +291,7 @@ export class Gameplay {
       if(p.jumpT<0.55 && hd<1.45 && ball.pos.y>0.3 && ball.pos.y<3.0){
         const bs = ball.vel.length();
         if(bs < 24){
-          ball.ownerId = p.id; ball.lastTouchId = p.id;
+          ball.inHands = true; ball.ownerId = p.id; ball.lastTouchId = p.id;
           ev.push({type:'save', playerId:p.id});
         } else {
           const away = -defSign;
@@ -255,8 +321,11 @@ export class Gameplay {
         const wasSpeed = bs;
         const prevOwner = ball.lastTouchId;
         const isGkSave = best.role==='gk' && wasSpeed > 8 && Math.abs(best.pos.x) > HALF_L-17;
-        if(bs < 9.5 || isGkSave){
-          ball.ownerId = best.id; ball.lastTouchId = best.id;
+        const relBs = Math.hypot(ball.vel.x-best.vel.x, ball.vel.z-best.vel.z);
+        const teammateOfPasser = ball.lastTouchId>=0 && ball.lastTouchId!==best.id && players[ball.lastTouchId].team===best.team;
+        const controllable = relBs < 13.5 || (teammateOfPasser && relBs < 17);
+        if(controllable || isGkSave){
+          ball.ownerId = best.id; ball.lastTouchId = best.id; if(best.role==='gk') ball.inHands = true;
           if(prevOwner>=0 && prevOwner!==best.id && players[prevOwner].team!==best.team) ev.push({type:'steal', playerId:best.id, fromId:prevOwner});
           if(isGkSave) ev.push({type:'save', playerId:best.id});
         } else {
@@ -270,6 +339,11 @@ export class Gameplay {
     }
     if(ball.ownerId>=0){
       const owner = players[ball.ownerId];
+      if(ball.inHands && owner.role==='gk'){
+        const gf=fwdOf(owner.heading);
+        ball.pos.set(owner.pos.x+gf.x*0.45, 1.05, owner.pos.z+gf.z*0.45);
+        ball.vel.copy(owner.vel);
+      } else {
       const it = intents[owner.id];
       const f = fwdOf(owner.heading);
       const touch = it.dribble ? 0.30 : 0.55 + Math.min(0.32, owner.speed*0.028);
@@ -285,6 +359,7 @@ export class Gameplay {
       _v.set((ball.pos.x-ox)/dt, (ball.pos.y-oy)/dt, (ball.pos.z-oz)/dt);
       ball.vel.copy(_v);
       // owner shoves loose... n/a
+      }
     } else {
       const be = stepBall(ball, dt);
       if(be.bounceVol > 0.04) ev.push({type:'bounce', vol:be.bounceVol, x:ball.pos.x, y:ball.pos.y, z:ball.pos.z});

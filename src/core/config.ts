@@ -14,9 +14,10 @@ export const CONFIG = {
     topSpeed: 8.2, sprintSpeed: 11.6, dribbleSpeed: 6.9, slideSpeed: 15.5,
     turnLow: 3.4, turnHigh: 1.9,      // rad/s heading chase, speed-blended
     frictionExp: 7.5,                // velocity damping when no input (1/s)
-    sprintDrain: 11, staminaRegen: 9, staminaDelay: 0.7,
+    sprintDrain: 17, staminaRegen: 28, staminaDelay: 1.0,
     dribbleTouch: 0.62,              // ball distance ahead while dribbling (m beyond contact)
     slideTime: 0.38, slideCooldown: 1.15, stunTime: 0.85,
+    dribbleShieldHold: 2.0, dribbleShieldTime: 2.5, dribbleShieldCd: 4.0, dribbleBoostMul: 1.25, boostDrain: 6, gkHoldMax: 5.0,
     kickCooldown: 0.32,
   },
   ball: {

@@ -77,6 +77,8 @@ try{
     __STRIKER__.reset(); __STRIKER__.setPhase('play');
     __STRIKER__.teleportPlayer(0,-20,0,Math.PI/2);
     __STRIKER__.teleportBall(-32,0.22,-16,0,0,0);
+    __STRIKER__.teleportPlayer(1,-65,-35,0); __STRIKER__.teleportPlayer(2,-65,35,0);
+    __STRIKER__.teleportPlayer(3,68,30,0); __STRIKER__.teleportPlayer(4,60,-32,0); __STRIKER__.teleportPlayer(5,65,32,0);
     __STRIKER__.setControls({moveX:1,moveZ:0,sprint:true});
     const yawOf = (s)=> Math.atan2(s.players[0].x-s.camera.x, s.players[0].z-s.camera.z);
     __STRIKER__.simulate(1.6);
@@ -141,6 +143,66 @@ try{
     __STRIKER__.simulate(2.2);
     const s = __STRIKER__.stats();
     return { pass: s.score[0]===0, detail:{phase:s.phase, score:s.score, owner:s.ball.owner} };
+  });
+  await run('stamina-drain-refill', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(0,-20,0,Math.PI/2);
+    __STRIKER__.teleportBall(-32,0.22,-16,0,0,0);
+    __STRIKER__.teleportPlayer(1,-65,-35,0); __STRIKER__.teleportPlayer(2,-65,35,0);
+    __STRIKER__.teleportPlayer(3,68,30,0); __STRIKER__.teleportPlayer(4,60,-32,0); __STRIKER__.teleportPlayer(5,65,32,0);
+    __STRIKER__.setControls({moveX:1,moveZ:0,sprint:true});
+    __STRIKER__.simulate(5.5);
+    const s1 = __STRIKER__.stats().players[0];
+    __STRIKER__.setControls({moveX:1,moveZ:0,sprint:false});
+    __STRIKER__.simulate(2.0);
+    const s2 = __STRIKER__.stats().players[0];
+    __STRIKER__.simulate(3.0);
+    const s3 = __STRIKER__.stats().players[0];
+    return { pass: s1.stamina<12 && s2.stamina>25 && s2.stamina<48 && s3.stamina>88, detail:{after5_5s:s1.stamina, afterStop2s:s2.stamina, afterStop5s:s3.stamina} };
+  });
+  await run('dribble-shield-boost', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(0,-18,0,Math.PI/2); __STRIKER__.giveBall(0);
+    __STRIKER__.teleportPlayer(4,20,-16,0); __STRIKER__.teleportPlayer(5,24,16,0); __STRIKER__.teleportPlayer(2,-32,15,0);
+    __STRIKER__.setControls({moveX:1,moveZ:0,dribble:true});
+    __STRIKER__.simulate(2.3);
+    const s1 = __STRIKER__.stats();
+    const p1 = s1.players[0];
+    __STRIKER__.teleportPlayer(4, p1.x+1.8, p1.z, -Math.PI/2);
+    __STRIKER__.simulate(0.7);
+    const s2 = __STRIKER__.stats();
+    return { pass: p1.shieldT>0 && p1.speed>7.5 && s2.ball.owner===0 && s2.players[0].stun===0, detail:{shieldT:+p1.shieldT.toFixed(2), speedAtShield:+p1.speed.toFixed(1), ownerAfter:s2.ball.owner, stunAfter:s2.players[0].stun} };
+  });
+  await run('gk-hands-immune-throw', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(62,1.6,0,16,2,0);
+    __STRIKER__.simulate(0.85);
+    const s1 = __STRIKER__.stats();
+    __STRIKER__.teleportPlayer(2,66.6,0,Math.PI/2);
+    __STRIKER__.simulate(0.3);
+    const s2 = __STRIKER__.stats();
+    __STRIKER__.simulate(4.6);
+    const s3 = __STRIKER__.stats();
+    return { pass: s1.ball.owner===3 && s1.ball.inHands && s2.ball.owner===3 && s3.ball.owner!==3, detail:{catchOwner:s1.ball.owner, inHands:s1.ball.inHands, ownerAfterChallenge:s2.ball.owner, ownerAfterDeadline:s3.ball.owner} };
+  });
+  await run('human-pass-nearest', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(0,0,0,Math.PI/2); __STRIKER__.giveBall(0);
+    __STRIKER__.teleportPlayer(2,6,0,0);
+    __STRIKER__.setControls({pass:true});
+    __STRIKER__.simulate(0.15);
+    const b = __STRIKER__.stats().ball;
+    return { pass: b.vx>8 || b.owner===2, detail:{vx:b.vx, vz:b.vz, owner:b.owner} };
+  });
+  await run('bot-pass-under-pressure', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(2,0,0,Math.PI/2); __STRIKER__.giveBall(2);
+    __STRIKER__.teleportPlayer(4,-2.4,0,Math.PI/2);
+    __STRIKER__.teleportPlayer(0,-30,0,Math.PI/2);
+    __STRIKER__.simulate(0.7);
+    const s = __STRIKER__.stats();
+    return { pass: s.ball.owner!==2 && s.ball.owner!==4, detail:{owner:s.ball.owner, vx:s.ball.vx} };
   });
   await run('ball-bounce', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play');

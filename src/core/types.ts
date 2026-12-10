@@ -42,12 +42,14 @@ export interface PlayerState {
   slideDirX: number; slideDirZ: number;
   destX: number; destZ: number;      // AI target (debug/probe)
   aimErrorOffset: number;           // sampled per-shot aim error (rad), set by BotBrain
+  dribbleHoldT: number; shieldT: number; shieldCd: number; boostT: number;
   wantShoot: boolean; wantPass: boolean; wantTackle: boolean; wantLob: boolean;
 }
 
 export interface BallState {
   pos: Vector3; prevPos: Vector3; vel: Vector3;
   ownerId: number;                   // -1 loose, else player id dribbling
+  inHands: boolean;                 // GK caught ball in hands (immune, timed throw)
   lastTouchId: number; spinAxis: Vector3; spinAngle: number;
 }
 

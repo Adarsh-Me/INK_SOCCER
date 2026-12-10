@@ -30,7 +30,7 @@ export interface PlayerMeshOpts { kit: number; shorts: number; socks: number; sk
 export interface PoseParams {
   speed01: number; runPhase: number; sprint: boolean; charging: boolean;
   kickT: number; sliding: boolean; stunned: boolean; celebrate: boolean;
-  hasBall: boolean; idleT: number; jumpT?: number; sprintBlend?: number; diveT?: number; diveDir?: number; ready?: boolean; dt?: number;
+  hasBall: boolean; idleT: number; jumpT?: number; sprintBlend?: number; diveT?: number; diveDir?: number; ready?: boolean; heldBall?: boolean; dt?: number;
 }
 
 export interface PlayerRig {
@@ -336,6 +336,14 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
       torsoX = mix(torsoX, torsoX + 0.14, w);
       bodyY = mix(bodyY, bodyY - 0.09, w);
       headX = mix(headX, headX - 0.10, w);
+    }
+
+    // -- GK holding ball in hands: arms forward cradling at chest -----------------
+    if (p.heldBall) {
+      shLx = mix(shLx, -0.95, 0.85); shRx = mix(shRx, -0.95, 0.85);
+      shLz = mix(shLz, 0.28, 0.85); shRz = mix(shRz, -0.28, 0.85);
+      elbLx = mix(elbLx, -0.55, 0.85); elbRx = mix(elbRx, -0.55, 0.85);
+      headX = mix(headX, headX + 0.22, 0.85);
     }
 
     // -- hasBall: arms out for balance, head down to the ball -----------------

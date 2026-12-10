@@ -191,6 +191,7 @@ function handleEvents(evs: GameEvent[]){
       case 'tackleStart': break;
       case 'tackleWin': if(e.playerId===0) match.stats.tacklesWon++; audio.tackle(); fx.tackleBurst(ball.pos.x, ball.pos.z); break;
       case 'save': if(players[e.playerId].team===0) match.stats.saves++; audio.bounce(0.7); break;
+      case 'tackleBlocked': audio.tackle(); fx.burst(ball.pos.x,0.6,ball.pos.z,12,2.5,0.35,0.28,0xffd23c,5,0.6); break;
       case 'steal': audio.dribbleTick(); break;
       case 'request': audio.uiClick(); break;
       case 'bounce': fx.bouncePuff(e.x,e.z,e.vol); if(bounceAudioT<=0 && e.vol>0.15){ audio.bounce(e.vol); bounceAudioT=0.09; } break;
@@ -360,13 +361,14 @@ function renderFrame(dt:number, alpha:number, t:number){
       speed01: clamp01(p.speed/CONFIG.player.sprintSpeed), runPhase: runPhases[i],
       sprint: p.speed>8.8, charging: p.charge>0.04, kickT: p.kickAnim,
       sliding: p.slideTimer>0, stunned: p.stunTimer>0, celebrate,
-      hasBall: p.hasBall, idleT: t + i*1.7, jumpT: p.jumpT, sprintBlend: p.sprintBlend, diveT: p.diveT, diveDir: p.diveDir, ready: p.role==='gk' && phase==='play' && !p.hasBall && p.speed<2.5,
+      hasBall: p.hasBall, idleT: t + i*1.7, jumpT: p.jumpT, sprintBlend: p.sprintBlend, diveT: p.diveT, diveDir: p.diveDir, heldBall: ball.inHands && ball.ownerId===i, ready: p.role==='gk' && phase==='play' && !p.hasBall && p.speed<2.5,
     });
     // blob + ring
     const bl = playerBlobs[i];
     bl.position.set(_rp.x + shadowOff.x*0.35, 0.02, _rp.z + shadowOff.z*0.35);
     const rg = rings[i];
     rg.position.set(_rp.x, 0.03, _rp.z);
+    (rg.material as THREE.MeshBasicMaterial).color.setHex(p.shieldT>0 ? 0xffd23c : (i===0 ? 0xffd23c : ringMats[i]));
     (rg.material as THREE.MeshBasicMaterial).opacity = p.hasBall? 1: 0.55;
     const sc = (p.hasBall? 1.3: 1.0) * clamp(camera.position.distanceTo(_rp)/16, 1, 2.3); rg.scale.setScalar(sc);
     fx.chargeRing(i, _rp.x, _rp.z, p.charge>0.04, p.charge, t);
@@ -487,8 +489,8 @@ function stats(){
     ready: !firstFrame, fps: Math.round(fpsEst), dpr: pixelRatio,
     draws: renderer.info.render.calls, tris: renderer.info.render.triangles,
     phase: match.phase, score: match.score, time: Math.round(match.time*10)/10, paused: match.paused,
-    ball: { x:+ball.pos.x.toFixed(2), y:+ball.pos.y.toFixed(2), z:+ball.pos.z.toFixed(2), vx:+ball.vel.x.toFixed(2), vy:+ball.vel.y.toFixed(2), vz:+ball.vel.z.toFixed(2), owner: ball.ownerId },
-    players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
+    ball: { x:+ball.pos.x.toFixed(2), y:+ball.pos.y.toFixed(2), z:+ball.pos.z.toFixed(2), vx:+ball.vel.x.toFixed(2), vy:+ball.vel.y.toFixed(2), vz:+ball.vel.z.toFixed(2), owner: ball.ownerId, inHands: ball.inHands },
+    players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), shieldT:+p.shieldT.toFixed(2), boostT:+p.boostT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
     cameraMode: presetOverride ?? rig2.mode, clock: formatClock(match.time),
     camera: { x:+camera.position.x.toFixed(2), y:+camera.position.y.toFixed(2), z:+camera.position.z.toFixed(2), fov:+camera.fov.toFixed(1) },
   };

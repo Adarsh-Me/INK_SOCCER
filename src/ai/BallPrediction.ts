@@ -23,7 +23,7 @@ export interface BallForecast {
 function cloneBall(ball: BallState): BallState {
   return {
     pos: ball.pos.clone(), prevPos: ball.prevPos.clone(), vel: ball.vel.clone(),
-    ownerId: -1, lastTouchId: ball.lastTouchId,
+    ownerId: -1, inHands: false, lastTouchId: ball.lastTouchId,
     spinAxis: new THREE.Vector3(1, 0, 0), spinAngle: 0,
   };
 }

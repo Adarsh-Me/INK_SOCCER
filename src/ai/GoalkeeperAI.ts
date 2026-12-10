@@ -93,3 +93,34 @@ export class GoalkeeperAI {
     return { action: 'jump', diveDir: 0, targetZ: hit.z };
   }
 }
+/** Best throw receiver for a GK holding the ball: openness (nearest opponent
+ *  distance to the receiver's predicted spot), forwardness toward the rival
+ *  goal, distance cost, and a penalty for landing next to an opponent.
+ *  charge = windup seconds by distance (longer hold = farther throw). */
+export function chooseThrowTarget(
+  gk: PlayerState, players: PlayerState[], ball: BallState,
+): { targetId: number; x: number; z: number; dist: number; charge: number; score: number } | null {
+  const s = gk.team === 0 ? 1 : -1;
+  let best: { targetId: number; x: number; z: number; dist: number; charge: number; score: number } | null = null;
+  for (const q of players) {
+    if (q.team !== gk.team || q.id === gk.id || q.role === 'gk') continue;
+    const dist = Math.hypot(q.pos.x - ball.pos.x, q.pos.z - ball.pos.z);
+    if (dist > 62) continue;
+    const lead = (dist / 19) * 0.8;
+    const px = q.pos.x + q.vel.x * lead, pz = q.pos.z + q.vel.z * lead;
+    let oppNearest = Infinity;
+    for (const o of players) {
+      if (o.team === gk.team) continue;
+      const d = Math.hypot(o.pos.x - px, o.pos.z - pz);
+      if (d < oppNearest) oppNearest = d;
+    }
+    const openness = Math.min(oppNearest, 10);
+    const forwardness = clamp01(((q.pos.x - gk.pos.x) * s) / 70 + 0.5);
+    const score = openness * 2.2 - dist * 0.02 + forwardness * 3 - (oppNearest < 2 ? 4 : 0);
+    if (!best || score > best.score) {
+      best = { targetId: q.id, x: px, z: pz, dist, charge: Math.min(0.9, Math.max(0.25, dist / 55)), score };
+    }
+  }
+  return best;
+}
+function clamp01(v: number): number { return v < 0 ? 0 : v > 1 ? 1 : v; }
