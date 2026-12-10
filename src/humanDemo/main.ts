@@ -195,11 +195,11 @@ function pose(t: number) {
   let torsoX = 0.06 + 0.22 * s + sprint * 0.14;
   let bodyY = 0.95 + Math.abs(sinP) * 0.055 * s;
   body.position.y = bodyY;
-  body.rotation.set(slide ? -1.1 * slide : 0, 0, slide ? 0.15 * slide : 0);
-  if (slide) body.position.y = mix(bodyY, 0.42, slide);
+  body.rotation.set(slide ? -1.25 * slide : 0, 0, slide ? 0.22 * slide : 0);
+  if (slide) body.position.y = mix(bodyY, 0.34, slide);
   torsoG.rotation.set(torsoX, sinP * 0.1 * s, sinP * 0.05 * s);
   pelvis.rotation.y = sinP * 0.16 * s;
-  headG.rotation.set(-torsoX * 0.55, 0, 0);
+  headG.rotation.set(-torsoX * 0.55 + 0.55 * slide, 0, 0); // head stays up, eyes on the ball
   if (charge) { thighRx = 0.7; kneeRx = 0.95; torsoG.rotation.y = 0.38; elbL = -0.4; elbR = -0.9; }
   if (kick < 1) {
     const e = 1 - kick;
@@ -207,15 +207,20 @@ function pose(t: number) {
     torsoG.rotation.y = mix(torsoG.rotation.y, -0.48, e); elbR = mix(elbR, -0.3, e); elbL = mix(elbL, -1.1, e);
   }
   if (slide) {
-    thighRx = mix(thighRx, -0.38, slide); kneeRx = mix(kneeRx, 0.03, slide);
-    thighLx = mix(thighLx, 0.6, slide); kneeLx = mix(kneeLx, 1.5, slide);
-    shRx = mix(shRx, 0.9, slide); shLx = mix(shLx, 0.4, slide); elbL = mix(elbL, -0.3, slide); elbR = mix(elbR, -0.2, slide);
+    thighRx = mix(thighRx, -0.55, slide); kneeRx = mix(kneeRx, 0.02, slide);
+    thighLx = mix(thighLx, 0.85, slide); kneeLx = mix(kneeLx, 1.9, slide);
+    shRx = mix(shRx, 1.15, slide); shLx = mix(shLx, -0.75, slide); elbL = mix(elbL, -0.45, slide); elbR = mix(elbR, -0.12, slide);
   }
   legL.hip.rotation.set(thighLx, 0, 0.05); legR.hip.rotation.set(thighRx, 0, -0.05);
   legL.knee.rotation.set(kneeLx, 0, 0); legR.knee.rotation.set(kneeRx, 0, 0);
   // ankles: keep foot roughly flat, toe-off flicks at push-off
   legL.ank.rotation.set(-(thighLx + kneeLx) * 0.45 + bendL * 0.35 * s, 0, 0);
   legR.ank.rotation.set(-(thighRx + kneeRx) * 0.45 + bendR * 0.35 * s, 0, 0);
+  if (slide > 0) {
+    // tackling foot dorsiflexed (toe up, blocking the ball); trail foot tucked/pointed
+    legR.ank.rotation.x = mix(legR.ank.rotation.x, -0.55, slide);
+    legL.ank.rotation.x = mix(legL.ank.rotation.x, 0.75, slide);
+  }
   armL.sh.rotation.set(shLx, 0, 0.1); armR.sh.rotation.set(shRx, 0, -0.1);
   armL.el.rotation.set(elbL, 0, 0); armR.el.rotation.set(elbR, 0, 0);
   const kt = cyc - 10.6;
@@ -239,14 +244,15 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 const VIEW = new URLSearchParams(location.search).get('view');
+const T0 = Number.parseFloat(new URLSearchParams(location.search).get('t') ?? '');
 renderer.setAnimationLoop(() => {
-  const t = clock.getElapsedTime();
+  const t = Number.isNaN(T0) ? clock.getElapsedTime() : T0;
   pose(t);
   const a = t * 0.35;
   if (VIEW === 'front') camera.position.set(0.85, 1.45, 2.85);
   else if (VIEW === 'side') camera.position.set(2.95, 1.3, 0.45);
   else camera.position.set(Math.sin(a) * 3.05, 1.52 + Math.sin(t * 0.4) * 0.16, Math.cos(a) * 3.05);
-  camera.lookAt(0, 0.98, 0);
+  camera.lookAt(0, Number.isNaN(T0) ? 0.98 : 0.8, 0);
   updateCelGlobals(camera, renderer.domElement.height || window.innerHeight, t);
   renderer.render(scene, camera);
 });
