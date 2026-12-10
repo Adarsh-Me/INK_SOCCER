@@ -122,6 +122,26 @@ try{
     const s = __STRIKER__.stats();
     return { pass: s.ball.owner===3 || s.ball.vx < 0, detail:{owner:s.ball.owner, gkDiveT:s.players[3].diveT, ballVx:s.ball.vx, ballZ:s.ball.z} };
   });
+  await run('gk-chip-central-save', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(0,-30,-15,0); __STRIKER__.teleportPlayer(1,-33,15,0); __STRIKER__.teleportPlayer(2,-28,-16,0);
+    __STRIKER__.teleportPlayer(4,18,-17,0); __STRIKER__.teleportPlayer(5,24,16,0);
+    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(10,1.0,0,29,10.6,0);
+    __STRIKER__.simulate(2.0);
+    const s = __STRIKER__.stats();
+    return { pass: s.score[0]===0, detail:{phase:s.phase, score:s.score, owner:s.ball.owner} };
+  });
+  await run('gk-chip-dive-save', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(0,-30,-15,0); __STRIKER__.teleportPlayer(1,-33,15,0); __STRIKER__.teleportPlayer(2,-28,-16,0);
+    __STRIKER__.teleportPlayer(4,18,-17,0); __STRIKER__.teleportPlayer(5,24,16,0);
+    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(10,1.0,-2,27,10,5);
+    __STRIKER__.simulate(2.2);
+    const s = __STRIKER__.stats();
+    return { pass: s.score[0]===0, detail:{phase:s.phase, score:s.score, owner:s.ball.owner} };
+  });
   await run('ball-bounce', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play');
     __STRIKER__.teleportBall(0,6,0,0,-2,0);

@@ -30,7 +30,7 @@ export interface PlayerMeshOpts { kit: number; shorts: number; socks: number; sk
 export interface PoseParams {
   speed01: number; runPhase: number; sprint: boolean; charging: boolean;
   kickT: number; sliding: boolean; stunned: boolean; celebrate: boolean;
-  hasBall: boolean; idleT: number; jumpT?: number; sprintBlend?: number; diveT?: number; diveDir?: number; ready?: boolean;
+  hasBall: boolean; idleT: number; jumpT?: number; sprintBlend?: number; diveT?: number; diveDir?: number; ready?: boolean; dt?: number;
 }
 
 export interface PlayerRig {
@@ -44,8 +44,9 @@ export interface PlayerRig {
 // ---------------------------------------------------------------------------
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
-/** Per-call exponential approach (no dt in the frozen API; ~60 calls/s assumed). */
-const approach = (cur: number, target: number, k: number): number => cur + (target - cur) * k;
+/** dt-correct exponential approach; poseDt is set per setPose call (default 1/60). At dt=1/60 the blend equals the legacy per-call k. */
+let poseDt = 1 / 60;
+const approach = (cur: number, target: number, k: number): number => cur + (target - cur) * (1 - Math.exp(-(-Math.log(1 - k) * 60) * poseDt));
 
 const INK_HEX = HEX.ink;
 // PAL is palette-authoritative for Color consumers; numbers here go via HEX.
@@ -270,6 +271,8 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
   let chargeW = 0, slideW = 0, stunW = 0, celebW = 0, ballW = 0, jumpW = 0, diveW = 0, readyW = 0;
 
   function setPose(p: PoseParams): void {
+    const rawDt = p.dt ?? 1 / 60;
+    poseDt = Number.isFinite(rawDt) ? (rawDt < 0.0001 ? 0.0001 : rawDt > 0.05 ? 0.05 : rawDt) : 1 / 60;
     const s = clamp01(p.speed01);
     const sb = clamp01(p.sprintBlend ?? (p.sprint ? 1 : 0));
     const sprintAmp = 1 + 0.32 * sb;
@@ -278,7 +281,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
     const idleK = 1 - s;
 
     // -- base: run cycle blended into idle by speed01 -------------------------
-    const thighAmp = 0.75 * s * sprintAmp;
+    const thighAmp = 0.85 * clamp01(s * 4.64) * sprintAmp;
     let thighLx = -sinP * thighAmp;
     let thighRx = sinP * thighAmp;
     let thighLz = -0.05 * idleK;          // idle: feet together-ish
@@ -304,6 +307,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     let torsoX = 0.08 + 0.22 * s + sb * 0.17 * s + Math.sin(p.idleT * 1.7) * 0.012 * idleK;
     let torsoY = sinP * 0.07 * s;
+    pelvis.rotation.y = sinP * 0.14 * s;
     let torsoZ = sinP * 0.045 * s;
     let bodyY = HIP_Y + Math.abs(sinP) * 0.05 * s * (1 + sb * 0.7) - 0.02 * s - sb * 0.02;
     let bodyPitch = 0;

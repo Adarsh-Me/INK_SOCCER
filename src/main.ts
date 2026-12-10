@@ -349,9 +349,14 @@ function renderFrame(dt:number, alpha:number, t:number){
     const hd = prevHeading[i] + dh*alpha;
     const rig = rigs[i];
     rig.group.position.copy(_rp); rig.group.rotation.y = hd;
-    if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0) runPhases[i] += dt*(3.2+p.speed*1.35);
+    if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0){
+      const amp = 0.85*clamp01(p.speed/2.5)*(1+0.32*(p.sprintBlend??0));
+      const stride = 2*0.82*Math.sin(Math.min(amp,1.35));
+      if (stride>0.06) runPhases[i] += dt*Math.min(30, Math.PI*p.speed/stride);
+    }
     const celebrate = (phase==='goal' && p.team===match.scorerTeam) || (phase==='finished' && p.team===winner);
     rig.setPose({
+      dt: Math.min(dt,0.05),
       speed01: clamp01(p.speed/CONFIG.player.sprintSpeed), runPhase: runPhases[i],
       sprint: p.speed>8.8, charging: p.charge>0.04, kickT: p.kickAnim,
       sliding: p.slideTimer>0, stunned: p.stunTimer>0, celebrate,

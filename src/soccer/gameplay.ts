@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG, HALF_L, HALF_W } from '../core/config';
 import { clamp, clamp01 } from '../core/mathx';
 import type { BallState, Intent, PlayerState, TeamId } from '../core/types';
+import { GoalkeeperAI } from '../ai/GoalkeeperAI';
 import { collidePlayers, fwdOf, headingTo, stepBall, stepPlayerMotor } from './physics';
 
 export type GameEvent =
@@ -21,6 +22,7 @@ export type GameEvent =
 
 const KC = CONFIG.kick;
 const _v = new THREE.Vector3();
+const gkAI = new GoalkeeperAI();
 
 export class Gameplay {
   private captureCd = new Map<number, number>();
@@ -28,7 +30,7 @@ export class Gameplay {
   private requestT = new Map<number, number>();
   private pendingShots = new Map<number, { t:number; ax:number; az:number; power:number }>();
 
-  reset(){ this.captureCd.clear(); this.slideHitCd.clear(); this.requestT.clear(); this.pendingShots.clear(); }
+  reset(){ this.captureCd.clear(); this.slideHitCd.clear(); this.requestT.clear(); this.pendingShots.clear(); gkAI.reset(); }
   requestTime(id:number){ return this.requestT.get(id) ?? 0; }
 
   private distXZ(a:{x:number,z:number}, b:{x:number,z:number}){ return Math.hypot(a.x-b.x, a.z-b.z); }
@@ -63,6 +65,7 @@ export class Gameplay {
 
     // pending shot execution at swing contact (~0.105s after release trigger)
     for(const [pid, sh] of this.pendingShots){
+      if(!canPlay) continue; // frozen outside play (menu/countdown/goal): no phantom shots
       sh.t -= dt;
       if(sh.t > 0) continue;
       this.pendingShots.delete(pid);
@@ -144,7 +147,7 @@ export class Gameplay {
         ev.push({type:'request', playerId:p.id});
         if(ball.ownerId>=0 && ball.ownerId!==p.id){
           const owner = players[ball.ownerId];
-          if(owner.team===p.team){
+          if(owner.team===p.team && owner.role!=='gk'){
             const dx=p.pos.x-ball.pos.x, dz=p.pos.z-ball.pos.z, d=Math.hypot(dx,dz)||1;
             ball.vel.set(dx/d*KC.passSpeed, 1.1, dz/d*KC.passSpeed);
             this.releaseBall(ball,owner.id); this.captureCd.set(owner.id,0.22); owner.kickAnim=0;
@@ -190,49 +193,34 @@ export class Gameplay {
       if(p.role!=='gk' || p.stunTimer>0 || ball.ownerId>=0) continue;
       const defSign = p.team===0? -1: 1; // own goal x sign
       const hd = this.distXZ(p.pos, ball.pos);
-      const towardGoal = ball.vel.x*defSign > 4;
 
-      // --- shot prediction: dive to the side the ball is heading
-      {
-        const defSign2 = p.team===0? -1: 1;
-        const bvx = ball.vel.x;
-        if(bvx*defSign2 > 4){
-          const tPlane = (defSign2*HALF_L - ball.pos.x) / bvx;
-          if(tPlane > 0 && tPlane < 1.3){
-            const zP = ball.pos.z + ball.vel.z*tPlane;
-            const yP = ball.pos.y + ball.vel.y*tPlane - 0.5*CONFIG.ball.gravity*tPlane*tPlane;
-            const hd2 = this.distXZ(p.pos, ball.pos);
-            const lateral = Math.abs(zP - p.pos.z);
-            if(Math.abs(zP) < CONFIG.pitch.goalWidth/2 + 0.9 && yP > -0.2 && yP < CONFIG.pitch.goalHeight + 0.7 && hd2 < 4.6 && lateral > 0.85 && p.diveT > 0.6 && p.slideTimer <= 0 && p.stunTimer <= 0){
-              const rx2 = -Math.cos(p.heading), rz2 = Math.sin(p.heading);
-              p.diveDir = Math.sign((zP-p.pos.z)*rz2 + (ball.pos.x-p.pos.x)*rx2) || 1;
-              p.diveT = 0;
-              p.vel.z += Math.sign(zP - p.pos.z) * 8.5;
-              p.vel.x += Math.sign(ball.pos.x - p.pos.x) * 2;
-              p.heading = headingTo(ball.pos.x-p.pos.x, ball.pos.z-p.pos.z);
-            }
-          }
-        }
-        // dive catch window: extended reach point ahead of the diving body
-        if(p.diveT < 0.5 && ball.ownerId < 0 && ball.pos.y > 0.15 && ball.pos.y < 2.7){
-          const hl = Math.hypot(p.vel.x, p.vel.z) || 1;
-          const cxp = p.pos.x + (p.vel.x/hl)*1.1, czp = p.pos.z + (p.vel.z/hl)*1.1;
-          if(Math.hypot(ball.pos.x-cxp, ball.pos.z-czp) < 1.6){
-            const bsx = ball.vel.length();
-            if(bsx < 26){
-              ball.ownerId = p.id; ball.lastTouchId = p.id;
-              ev.push({type:'save', playerId:p.id});
-            } else {
-              const away = -defSign2;
-              ball.vel.set(away*7 - ball.vel.x*0.25, Math.max(ball.vel.y*0.3, 3.5), ball.vel.z*0.3 + Math.sign(czp-p.pos.z)*3);
-              this.captureCd.set(p.id, 0.45);
-              ev.push({type:'save', playerId:p.id});
-            }
-          }
-        }
-      }
-      if(p.jumpT>0.55 && hd<3.4 && ball.pos.y>0.85 && ball.pos.y<3.0 && towardGoal){
+      // --- predictive save decision: GoalkeeperAI (exact forecast + reaction delay)
+      const dec = gkAI.decide(p, ball, dt);
+      if(dec.action==='dive' && p.diveT>0.6 && p.slideTimer<=0 && p.stunTimer<=0){
+        p.diveDir = dec.diveDir;
+        p.diveT = 0;
+        p.vel.z += Math.sign(dec.targetZ - p.pos.z) * 8.5;
+        p.vel.x += Math.sign(ball.pos.x - p.pos.x) * 2;
+        p.heading = headingTo(ball.pos.x-p.pos.x, ball.pos.z-p.pos.z);
+      } else if(dec.action==='jump' && p.jumpT>0.55){
         p.jumpT = 0; p.heading = headingTo(ball.pos.x-p.pos.x, ball.pos.z-p.pos.z);
+      }
+      // dive catch window: extended reach point ahead of the diving body
+      if(p.diveT < 0.5 && ball.ownerId < 0 && ball.pos.y > 0.15 && ball.pos.y < 2.7){
+        const hl = Math.hypot(p.vel.x, p.vel.z) || 1;
+        const cxp = p.pos.x + (p.vel.x/hl)*1.1, czp = p.pos.z + (p.vel.z/hl)*1.1;
+        if(Math.hypot(ball.pos.x-cxp, ball.pos.z-czp) < 1.6){
+          const bsx = ball.vel.length();
+          if(bsx < 26){
+            ball.ownerId = p.id; ball.lastTouchId = p.id;
+            ev.push({type:'save', playerId:p.id});
+          } else {
+            const away = -defSign;
+            ball.vel.set(away*7 - ball.vel.x*0.25, Math.max(ball.vel.y*0.3, 3.5), ball.vel.z*0.3 + Math.sign(czp-p.pos.z)*3);
+            this.captureCd.set(p.id, 0.45);
+            ev.push({type:'save', playerId:p.id});
+          }
+        }
       }
       if(p.jumpT<0.55 && hd<1.45 && ball.pos.y>0.3 && ball.pos.y<3.0){
         const bs = ball.vel.length();

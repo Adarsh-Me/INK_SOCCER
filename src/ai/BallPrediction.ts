@@ -29,7 +29,7 @@ function cloneBall(ball: BallState): BallState {
 }
 
 /** Simulate a loose ball forward. Points sampled every 0.05 s. */
-export function forecastBall(ball: BallState, maxTime = 2.5): BallForecast {
+export function forecastBall(ball: BallState, maxTime = 2.5, collectPoints = true): BallForecast {
   const sim = cloneBall(ball);
   const points: THREE.Vector3[] = [];
   let landing: BallForecast['landing'] = null;
@@ -40,7 +40,7 @@ export function forecastBall(ball: BallState, maxTime = 2.5): BallForecast {
     const prevX = sim.pos.x, prevY = sim.pos.y;
     stepBall(sim, DT);
     const t = (i + 1) * DT;
-    if (i % 6 === 0) points.push(sim.pos.clone());
+    if (collectPoints && i % 6 === 0) points.push(sim.pos.clone());
     if (!landing && prevY > r && sim.pos.y <= r + 0.001) {
       landing = { x: sim.pos.x, z: sim.pos.z, t };
     }
@@ -74,6 +74,6 @@ export function interceptPoint(ball: BallState, from: THREE.Vector3, speed: numb
 
 /** Predicted crossing of a specific goal plane (defSign = own goal side), or null. */
 export function goalPlanePrediction(ball: BallState, defSign: 1 | -1): GoalPlaneHit | null {
-  const f = forecastBall(ball, 2.5);
+  const f = forecastBall(ball, 2.5, false);
   return f.goalPlane && f.goalPlane.side === defSign ? f.goalPlane : null;
 }
