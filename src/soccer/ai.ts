@@ -490,7 +490,7 @@ export class AiController {
       if (shotDest && (chargingAtEntry || releasedThisStep)) { destX = shotDest.x; destZ = shotDest.z; }
       p.destX = destX; p.destZ = destZ;
       if (releasedThisStep) this.shotAim.delete(p.id);
-      it.dribble = od < 4.2 || ((p.dribbleHoldT ?? 0) > 1.2 && od < 6 && p.shieldT <= 0 && p.shieldCd <= 0); // bait: hold dribble to bait a tackle -> shield
+      it.dribble = od < 4.2 || (od < 6 && p.shieldT <= 0 && p.shieldCd <= 0 && p.stamina >= 25); // press dribble under pressure -> instant shield
       this.moveToward(it, p, destX, destZ, 2.2, od > 7);
 
       if (tick && !chargingAtEntry && !releasedThisStep && p.slideTimer <= 0 && p.stunTimer <= 0) {

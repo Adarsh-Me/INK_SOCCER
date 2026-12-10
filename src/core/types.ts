@@ -42,7 +42,7 @@ export interface PlayerState {
   slideDirX: number; slideDirZ: number;
   destX: number; destZ: number;      // AI target (debug/probe)
   aimErrorOffset: number;           // sampled per-shot aim error (rad), set by BotBrain
-  dribbleHoldT: number; shieldT: number; shieldCd: number; boostT: number;
+  dribbleHoldT: number; shieldT: number; shieldCd: number; boostT: number; shieldChallenged: boolean; sprintLockUntil: number; dribbleWasHeld: boolean;
   wantShoot: boolean; wantPass: boolean; wantTackle: boolean; wantLob: boolean;
 }
 

@@ -17,7 +17,7 @@ export const CONFIG = {
     sprintDrain: 17, staminaRegen: 28, staminaDelay: 1.0,
     dribbleTouch: 0.62,              // ball distance ahead while dribbling (m beyond contact)
     slideTime: 0.38, slideCooldown: 1.15, stunTime: 0.85,
-    dribbleShieldHold: 2.0, dribbleShieldTime: 2.5, dribbleShieldCd: 4.0, dribbleBoostMul: 1.25, boostDrain: 6, gkHoldMax: 5.0,
+    dribbleShieldHold: 2.0, dribbleShieldTime: 2.0, dribbleBoostTime: 1.2, staminaCost: 25, dribbleShieldCd: 4.0, dribbleBoostMul: 1.25, boostDrain: 6, gkHoldMax: 5.0,
     kickCooldown: 0.32,
   },
   ball: {

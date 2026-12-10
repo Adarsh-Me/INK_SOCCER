@@ -112,11 +112,18 @@ try{
     __STRIKER__.teleportPlayer(4,0,0,-Math.PI/2); __STRIKER__.giveBall(4);
     __STRIKER__.teleportPlayer(0,-1.2,0,Math.PI/2);
     __STRIKER__.setControls({moveX:1,moveZ:0,tackle:true});
+    __STRIKER__.simulate(0.25);
+    const s1 = __STRIKER__.stats();
+    const blocked = s1.players[4].shieldT>1 && s1.players[0].stamina<82; // instant shield blocks, tackle still costs a segment
+    __STRIKER__.setControls({moveX:0,moveZ:0});
+    __STRIKER__.simulate(2.1); // shield expires into cooldown (carrier cannot re-shield)
+    __STRIKER__.teleportPlayer(4, s1.players[0].x+1.5, s1.players[0].z, -Math.PI/2); __STRIKER__.giveBall(4);
+    __STRIKER__.setControls({moveX:1,moveZ:0,tackle:true});
     __STRIKER__.simulate(0.3);
-    const st = __STRIKER__.stats();
-    return { pass: st.ball.owner===0, detail:{owner:st.ball.owner, p0slide:+st.players[0].slide.toFixed(2)} };
+    const s2 = __STRIKER__.stats();
+    return { pass: blocked && s2.players[0].stamina<82, detail:{carrierShield:+s1.players[4].shieldT.toFixed(2), p0Stam1:s1.players[0].stamina, p0Stam2:s2.players[0].stamina, owner:+s2.ball.owner} };
   });
-  await run('gk-dive-save', ()=>{
+    await run('gk-dive-save', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
     __STRIKER__.teleportBall(64,1.2,2.6,14,2,0.5);
@@ -164,16 +171,23 @@ try{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,-18,0,Math.PI/2); __STRIKER__.giveBall(0);
     __STRIKER__.teleportPlayer(4,20,-16,0); __STRIKER__.teleportPlayer(5,24,16,0); __STRIKER__.teleportPlayer(2,-32,15,0);
-    __STRIKER__.setControls({moveX:1,moveZ:0,dribble:true});
-    __STRIKER__.simulate(2.3);
+    // SPACE press: instant 2s shield, costs one segment (100 -> 75), no sprint during shield
+    __STRIKER__.setControls({moveX:1,moveZ:0,dribble:true,sprint:true});
+    __STRIKER__.simulate(0.4);
     const s1 = __STRIKER__.stats();
     const p1 = s1.players[0];
-    __STRIKER__.teleportPlayer(4, p1.x+1.8, p1.z, -Math.PI/2);
-    __STRIKER__.simulate(0.7);
+    __STRIKER__.setControls({moveX:1,moveZ:0,dribble:false,sprint:false});
+    __STRIKER__.simulate(1.9); // shield expires clean (nobody tackled) -> sprint boost window
     const s2 = __STRIKER__.stats();
-    return { pass: p1.shieldT>0 && p1.speed>7.5 && s2.ball.owner===0 && s2.players[0].stun===0, detail:{shieldT:+p1.shieldT.toFixed(2), speedAtShield:+p1.speed.toFixed(1), ownerAfter:s2.ball.owner, stunAfter:s2.players[0].stun} };
+    const p2 = s2.players[0];
+    // tackle also costs one segment
+    __STRIKER__.teleportPlayer(4, p2.x+2.2, p2.z, -Math.PI/2); __STRIKER__.giveBall(4);
+    __STRIKER__.setControls({moveX:1,moveZ:0,tackle:true});
+    __STRIKER__.simulate(0.25);
+    const s3 = __STRIKER__.stats();
+    return { pass: p1.shieldT>1.4 && p1.stamina>70 && p1.stamina<80 && p1.speed<7.6 && p2.boostT>0.6 && p2.speed>10.4 && s3.players[0].stamina<=p2.stamina-20, detail:{shieldT:+p1.shieldT.toFixed(2), stamAfterShield:+p1.stamina.toFixed(0), speedInShield:+p1.speed.toFixed(1), boostT:+p2.boostT.toFixed(2), speedBoost:+p2.speed.toFixed(1), stamAfterTackle:+s3.players[0].stamina.toFixed(0)} };
   });
-  await run('gk-hands-immune-throw', ()=>{
+    await run('gk-hands-immune-throw', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
     __STRIKER__.teleportBall(62,1.6,0,16,2,0);

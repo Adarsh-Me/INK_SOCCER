@@ -42,21 +42,22 @@ export function stepPlayerMotor(p: PlayerState, it: Intent, dt: number, canPlay:
   }
 
   const moveMag = clamp(Math.hypot(it.moveX,it.moveZ), 0, 1);
-  const wantSprint = canPlay && it.sprint && !it.dribble && !p.sprintLockout && p.stamina > 1 && moveMag > 0.1;
+  const wantSprint = canPlay && it.sprint && !it.dribble && !p.sprintLockout && p.shieldT <= 0 && p.stamina >= (p.sprintLockUntil ?? 0) && p.stamina > 1 && moveMag > 0.1;
   // smooth sprint ramp: cap eases up over ~0.45s instead of snapping to sprint speed
   p.sprintBlend = damp(p.sprintBlend, wantSprint? 1: 0, wantSprint? 2.6: (p.sprintLockout? 2.0: 4.2), dt);
   let cap: number = C.topSpeed;
-  if(it.dribble) cap = C.dribbleSpeed * (p.boostT > 0 ? C.dribbleBoostMul : 1); else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
+  if(p.shieldT > 0) cap = C.dribbleSpeed; else if(p.boostT > 0) cap = C.sprintSpeed; else if(it.dribble) cap = C.dribbleSpeed; else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
   if(!canPlay) cap = 0;
 
   // stamina (boost drain first — shield boost burns stamina while active)
-  if(p.boostT > 0){ p.stamina = Math.max(0, p.stamina - C.boostDrain*dt); p.sinceSprint = 0; if(p.stamina <= 0.5) p.sprintLockout = true; }
+
   if(wantSprint){
     p.stamina = Math.max(0, p.stamina - C.sprintDrain*dt); p.sinceSprint = 0;
     if(p.stamina <= 0.5) p.sprintLockout = true;
   } else if(p.sinceSprint > C.staminaDelay && p.boostT <= 0 && !(it.sprint && moveMag > 0.1)){ // no refill while actively sprint-driving (kills lockout pulse / infinite sprint)
     p.stamina = Math.min(100, p.stamina + (moveMag < 0.05 ? C.staminaRegen*1.5 : C.staminaRegen)*dt); // standing still refills faster
     if(p.stamina > 25) p.sprintLockout = false;
+    if(p.sprintLockUntil > 0 && p.stamina >= p.sprintLockUntil) p.sprintLockUntil = 0; // spent segment refilled -> sprint unlocked
   }
 
   const inv = moveMag > 0.001 ? 1/Math.max(moveMag, 1e-5) : 0;

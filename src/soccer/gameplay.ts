@@ -114,19 +114,31 @@ export class Gameplay {
       ev.push({type:'shoot', playerId:pid, power:sh.power});
     }
 
-    // dribble shield/boost state (all players incl bots): hold dribble 2s moving -> shield+boost
+    // dribble shield (all players incl bots): SPACE press -> 2s invincible (no sprint),
+    // costs one stamina segment; clean expiry (no tackle landed) -> 1.2s sprint boost
     for(const p of players){
       if(p.shieldCd>0) p.shieldCd-=dt;
       if(p.boostT>0) p.boostT-=dt;
-      if(p.shieldT>0){ p.shieldT-=dt; if(p.shieldT<=0) p.shieldCd=CONFIG.player.dribbleShieldCd; }
-      const holding = canPlay && intents[p.id].dribble && ball.ownerId===p.id && p.speed>2 && p.stunTimer<=0 && p.slideTimer<=0;
-      if(holding && p.shieldT<=0 && p.shieldCd<=0 && p.boostT<=0){
-        p.dribbleHoldT+=dt;
-        if(p.dribbleHoldT>=CONFIG.player.dribbleShieldHold){ p.shieldT=CONFIG.player.dribbleShieldTime; p.boostT=CONFIG.player.dribbleShieldTime; p.dribbleHoldT=0; }
-      } else if(!holding) p.dribbleHoldT=0;
+      if(p.shieldT>0){
+        p.shieldT-=dt;
+        if(p.shieldT<=0){
+          p.shieldT=0; p.shieldCd=CONFIG.player.dribbleShieldCd;
+          if(!p.shieldChallenged) p.boostT=CONFIG.player.dribbleBoostTime; // survived clean -> sprint boost
+        }
+      }
+      const pressed = canPlay && intents[p.id].dribble && !p.dribbleWasHeld;
+      p.dribbleWasHeld = intents[p.id].dribble;
+      if(pressed && ball.ownerId===p.id && p.shieldT<=0 && p.shieldCd<=0 && p.boostT<=0 && p.stunTimer<=0 && p.slideTimer<=0 && p.stamina>=CONFIG.player.staminaCost){
+        p.stamina -= CONFIG.player.staminaCost;
+        p.sprintLockUntil = Math.min(100, p.stamina + CONFIG.player.staminaCost);
+        p.sinceSprint = 0;
+        p.shieldT = CONFIG.player.dribbleShieldTime;
+        p.shieldChallenged = false;
+        p.dribbleHoldT = 0;
+      }
     }
 
-    // ---- actions (before motors so tackles/kicks use current heading)
+        // ---- actions (before motors so tackles/kicks use current heading)
     for(const p of players){
       const it = intents[p.id]; const aim = aims[p.id] ?? fwdOf(p.heading);
       const aimLen = Math.hypot(aim.x,aim.z);
@@ -140,6 +152,7 @@ export class Gameplay {
         const dx = mvMag>0.12 ? it.moveX/mvMag : Math.sin(p.heading);
         const dz = mvMag>0.12 ? it.moveZ/mvMag : Math.cos(p.heading);
         p.slideDirX=dx; p.slideDirZ=dz; p.slideTimer=C.slideTime; p.slideCooldown=C.slideCooldown;
+        p.stamina = Math.max(0, p.stamina - CONFIG.player.staminaCost); p.sprintLockUntil = Math.min(100, p.stamina + CONFIG.player.staminaCost); p.sinceSprint = 0; // tackle costs one stamina segment, sprint locked until it refills
         p.vel.x += dx*4; p.vel.z += dz*4; p.charge=0; // motor ramps into slide speed smoothly
         if(ball.ownerId===p.id){ this.releaseBall(ball,p.id); ball.vel.set(dx*5, 1.2, dz*5); }
         this.captureCd.set(p.id, 0.3);
@@ -219,7 +232,7 @@ export class Gameplay {
           this.slideHitCd.set(key, 0.7);
           const immuneGuard = (o.shieldT>0 || (o.role==='gk' && ball.inHands)) && (ball.ownerId===o.id || ballClose);
           if(immuneGuard){
-            p.stunTimer = Math.max(p.stunTimer, 0.35); p.slideTimer = 0; p.charge = 0;
+            o.shieldChallenged = true; p.stunTimer = Math.max(p.stunTimer, 0.35); p.slideTimer = 0; p.charge = 0;
             ev.push({type:'tackleBlocked', playerId:p.id});
             break;
           }

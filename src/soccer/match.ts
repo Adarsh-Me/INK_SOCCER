@@ -9,7 +9,7 @@ function mkPlayer(id:number, team:TeamId, role:PlayerState['role'], name:string,
     id, team, role, name,
     pos: new THREE.Vector3(x,0,z), prevPos: new THREE.Vector3(x,0,z), vel: new THREE.Vector3(),
     heading, speed: 0, stamina: 100, sprintLockout: false, sinceSprint: 9, sprintBlend: 0,
-    charge: 0, aimErrorOffset: 0, dribbleHoldT: 0, shieldT: 0, shieldCd: 0, boostT: 0, kickCooldown: 0, slideTimer: 0, slideCooldown: 0, stunTimer: 0,
+    charge: 0, aimErrorOffset: 0, dribbleHoldT: 0, shieldT: 0, shieldCd: 0, boostT: 0, shieldChallenged: false, sprintLockUntil: 0, dribbleWasHeld: false, kickCooldown: 0, slideTimer: 0, slideCooldown: 0, stunTimer: 0,
     hasBall: false, kickAnim: 9, jumpT: 9, diveT: 9, diveDir: 0, slideDirX: 0, slideDirZ: 1, destX: x, destZ: z,
     wantShoot: false, wantPass: false, wantTackle: false, wantLob: false,
   };
@@ -39,7 +39,7 @@ export function createMatch(): MatchState {
 /** Kickoff formation. Conceding team gets the ball at centre with their chaser. */
 export function resetKickoff(players: PlayerState[], ball: BallState, kickoffTeam: TeamId){
   const s0 = ATTACK_SIGN[0], s1 = ATTACK_SIGN[1];
-  const place = (p:PlayerState, x:number, z:number, h:number)=>{ p.pos.set(x,0,z); p.prevPos.set(x,0,z); p.vel.set(0,0,0); p.heading=h; p.charge=0; p.slideTimer=0; p.slideCooldown=0; p.stunTimer=0; p.hasBall=false; p.kickCooldown=0; p.kickAnim=9; p.stamina=100; p.sprintLockout=false; p.jumpT=9; p.sprintBlend=0; p.diveT=9; p.diveDir=0; p.dribbleHoldT=0; p.shieldT=0; p.shieldCd=0; p.boostT=0; };
+  const place = (p:PlayerState, x:number, z:number, h:number)=>{ p.pos.set(x,0,z); p.prevPos.set(x,0,z); p.vel.set(0,0,0); p.heading=h; p.charge=0; p.slideTimer=0; p.slideCooldown=0; p.stunTimer=0; p.hasBall=false; p.kickCooldown=0; p.kickAnim=9; p.stamina=100; p.sprintLockout=false; p.jumpT=9; p.sprintBlend=0; p.diveT=9; p.diveDir=0; p.dribbleHoldT=0; p.shieldT=0; p.shieldCd=0; p.boostT=0; p.shieldChallenged=false; p.sprintLockUntil=0; p.dribbleWasHeld=false; };
   const hB = Math.atan2(s0,0), hR = Math.atan2(s1,0);
   place(players[0], -12*s0, 0, hB);
   place(players[1], -HALF_L+1.6>0? HALF_L-1.6: -HALF_L+1.6, 0, hB); // blue GK at -X: computed below directly
