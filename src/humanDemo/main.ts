@@ -50,12 +50,21 @@ const torsoG = new THREE.Group(); body.add(torsoG);
 // lathe torso: clear waist -> chest taper -> shoulder slope -> neck
 const profile: THREE.Vector2[] = [
   new THREE.Vector2(0.03, -0.04), new THREE.Vector2(0.145, -0.02), new THREE.Vector2(0.16, 0.06),
-  new THREE.Vector2(0.148, 0.18), new THREE.Vector2(0.155, 0.28), new THREE.Vector2(0.185, 0.4),
-  new THREE.Vector2(0.20, 0.5), new THREE.Vector2(0.185, 0.58), new THREE.Vector2(0.13, 0.66),
+  new THREE.Vector2(0.142, 0.18), new THREE.Vector2(0.15, 0.28), new THREE.Vector2(0.182, 0.4),
+  new THREE.Vector2(0.205, 0.5), new THREE.Vector2(0.178, 0.6), new THREE.Vector2(0.12, 0.67),
   new THREE.Vector2(0.075, 0.71), new THREE.Vector2(0.06, 0.75),
 ];
 const chest = part(new THREE.Mesh(new THREE.LatheGeometry(profile, 24)), KIT, 0.22);
 chest.scale.set(1.06, 1, 0.88); torsoG.add(chest);
+// trapezius slope: neck-to-shoulder mass so shoulders blend into the torso
+const trap = part(new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 12)), KIT, 0.2);
+trap.scale.set(1.75, 0.55, 0.95); trap.position.set(0, 0.665, -0.012); torsoG.add(trap);
+// pectoral masses on the upper chest
+for (const sx of [-1, 1]) {
+  const pec = part(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12)), KIT, 0.08);
+  pec.scale.set(1.3, 0.88, 0.36); pec.position.set(0.092 * sx, 0.49, 0.088);
+  pec.rotation.z = -0.28 * sx; pec.rotation.y = 0.35 * sx; torsoG.add(pec);
+}
 // collar band
 const collar = part(new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.02, 10, 20)), SHORTS, 0.18);
 collar.rotation.x = Math.PI / 2; collar.scale.set(1, 0.82, 1); collar.position.y = 0.715; torsoG.add(collar);
@@ -97,15 +106,23 @@ const headG = new THREE.Group(); headG.position.set(0, 0.73, 0); torsoG.add(head
 }
 // arms: sleeved upper (kit) + skin forearm + mitt hand
 function makeArm(side: number) {
-  const sh = new THREE.Group(); sh.position.set(0.215 * side, 0.6, 0); torsoG.add(sh);
-  ballAt(sh, 0.072, KIT, 0, 0, 0);
-  sh.add(limb(0.066, 0.28, KIT, 0.2));
-  ballAt(sh, 0.058, KIT, 0.012 * side, -0.1, 0); // deltoid swell into sleeve
+  const sh = new THREE.Group(); sh.position.set(0.205 * side, 0.595, 0); torsoG.add(sh);
+  ballAt(sh, 0.062, KIT, 0, 0, 0);
+  sh.add(limb(0.052, 0.28, SKIN, 0.14)); // bare upper arm under the sleeve
+  sh.add(limb(0.067, 0.185, KIT, 0.2)); // jersey sleeve, top half only
+  const cuff = part(new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.014, 8, 16)), SHORTS, 0.18);
+  cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.185; sh.add(cuff);
   const el = new THREE.Group(); el.position.y = -0.28; sh.add(el);
-  ballAt(el, 0.052, SKIN, 0, 0, 0);
-  el.add(limb(0.054, 0.25, SKIN, 0.14));
-  const hand = part(new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10)), SKIN, 0.14);
-  hand.scale.set(0.82, 1.3, 0.58); hand.position.set(0, -0.295, 0.012); el.add(hand);
+  ballAt(el, 0.05, SKIN, 0, 0, 0);
+  el.add(limb(0.052, 0.25, SKIN, 0.14));
+  // hand: flattened palm + finger block + opposed thumb
+  const handG = new THREE.Group(); handG.position.set(0, -0.26, 0.01); el.add(handG);
+  const palm = part(new THREE.Mesh(new THREE.SphereGeometry(0.052, 14, 10)), SKIN, 0.14);
+  palm.scale.set(0.85, 1.1, 0.5); palm.position.y = -0.02; handG.add(palm);
+  const fingers = limb(0.042, 0.1, SKIN, 0.14);
+  fingers.scale.set(1, 1, 0.62); fingers.position.set(0, -0.045, 0.002); handG.add(fingers);
+  const thumb = limb(0.016, 0.055, SKIN, 0.14);
+  thumb.position.set(-0.042 * side, -0.015, 0.028); thumb.rotation.z = 0.75 * side; thumb.rotation.x = -0.45; handG.add(thumb);
   return { sh, el };
 }
 const armL = makeArm(1), armR = makeArm(-1);
@@ -173,8 +190,8 @@ function pose(t: number) {
   let kneeLx = (0.05 + 1.05 * bendL * bendL) * s, kneeRx = (0.05 + 1.05 * bendR * bendR) * s;
   let shLx = sinP * 0.7 * s, shRx = -sinP * 0.7 * s;
   // elbows pump: bend more while the arm swings forward
-  let elbL = -(0.35 + 0.55 * s * Math.max(0, Math.sin(phase - 0.6)));
-  let elbR = -(0.35 + 0.55 * s * Math.max(0, Math.sin(phase + Math.PI - 0.6)));
+  let elbL = -(0.5 + 0.5 * s * Math.max(0, Math.sin(phase - 0.6)));
+  let elbR = -(0.5 + 0.5 * s * Math.max(0, Math.sin(phase + Math.PI - 0.6)));
   let torsoX = 0.06 + 0.22 * s + sprint * 0.14;
   let bodyY = 0.95 + Math.abs(sinP) * 0.055 * s;
   body.position.y = bodyY;
