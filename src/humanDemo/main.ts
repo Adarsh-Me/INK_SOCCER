@@ -195,11 +195,11 @@ function pose(t: number) {
   let torsoX = 0.06 + 0.22 * s + sprint * 0.14;
   let bodyY = 0.95 + Math.abs(sinP) * 0.055 * s;
   body.position.y = bodyY;
-  body.rotation.set(slide ? -1.25 * slide : 0, 0, slide ? 0.22 * slide : 0);
-  if (slide) body.position.y = mix(bodyY, 0.34, slide);
+  body.rotation.set(slide ? -0.55 * slide : 0, 0, slide ? 0.7 * slide : 0); // side-slide: pitch halka, roll zyada (side hip down)
+  if (slide) body.position.y = mix(bodyY, 0.36, slide);
   torsoG.rotation.set(torsoX, sinP * 0.1 * s, sinP * 0.05 * s);
-  pelvis.rotation.y = sinP * 0.16 * s;
-  headG.rotation.set(-torsoX * 0.55 + 0.55 * slide, 0, 0); // head stays up, eyes on the ball
+  pelvis.rotation.y = mix(sinP * 0.16 * s, 0.55, slide); // hips turn sideways into the slide
+  headG.rotation.set(-torsoX * 0.55 + 0.35 * slide, -0.8 * slide, 0); // head turns back toward travel/ball
   if (charge) { thighRx = 0.7; kneeRx = 0.95; torsoG.rotation.y = 0.38; elbL = -0.4; elbR = -0.9; }
   if (kick < 1) {
     const e = 1 - kick;
@@ -207,9 +207,11 @@ function pose(t: number) {
     torsoG.rotation.y = mix(torsoG.rotation.y, -0.48, e); elbR = mix(elbR, -0.3, e); elbL = mix(elbL, -1.1, e);
   }
   if (slide) {
-    thighRx = mix(thighRx, -0.55, slide); kneeRx = mix(kneeRx, 0.02, slide);
-    thighLx = mix(thighLx, 0.85, slide); kneeLx = mix(kneeLx, 1.9, slide);
-    shRx = mix(shRx, 1.15, slide); shLx = mix(shLx, -0.75, slide); elbL = mix(elbL, -0.45, slide); elbR = mix(elbR, -0.12, slide);
+    thighRx = mix(thighRx, -1.05, slide); kneeRx = mix(kneeRx, 0.03, slide);
+    thighLx = mix(thighLx, 0.55, slide); kneeLx = mix(kneeLx, 1.65, slide);
+    shRx = mix(shRx, 1.2, slide); shLx = mix(shLx, -0.4, slide); elbL = mix(elbL, -0.5, slide); elbR = mix(elbR, -0.15, slide);
+    // chest turns sideways (facing the side camera), slight curl over the tackling leg
+    torsoG.rotation.set(mix(torsoG.rotation.x, 0.18, slide), mix(torsoG.rotation.y, 1.05, slide), mix(torsoG.rotation.z, 0.3, slide));
   }
   legL.hip.rotation.set(thighLx, 0, 0.05); legR.hip.rotation.set(thighRx, 0, -0.05);
   legL.knee.rotation.set(kneeLx, 0, 0); legR.knee.rotation.set(kneeRx, 0, 0);
@@ -228,7 +230,7 @@ function pose(t: number) {
     ballMesh.position.set(0, 0.22 + Math.sin(Math.min(kt * 2.2, Math.PI)) * 1.4, 0.62 + kt * 13);
   } else if (slide > 0) {
     // tackle connects: ball squirts loose toward the extended foot side
-    const bx = mix(0.18, 0.62, slide), bz = mix(0.6, 1.65, slide);
+    const bx = mix(0.18, 0.55, slide), bz = mix(0.6, 1.45, slide);
     ballMesh.position.set(bx, 0.22 + Math.sin(slide * Math.PI) * 0.18, bz);
   } else {
     ballMesh.position.set(0.18, 0.22, 0.6);
