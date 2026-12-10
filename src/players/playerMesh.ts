@@ -290,8 +290,8 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     const bendL = Math.max(0, Math.sin(phase + 1.1));        // peaks mid-swing-through
     const bendR = Math.max(0, Math.sin(phase + Math.PI + 1.1));
-    let kneeLx = (0.05 + 0.8 * Math.pow(bendL, 1.5)) * s * sprintAmp;
-    let kneeRx = (0.05 + 0.8 * Math.pow(bendR, 1.5)) * s * sprintAmp;
+    let kneeLx = (0.05 + (0.85 + 0.55 * sb) * Math.pow(bendL, 1.5)) * s * sprintAmp; // sprint: deeper knee drive
+    let kneeRx = (0.05 + (0.85 + 0.55 * sb) * Math.pow(bendR, 1.5)) * s * sprintAmp;
 
     { // low-pass leg swing so cadence changes ease in instead of snapping
       const lk = 1 - Math.exp(-16 * poseDt);
@@ -300,18 +300,18 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
       smKneeL += (kneeLx - smKneeL) * lk; kneeLx = smKneeL;
       smKneeR += (kneeRx - smKneeR) * lk; kneeRx = smKneeR;
     }
-    let ankleLx = -(thighLx + kneeLx) * 0.5;                  // feet roughly level in swing
-    let ankleRx = -(thighRx + kneeRx) * 0.5;
+    let ankleLx = -(thighLx + kneeLx) * 0.5 + 0.5 * bendL * bendL * s; // toe flicks down in recovery                  // feet roughly level in swing
+    let ankleRx = -(thighRx + kneeRx) * 0.5 + 0.5 * bendR * bendR * s;
 
-    let shLx = sinP * 0.55 * s * sprintAmp;                   // arms counter-swing legs
-    let shRx = -sinP * 0.55 * s * sprintAmp;
+    let shLx = sinP * (0.55 + 0.3 * sb) * s * sprintAmp;                   // arms counter-swing legs
+    let shRx = -sinP * (0.55 + 0.3 * sb) * s * sprintAmp;
     const idleSway = Math.sin(p.idleT * 1.7) * 0.045 * idleK; // breath sway at standstill
     shLx += idleSway;
     shRx += idleSway * 0.7;
     let shLz = 0.07 + idleSway * 0.5;
     let shRz = -0.07 - idleSway * 0.5;
-    let elbLx = -(0.45 + 0.20 * s + sb * 0.28);
-    let elbRx = -(0.45 + 0.20 * s + sb * 0.28);
+    let elbLx = -(0.45 + 0.35 * s + 0.3 * sb + 0.35 * s * Math.max(0, -sinP)); // elbow pumps as arm drives forward
+    let elbRx = -(0.45 + 0.35 * s + 0.3 * sb + 0.35 * s * Math.max(0, sinP));
 
     let torsoX = 0.08 + 0.22 * s + sb * 0.17 * s + Math.sin(p.idleT * 1.7) * 0.012 * idleK;
     let torsoY = sinP * 0.07 * s;
