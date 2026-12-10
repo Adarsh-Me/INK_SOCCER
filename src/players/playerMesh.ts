@@ -21,7 +21,7 @@
  * stored zone meshes (cel ramp derives from base colour, so a tint would no-op).
  */
 
-import { BufferGeometry, CapsuleGeometry, CylinderGeometry, Group, LatheGeometry, Mesh, SphereGeometry, TorusGeometry, Vector2 } from 'three';
+import { BufferGeometry, CapsuleGeometry, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, Mesh, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { HEX } from '../render/palette';
 import { applyCel } from '../render/celMaterial';
 
@@ -55,19 +55,32 @@ const SOLE_HEX = 0xd8d5e0;
 const HIP_Y = 0.95; // body group height at rest (local, pre root scale); feet on y=0
 
 /** Limb capsule hanging from its joint: origin at top, extends -Y by len. */
-function limbGeo(r: number, len: number, topF = 1.1, botF = 0.8): CapsuleGeometry {
-  const g = new CapsuleGeometry(r, Math.max(0.02, len - 2 * r), 6, 14);
-  g.translate(0, -len / 2, 0);
-  // Taper along the limb (thick at the joint, slim at the free end) — the
-  // cheap lofted-limb trick from the BMX rider, no skinning needed.
-  const pos = g.getAttribute('position');
-  for (let i = 0; i < pos.count; i++) {
-    const t = Math.min(1, Math.max(0, -pos.getY(i) / len));
-    const f = topF + (botF - topF) * t;
-    pos.setX(i, pos.getX(i) * f);
-    pos.setZ(i, pos.getZ(i) * f * 0.82); // elliptical section, flat front-back like BMX lofts
+function loftLimb(len: number, profile: Array<[number, number]>, flatZ = 0.84, segs = 14): BufferGeometry {
+  // BMX-style lofted limb: elliptical rings along -Y from the joint, radii from
+  // a [t, rx] profile (t: 0 at joint -> 1 at free end), rounded shrink caps at
+  // both ends. ry = rx * flatZ keeps the section oval, flat front-back.
+  const rings: Array<[number, number]> = [[0.012, profile[0][1] * 0.55]];
+  for (const [t, r] of profile) rings.push([-t * len, r]);
+  rings.push([-len - 0.012, profile[profile.length - 1][1] * 0.55]);
+  const pos: number[] = []; const uv: number[] = []; const idx: number[] = [];
+  rings.forEach(([y, r], ri) => {
+    for (let si = 0; si < segs; si++) {
+      const a = (si / segs) * Math.PI * 2;
+      pos.push(Math.cos(a) * r, y, Math.sin(a) * r * flatZ);
+      uv.push(si / segs, ri / Math.max(1, rings.length - 1));
+    }
+  });
+  for (let ri = 0; ri < rings.length - 1; ri++) {
+    for (let si = 0; si < segs; si++) {
+      const s2 = (si + 1) % segs;
+      const a = ri * segs + si, b = ri * segs + s2, c = (ri + 1) * segs + s2, d = (ri + 1) * segs + si;
+      idx.push(a, b, c, a, c, d);
+    }
   }
-  pos.needsUpdate = true;
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
   g.computeVertexNormals();
   return g;
 }
@@ -124,7 +137,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
     new Vector2(0.075, 0.71), new Vector2(0.06, 0.75),
   ];
   const chest = part(new LatheGeometry(profile, 24), opts.kit, kitMeshes, 0.22, 2.7, 'chest');
-  chest.scale.set(0.9, 1, 0.62);
+  chest.scale.set(0.92, 1, 0.58);
   torsoGroup.add(chest);
 
   // Trapezius slope: neck-to-shoulder mass so shoulders blend into the torso.
@@ -159,7 +172,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
   headGroup.position.set(0, 0.73, 0);
   torsoGroup.add(headGroup);
 
-  const head = part(new SphereGeometry(0.115, 24, 18), opts.skin, null, style === 5 ? 0.32 : 0.14, 2.7, 'head');
+  const head = part(new SphereGeometry(0.105, 24, 18), opts.skin, null, style === 5 ? 0.32 : 0.14, 2.7, 'head');
   head.scale.set(0.92, 1.14, 0.98);
   head.position.y = 0.155;
   headGroup.add(head);
@@ -171,13 +184,13 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
   for (const sx of [-1, 1] as const) {
     const ear = part(new SphereGeometry(0.03, 12, 10), opts.skin, null, 0.14, 2.2, sx > 0 ? 'earL' : 'earR');
-    ear.position.set(0.098 * sx, 0.155, 0);
+    ear.position.set(0.09 * sx, 0.155, 0);
     headGroup.add(ear);
   }
 
   // Per-player hair by style (0 swept cap, 1 mohawk crest, 2 flat cap, 3 bun,
   // 4 long back, 5 bald). All are smooth sphere volumes on the swept cap base.
-  const hairCapGeo = new SphereGeometry(0.122, 24, 16, 0, Math.PI * 2, 0, 1.72);
+  const hairCapGeo = new SphereGeometry(0.112, 24, 16, 0, Math.PI * 2, 0, 1.72);
   function hairPart(name: string): Mesh {
     return part(name === 'hairCap' ? hairCapGeo : new SphereGeometry(0.1, 16, 12), opts.hair, null, 0.2, 2.7, name);
   }
@@ -220,7 +233,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
   // Headband ring (kit colour; wider sweatband for the bald style).
   const bandTube = style === 5 ? 0.032 : 0.02;
-  const headband = part(new TorusGeometry(0.098, bandTube, 10, 22), opts.kit, kitMeshes, 0.22, 2.2, style === 5 ? 'sweatband' : 'headband');
+  const headband = part(new TorusGeometry(0.09, bandTube, 10, 22), opts.kit, kitMeshes, 0.22, 2.2, style === 5 ? 'sweatband' : 'headband');
   headband.rotation.x = Math.PI / 2;
   headband.scale.set(0.98, 1.08, 1);
   headband.position.set(0, 0.212, 0.004);
@@ -230,21 +243,21 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
   for (const sx of [-1, 1] as const) {
     const eye = part(new SphereGeometry(0.0155, 12, 10), INK_HEX, null, 0.35, 1.2, sx > 0 ? 'eyeL' : 'eyeR');
     eye.scale.set(1, 1.15, 0.55);
-    eye.position.set(0.037 * sx, 0.157, 0.1);
+    eye.position.set(0.034 * sx, 0.157, 0.092);
     headGroup.add(eye);
     const brow = part(new SphereGeometry(0.016, 10, 8), opts.hair, null, 0.1, 1.2, sx > 0 ? 'browL' : 'browR');
     brow.scale.set(1.7, 0.5, 0.45);
-    brow.position.set(0.037 * sx, 0.185, 0.098);
+    brow.position.set(0.034 * sx, 0.18, 0.09);
     brow.rotation.z = -0.18 * sx;
     headGroup.add(brow);
   }
   const nose = part(new SphereGeometry(0.016, 12, 10), opts.skin, null, 0.14, 2.2, 'nose');
   nose.scale.set(0.8, 1.15, 0.75);
-  nose.position.set(0, 0.125, 0.104);
+  nose.position.set(0, 0.122, 0.096);
   headGroup.add(nose);
   const mouth = part(new SphereGeometry(0.02, 12, 8), 0x9a5638, null, 0.1, 1.2, 'mouth');
   mouth.scale.set(1.5, 0.42, 0.5);
-  mouth.position.set(0, 0.08, 0.09);
+  mouth.position.set(0, 0.078, 0.082);
   headGroup.add(mouth);
 
   // ---- arms ----------------------------------------------------------------
@@ -256,9 +269,9 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     const shoulderBall = part(new SphereGeometry(0.062, 16, 12), opts.kit, kitMeshes, 0.2, 2.7, label + 'ShoulderBall');
     shoulder.add(shoulderBall);
-    const upperSkin = part(limbGeo(0.052, 0.28), opts.skin, null, 0.14, 2.7, label + 'UpperArmSkin');
+    const upperSkin = part(loftLimb(0.28, [[0, 0.055], [0.5, 0.05], [1, 0.044]]), opts.skin, null, 0.14, 2.7, label + 'UpperArmSkin');
     shoulder.add(upperSkin);
-    const sleeve = part(limbGeo(0.067, 0.185, 1.02, 0.96), opts.kit, kitMeshes, 0.2, 2.7, label + 'Sleeve');
+    const sleeve = part(loftLimb(0.185, [[0, 0.071], [0.6, 0.066], [1, 0.06]]), opts.kit, kitMeshes, 0.2, 2.7, label + 'Sleeve');
     shoulder.add(sleeve);
     const cuff = part(new TorusGeometry(0.06, 0.014, 8, 16), opts.shorts, shortsMeshes, 0.18, 2.7, label + 'Cuff');
     cuff.rotation.x = Math.PI / 2;
@@ -273,7 +286,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
     elbow.add(elbowBall);
     // GK long sleeves: forearm wears the kit; everyone else shows skin.
     const fore = part(
-      limbGeo(0.052, 0.25),
+      loftLimb(0.25, [[0, 0.044], [0.5, 0.038], [1, 0.032]]),
       gk ? opts.kit : opts.skin,
       gk ? kitMeshes : null,
       gk ? 0.22 : 0.14, 2.7, label + 'Forearm',
@@ -292,11 +305,11 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
     palm.scale.set(0.85, 1.1, 0.5);
     palm.position.y = -0.02;
     handG.add(palm);
-    const fingers = part(limbGeo(0.042, 0.1), handHex, null, handSpec, 2.7, label + 'Fingers');
-    fingers.scale.set(1, 1, 0.62);
+    const fingers = part(loftLimb(0.1, [[0, 0.042], [1, 0.034]], 0.62), handHex, null, handSpec, 2.7, label + 'Fingers');
+
     fingers.position.set(0, -0.045, 0.002);
     handG.add(fingers);
-    const thumb = part(limbGeo(0.016, 0.055), handHex, null, handSpec, 2.7, label + 'Thumb');
+    const thumb = part(loftLimb(0.055, [[0, 0.016], [1, 0.013]], 0.9), handHex, null, handSpec, 2.7, label + 'Thumb');
     thumb.position.set(-0.042 * side, -0.015, 0.028);
     thumb.rotation.z = 0.75 * side;
     thumb.rotation.x = -0.45;
@@ -316,10 +329,10 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     const hipBall = part(new SphereGeometry(0.088, 16, 12), opts.shorts, shortsMeshes, 0.18, 2.7, label + 'HipBall');
     hip.add(hipBall);
-    const thigh = part(limbGeo(0.088, 0.42), opts.skin, null, 0.14, 2.7, label + 'Thigh');
+    const thigh = part(loftLimb(0.42, [[0, 0.089], [0.35, 0.082], [0.7, 0.072], [1, 0.064]]), opts.skin, null, 0.14, 2.7, label + 'Thigh');
     hip.add(thigh);
-    const shortLeg = part(new CylinderGeometry(0.096, 0.112, 0.26, 16), opts.shorts, shortsMeshes, 0.18, 2.7, label + 'ShortsLeg');
-    shortLeg.position.y = -0.12;
+    const shortLeg = part(loftLimb(0.26, [[0, 0.109], [0.5, 0.103], [1, 0.096]]), opts.shorts, shortsMeshes, 0.18, 2.7, label + 'ShortsLeg');
+    shortLeg.position.y = 0.01;
     hip.add(shortLeg);
     const hem = part(new TorusGeometry(0.108, 0.016, 8, 18), opts.shorts, shortsMeshes, 0.18, 2.7, label + 'ShortsHem');
     hem.rotation.x = Math.PI / 2;
@@ -332,7 +345,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     const kneeBall = part(new SphereGeometry(0.062, 16, 12), opts.skin, null, 0.14, 2.7, label + 'KneeBall');
     knee.add(kneeBall);
-    const shin = part(limbGeo(0.064, 0.4), opts.socks, socksMeshes, 0.16, 2.7, label + 'Shin');
+    const shin = part(loftLimb(0.4, [[0, 0.06], [0.4, 0.053], [0.75, 0.046], [1, 0.04]], 0.8), opts.socks, socksMeshes, 0.16, 2.7, label + 'Shin');
     knee.add(shin);
 
     const ankle = new Group();
@@ -596,7 +609,7 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
     body.position.set(0, bodyY, 0);
     body.rotation.set(bodyPitch, 0, bodyRoll);
     torsoGroup.rotation.set(torsoX, torsoY, torsoZ);
-    chest.scale.set(0.9 * breath, 1, 0.62 * breath);
+    chest.scale.set(0.92 * breath, 1, 0.58 * breath);
     headGroup.rotation.set(headX, headY, headZ);
 
     armL.shoulder.rotation.set(shLx, 0, shLz);
