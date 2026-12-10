@@ -1,10 +1,10 @@
 /** INK STRIKER — global tunables. Every designer number lives here (Wave-Racer rule). */
 export const CONFIG = {
   render: { maxPixelRatio: 2.0, minPixelRatio: 0.75, frameBudgetMs: 16.6, fov: 58, fovSpeedKick: 11, near: 0.3, far: 900 },
-  physics: { hz: 120, dt: 1/120, gravity: 20.4, maxStepsPerFrame: 8 },
+  physics: { hz: 120, dt: 1/120, gravity: 20.4, maxStepsPerFrame: 16 },
   pitch: {
     length: 140, width: 80,          // playable X/Z extents (goals on X ends)
-    goalWidth: 12, goalHeight: 5.2, goalDepth: 3.0,
+    goalWidth: 12, goalHeight: 4.0, goalDepth: 3.0,
     wallBounce: 0.62, postBounce: 0.72, barBounce: 0.66,
     apronX: 88, apronZ: 58,
   },

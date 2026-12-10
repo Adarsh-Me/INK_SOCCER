@@ -490,7 +490,7 @@ function stats(){
     draws: renderer.info.render.calls, tris: renderer.info.render.triangles,
     phase: match.phase, score: match.score, time: Math.round(match.time*10)/10, paused: match.paused,
     ball: { x:+ball.pos.x.toFixed(2), y:+ball.pos.y.toFixed(2), z:+ball.pos.z.toFixed(2), vx:+ball.vel.x.toFixed(2), vy:+ball.vel.y.toFixed(2), vz:+ball.vel.z.toFixed(2), owner: ball.ownerId, inHands: ball.inHands },
-    players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), shieldT:+p.shieldT.toFixed(2), boostT:+p.boostT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
+    players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), blend:+p.sprintBlend.toFixed(2), lockout:p.sprintLockout, charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), shieldT:+p.shieldT.toFixed(2), boostT:+p.boostT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
     cameraMode: presetOverride ?? rig2.mode, clock: formatClock(match.time),
     camera: { x:+camera.position.x.toFixed(2), y:+camera.position.y.toFixed(2), z:+camera.position.z.toFixed(2), fov:+camera.fov.toFixed(1) },
   };

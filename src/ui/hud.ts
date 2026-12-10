@@ -410,11 +410,8 @@ export class Hud {
     for (let i = 0; i < 4; i++) {
       const x = staminaX + i * (segW + gap);
       let fillFrac = clamp01(frac * 4 - i);
-      let color = GREEN;
-      if (i === 3 && frac <= 0.22) {
-        color = RED_FLASH;
-        fillFrac = lowFlash ? 1 : 0;
-      }
+      let color = frac <= 0.22 ? RED_FLASH : GREEN; // steady red when low (no blink override)
+      void lowFlash;
       this.slantPath(x, staminaY, segW, segH, skew);
       g.save();
       g.fillStyle = '#2a2145';

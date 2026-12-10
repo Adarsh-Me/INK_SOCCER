@@ -44,7 +44,7 @@ export function stepPlayerMotor(p: PlayerState, it: Intent, dt: number, canPlay:
   const moveMag = clamp(Math.hypot(it.moveX,it.moveZ), 0, 1);
   const wantSprint = canPlay && it.sprint && !it.dribble && !p.sprintLockout && p.stamina > 1 && moveMag > 0.1;
   // smooth sprint ramp: cap eases up over ~0.45s instead of snapping to sprint speed
-  p.sprintBlend = damp(p.sprintBlend, wantSprint? 1: 0, wantSprint? 1.8: 4.2, dt);
+  p.sprintBlend = damp(p.sprintBlend, wantSprint? 1: 0, wantSprint? 2.6: (p.sprintLockout? 2.0: 4.2), dt);
   let cap: number = C.topSpeed;
   if(it.dribble) cap = C.dribbleSpeed * (p.boostT > 0 ? C.dribbleBoostMul : 1); else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
   if(!canPlay) cap = 0;
@@ -55,7 +55,7 @@ export function stepPlayerMotor(p: PlayerState, it: Intent, dt: number, canPlay:
     p.stamina = Math.max(0, p.stamina - C.sprintDrain*dt); p.sinceSprint = 0;
     if(p.stamina <= 0.5) p.sprintLockout = true;
   } else if(p.sinceSprint > C.staminaDelay && p.boostT <= 0){
-    p.stamina = Math.min(100, p.stamina + C.staminaRegen*dt);
+    p.stamina = Math.min(100, p.stamina + (moveMag < 0.05 ? C.staminaRegen*1.5 : C.staminaRegen)*dt); // standing still refills faster
     if(p.stamina > 25) p.sprintLockout = false;
   }
 
