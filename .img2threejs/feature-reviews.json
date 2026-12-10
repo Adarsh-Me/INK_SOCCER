@@ -1,0 +1,56 @@
+[
+ {
+  "id": "anatomy-proportion",
+  "score": 0.85,
+  "verdict": "pass",
+  "notes": "7.5-head target proportions verified in side/front renders; head/torso/legs ratios read human"
+ },
+ {
+  "id": "pose-silhouette",
+  "score": 0.8,
+  "verdict": "pass",
+  "notes": "Run stride, sprint lean and kick follow-through silhouettes read correctly from side and front"
+ },
+ {
+  "id": "hair-swept-mass",
+  "score": 0.75,
+  "verdict": "pass",
+  "notes": "Red-brown swept cap reads from rear and side; front hairline sits high, spikes stylized not strand-level"
+ },
+ {
+  "id": "checker-top",
+  "score": 0.85,
+  "verdict": "pass",
+  "notes": "Grey-white checker canvas on torso and long sleeves, matches reference garment identity"
+ },
+ {
+  "id": "collar-band",
+  "score": 0.65,
+  "verdict": "pass",
+  "notes": "Dark collar ring visible at neckline"
+ },
+ {
+  "id": "trouser-legs",
+  "score": 0.85,
+  "verdict": "pass",
+  "notes": "Charcoal full-length trousers to ankle"
+ },
+ {
+  "id": "shoe-sole",
+  "score": 0.7,
+  "verdict": "pass",
+  "notes": "Dark shoe with forward toe; pale sole stripe subtle at game distance"
+ },
+ {
+  "id": "hand-pale",
+  "score": 0.85,
+  "verdict": "pass",
+  "notes": "Pale skin hands at sleeve ends"
+ },
+ {
+  "id": "eye-pair",
+  "score": 0.55,
+  "verdict": "revise",
+  "notes": "Front face features minimal (small dark eyes); rear reference view cannot verify face"
+ }
+]

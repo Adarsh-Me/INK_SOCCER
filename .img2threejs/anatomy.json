@@ -1,0 +1,115 @@
+﻿{
+    "sourceImage":  "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+    "overlayImage":  "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-landmarks.png",
+    "overlayLegend":  {
+                          "C":  "center symmetry axis",
+                          "1..N":  "head-unit horizontal ticks (blue, dashed)",
+                          "H":  "hairline guide (default fraction of the first head-unit band)",
+                          "E":  "eye line guide",
+                          "N":  "nose base guide",
+                          "M":  "mouth line guide",
+                          "S":  "shoulder line guide (default fraction, adjust to observed pose)",
+                          "P":  "hip line guide (default fraction, adjust to observed pose)",
+                          "grayDashed":  "rule-of-thirds compositional grid"
+                      },
+    "anatomy":  {
+                    "styleHeads":  7.5,
+                    "proportions":  {
+                                        "headUnit":  0.27,
+                                        "torso":  2.3,
+                                        "legs":  1.6,
+                                        "shoulderWidth":  1.5,
+                                        "hipWidth":  1.1
+                                    },
+                    "pose":  {
+                                 "type":  "mid-stride run, rear three-quarter, ball at forward foot",
+                                 "jointAngles":  {
+                                                     "neck":  [
+                                                                  0,
+                                                                  0,
+                                                                  0
+                                                              ],
+                                                     "leftShoulder":  [
+                                                                          24,
+                                                                          0,
+                                                                          6
+                                                                      ],
+                                                     "rightShoulder":  [
+                                                                           -28,
+                                                                           0,
+                                                                           -6
+                                                                       ],
+                                                     "leftElbow":  [
+                                                                       -28,
+                                                                       0,
+                                                                       0
+                                                                   ],
+                                                     "rightElbow":  [
+                                                                        -22,
+                                                                        0,
+                                                                        0
+                                                                    ],
+                                                     "leftWrist":  [
+                                                                       0,
+                                                                       0,
+                                                                       0
+                                                                   ],
+                                                     "rightWrist":  [
+                                                                        0,
+                                                                        0,
+                                                                        0
+                                                                    ],
+                                                     "leftHip":  [
+                                                                     -32,
+                                                                     0,
+                                                                     4
+                                                                 ],
+                                                     "rightHip":  [
+                                                                      26,
+                                                                      0,
+                                                                      -4
+                                                                  ],
+                                                     "leftKnee":  [
+                                                                      18,
+                                                                      0,
+                                                                      0
+                                                                  ],
+                                                     "rightKnee":  [
+                                                                       58,
+                                                                       0,
+                                                                       0
+                                                                   ],
+                                                     "leftAnkle":  [
+                                                                       0,
+                                                                       0,
+                                                                       0
+                                                                   ],
+                                                     "rightAnkle":  [
+                                                                        0,
+                                                                        0,
+                                                                        0
+                                                                    ]
+                                                 }
+                             },
+                    "faceLandmarks":  {
+                                          "earBottom":  0.65,
+                                          "earTop":  0.45,
+                                          "hairline":  0.12,
+                                          "noseBase":  0.66,
+                                          "eyeLine":  0.5,
+                                          "mouthLine":  0.8,
+                                          "eyeSpacing":  0.25
+                                      },
+                    "features":  [
+                                     "red spiky hair mass",
+                                     "grey-white checkered long-sleeve top",
+                                     "dark collar band",
+                                     "dark charcoal trousers",
+                                     "dark shoes pale sole",
+                                     "pale skin hands"
+                                 ],
+                    "confidence":  0.55
+                },
+    "authoringInstruction":  "Open overlayImage and read the reference against its head-unit ticks, thirds grid, face-line guides, shoulder/hip lines, and center axis. Replace every null/placeholder value in anatomy with normalized coordinates or joint angles actually observed; the drawn guide lines are generic starting positions, not measurements.",
+    "targetNote":  "BUILD TARGET (user-approved stylization): 7.5-head smooth human proportions, capsule/lathe forms; reference blocky proportions recorded above as evidence only. Face landmarks are canon defaults (rear view, face not observed)."
+}

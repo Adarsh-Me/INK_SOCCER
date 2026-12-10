@@ -1,0 +1,80 @@
+{
+  "referenceId": "ref-player",
+  "regions": [
+    {
+      "componentId": "hair",
+      "regionId": "hair",
+      "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+      "bbox": {
+        "x": 836,
+        "y": 486,
+        "width": 54,
+        "height": 40
+      },
+      "family": "hair",
+      "subtype": "human-code-only",
+      "finish": "strand-directional",
+      "materialSpecId": "hair"
+    },
+    {
+      "componentId": "torso",
+      "regionId": "shirt",
+      "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+      "bbox": {
+        "x": 820,
+        "y": 543,
+        "width": 80,
+        "height": 56
+      },
+      "family": "fabric",
+      "subtype": "woven-code-only",
+      "finish": "matte",
+      "materialSpecId": "shirt"
+    },
+    {
+      "componentId": "thigh-l",
+      "regionId": "pants",
+      "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+      "bbox": {
+        "x": 836,
+        "y": 596,
+        "width": 54,
+        "height": 44
+      },
+      "family": "fabric",
+      "subtype": "woven",
+      "finish": "matte",
+      "materialSpecId": "pants"
+    },
+    {
+      "componentId": "hand-l",
+      "regionId": "skin",
+      "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+      "bbox": {
+        "x": 800,
+        "y": 573,
+        "width": 28,
+        "height": 26
+      },
+      "family": "skin",
+      "subtype": "human",
+      "finish": "natural",
+      "materialSpecId": "skin"
+    },
+    {
+      "componentId": "foot-l",
+      "regionId": "shoes",
+      "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+      "bbox": {
+        "x": 840,
+        "y": 633,
+        "width": 42,
+        "height": 24
+      },
+      "family": "rubber",
+      "subtype": "generic-elastomer",
+      "finish": "matte",
+      "materialSpecId": "shoes"
+    }
+  ]
+}

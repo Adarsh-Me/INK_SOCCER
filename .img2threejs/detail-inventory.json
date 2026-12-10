@@ -1,0 +1,251 @@
+{
+  "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+  "zonesDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail",
+  "detailInventory": {
+    "scanMethod": "grid-3x3",
+    "targetMinDetails": 10,
+    "details": [
+      {
+        "id": "hair-swept-mass",
+        "kind": "contour",
+        "description": "Red-brown swept spiky hair mass covering crown, spikes directed back-up",
+        "region": {
+          "x": 0.44,
+          "y": 0.462,
+          "width": 0.038,
+          "height": 0.04,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "head hair component",
+        "mapsTo": {
+          "type": "component",
+          "ref": "hair"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "collar-band",
+        "kind": "seam",
+        "description": "Dark collar band at neckline of top garment",
+        "region": {
+          "x": 0.452,
+          "y": 0.5,
+          "width": 0.032,
+          "height": 0.016,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "torso garment",
+        "mapsTo": {
+          "type": "component",
+          "ref": "collar"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "checker-top",
+        "kind": "decal",
+        "description": "Grey-white checkerboard pattern across torso and sleeves",
+        "region": {
+          "x": 0.432,
+          "y": 0.512,
+          "width": 0.068,
+          "height": 0.066,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "torso+arm sleeve materials",
+        "mapsTo": {
+          "type": "component",
+          "ref": "checker-pattern"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "material"
+      },
+      {
+        "id": "sleeve-cuff",
+        "kind": "seam",
+        "description": "Checker sleeve ends at wrist above pale hands",
+        "region": {
+          "x": 0.424,
+          "y": 0.55,
+          "width": 0.014,
+          "height": 0.02,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "arm assemblies",
+        "mapsTo": {
+          "type": "component",
+          "ref": "upper-arm-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "hand-pale",
+        "kind": "contour",
+        "description": "Pale blocky hands at sleeve ends",
+        "region": {
+          "x": 0.423,
+          "y": 0.562,
+          "width": 0.07,
+          "height": 0.022,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "hand meshes",
+        "mapsTo": {
+          "type": "component",
+          "ref": "hand-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "neck-skin",
+        "kind": "contour",
+        "description": "Pale neck band between collar and head",
+        "region": {
+          "x": 0.455,
+          "y": 0.493,
+          "width": 0.024,
+          "height": 0.014,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "neck",
+        "mapsTo": {
+          "type": "component",
+          "ref": "neck"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "trouser-legs",
+        "kind": "contour",
+        "description": "Dark charcoal full-length trousers covering both legs to ankle",
+        "region": {
+          "x": 0.44,
+          "y": 0.572,
+          "width": 0.052,
+          "height": 0.052,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "leg assemblies",
+        "mapsTo": {
+          "type": "component",
+          "ref": "thigh-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "knee-crease",
+        "kind": "groove",
+        "description": "Knee fold shading on trousers at bent forward leg",
+        "region": {
+          "x": 0.452,
+          "y": 0.592,
+          "width": 0.02,
+          "height": 0.014,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "trouser material",
+        "mapsTo": {
+          "type": "component",
+          "ref": "knee-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "material"
+      },
+      {
+        "id": "shoe-sole",
+        "kind": "linework",
+        "description": "Pale sole stripe under dark shoe on forward foot",
+        "region": {
+          "x": 0.548,
+          "y": 0.622,
+          "width": 0.02,
+          "height": 0.012,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "shoe mesh",
+        "mapsTo": {
+          "type": "component",
+          "ref": "foot-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "ear-pair",
+        "kind": "contour",
+        "description": "Small pale ears at head sides (front inferred)",
+        "region": {
+          "x": 0.44,
+          "y": 0.485,
+          "width": 0.04,
+          "height": 0.016,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "ear meshes",
+        "mapsTo": {
+          "type": "component",
+          "ref": "ear-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "eye-pair",
+        "kind": "gloss",
+        "description": "Eyes on front face (not observed - rear view, canon stylized placement)",
+        "region": {
+          "x": 0.452,
+          "y": 0.48,
+          "width": 0.028,
+          "height": 0.014,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "eye meshes",
+        "mapsTo": {
+          "type": "component",
+          "ref": "eye-l"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      },
+      {
+        "id": "hair-fringe",
+        "kind": "contour",
+        "description": "Front fringe spikes above forehead (side profile hint)",
+        "region": {
+          "x": 0.455,
+          "y": 0.468,
+          "width": 0.03,
+          "height": 0.018,
+          "units": "normalized"
+        },
+        "scale": "",
+        "affects": "hair front mass",
+        "mapsTo": {
+          "type": "component",
+          "ref": "hair"
+        },
+        "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+        "confidence": "geometry"
+      }
+    ]
+  },
+  "authoringInstruction": "Open each zone crop under zonesDir and replace every detail stub's kind, description, scale, affects, mapsTo, and confidence with what is actually observed. Add more detail entries per zone if a single zone contains multiple distinct marks; do not leave stubs unfilled or unlinked (mapsTo must reference a real component.localFeatures or material.localOverrides entry)."
+}

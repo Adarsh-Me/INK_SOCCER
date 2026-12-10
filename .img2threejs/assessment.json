@@ -1,0 +1,651 @@
+{
+  "targetName": "Soccer Player",
+  "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+  "preSpecAssessment": {
+    "objectClass": {
+      "primaryType": "stylized human soccer player (animated game character)",
+      "primaryDomain": "character",
+      "formLanguage": [
+        "organic",
+        "bilateral"
+      ],
+      "structureKind": [
+        "articulated biped",
+        "jointed limb assemblies"
+      ],
+      "motionPotential": [
+        "locomotion run/sprint",
+        "kick strike",
+        "slide tackle",
+        "goalkeeper dive/jump"
+      ],
+      "materialFamilies": [
+        "skin",
+        "hair",
+        "fabric-checker",
+        "fabric-dark",
+        "leather shoe"
+      ],
+      "notes": "Smooth capsule/lathe humanoid (~7.5 heads, user-approved stylization) wearing reference identity: red swept hair, grey-white checkered long-sleeve top, dark collar, charcoal trousers, dark shoes. Cel-shaded game finish via existing celMaterial pipeline, not photoreal PBR."
+    },
+    "complexity": {
+      "tier": "complex",
+      "scores": {
+        "silhouetteComplexity": 2,
+        "componentCount": 3,
+        "hierarchyDepth": 3,
+        "repetitionDensity": 2,
+        "materialLayerCount": 2,
+        "localDetailDensity": 2,
+        "occlusionRisk": 2,
+        "actionReadinessNeed": 3
+      },
+      "estimatedCounts": {
+        "macroComponents": 4,
+        "mesoComponents": 20,
+        "microFeatureGroups": 9,
+        "materialLayers": 3,
+        "repetitionSystems": 2
+      },
+      "reasoning": [
+        "bilateral articulated biped with 14+ moving joints",
+        "checker garment pattern is a repetition system",
+        "single rear view hides face/front (occlusion risk)",
+        "rig must move: run cycle, kick, slide, GK dive poses required"
+      ]
+    },
+    "specDepthDecision": {
+      "requiredDepth": "complex",
+      "minimumComponentLevels": [
+        "macro",
+        "meso",
+        "micro"
+      ],
+      "needsRepetitionSystems": true,
+      "needsMaterialLocalOverrides": true,
+      "needsMultipleReviewViews": true,
+      "needsActionReadyHierarchy": true,
+      "rationale": "Choose simple/moderate/complex/ultra-complex from observed structure, not from a hardcoded domain."
+    },
+    "unknownsToResolveBeforeImplementation": [],
+    "detailInventory": {
+      "scanMethod": "component-zones",
+      "targetMinDetails": 10,
+      "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+      "details": [
+        {
+          "id": "hair-swept-mass",
+          "kind": "contour",
+          "description": "Red-brown swept spiky hair mass covering crown, spikes directed back-up",
+          "region": {
+            "x": 0.44,
+            "y": 0.462,
+            "width": 0.038,
+            "height": 0.04,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "head hair component",
+          "mapsTo": {
+            "type": "component",
+            "ref": "hair"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "collar-band",
+          "kind": "seam",
+          "description": "Dark collar band at neckline of top garment",
+          "region": {
+            "x": 0.452,
+            "y": 0.5,
+            "width": 0.032,
+            "height": 0.016,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "torso garment",
+          "mapsTo": {
+            "type": "component",
+            "ref": "collar"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "checker-top",
+          "kind": "decal",
+          "description": "Grey-white checkerboard pattern across torso and sleeves",
+          "region": {
+            "x": 0.432,
+            "y": 0.512,
+            "width": 0.068,
+            "height": 0.066,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "torso+arm sleeve materials",
+          "mapsTo": {
+            "type": "component",
+            "ref": "checker-pattern"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "material",
+          "realization": "unreported"
+        },
+        {
+          "id": "sleeve-cuff",
+          "kind": "seam",
+          "description": "Checker sleeve ends at wrist above pale hands",
+          "region": {
+            "x": 0.424,
+            "y": 0.55,
+            "width": 0.014,
+            "height": 0.02,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "arm assemblies",
+          "mapsTo": {
+            "type": "component",
+            "ref": "upper-arm-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "hand-pale",
+          "kind": "contour",
+          "description": "Pale blocky hands at sleeve ends",
+          "region": {
+            "x": 0.423,
+            "y": 0.562,
+            "width": 0.07,
+            "height": 0.022,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "hand meshes",
+          "mapsTo": {
+            "type": "component",
+            "ref": "hand-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "neck-skin",
+          "kind": "contour",
+          "description": "Pale neck band between collar and head",
+          "region": {
+            "x": 0.455,
+            "y": 0.493,
+            "width": 0.024,
+            "height": 0.014,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "neck",
+          "mapsTo": {
+            "type": "component",
+            "ref": "neck"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "trouser-legs",
+          "kind": "contour",
+          "description": "Dark charcoal full-length trousers covering both legs to ankle",
+          "region": {
+            "x": 0.44,
+            "y": 0.572,
+            "width": 0.052,
+            "height": 0.052,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "leg assemblies",
+          "mapsTo": {
+            "type": "component",
+            "ref": "thigh-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "knee-crease",
+          "kind": "groove",
+          "description": "Knee fold shading on trousers at bent forward leg",
+          "region": {
+            "x": 0.452,
+            "y": 0.592,
+            "width": 0.02,
+            "height": 0.014,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "trouser material",
+          "mapsTo": {
+            "type": "component",
+            "ref": "knee-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "material",
+          "realization": "unreported"
+        },
+        {
+          "id": "shoe-sole",
+          "kind": "linework",
+          "description": "Pale sole stripe under dark shoe on forward foot",
+          "region": {
+            "x": 0.548,
+            "y": 0.622,
+            "width": 0.02,
+            "height": 0.012,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "shoe mesh",
+          "mapsTo": {
+            "type": "component",
+            "ref": "foot-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "ear-pair",
+          "kind": "contour",
+          "description": "Small pale ears at head sides (front inferred)",
+          "region": {
+            "x": 0.44,
+            "y": 0.485,
+            "width": 0.04,
+            "height": 0.016,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "ear meshes",
+          "mapsTo": {
+            "type": "component",
+            "ref": "ear-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "eye-pair",
+          "kind": "gloss",
+          "description": "Eyes on front face (not observed - rear view, canon stylized placement)",
+          "region": {
+            "x": 0.452,
+            "y": 0.48,
+            "width": 0.028,
+            "height": 0.014,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "eye meshes",
+          "mapsTo": {
+            "type": "component",
+            "ref": "eye-l"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        },
+        {
+          "id": "hair-fringe",
+          "kind": "contour",
+          "description": "Front fringe spikes above forehead (side profile hint)",
+          "region": {
+            "x": 0.455,
+            "y": 0.468,
+            "width": 0.03,
+            "height": 0.018,
+            "units": "normalized"
+          },
+          "scale": "",
+          "affects": "hair front mass",
+          "mapsTo": {
+            "type": "component",
+            "ref": "hair"
+          },
+          "evidenceRef": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\detail\\zone-r1c1.png",
+          "confidence": "geometry",
+          "realization": "unreported"
+        }
+      ]
+    },
+    "anatomy": {
+      "applies": true,
+      "styleHeads": 7.5,
+      "proportions": {
+        "headUnit": 0.133,
+        "torso": 3,
+        "legs": 3.6,
+        "shoulderWidth": 1.9,
+        "hipWidth": 1.05
+      },
+      "pose": {
+        "type": "mid-stride run, rear three-quarter, ball at forward foot",
+        "jointAngles": {
+          "neck": [
+            0,
+            0,
+            0
+          ],
+          "leftShoulder": [
+            24,
+            0,
+            6
+          ],
+          "rightShoulder": [
+            -28,
+            0,
+            -6
+          ],
+          "leftElbow": [
+            -28,
+            0,
+            0
+          ],
+          "rightElbow": [
+            -22,
+            0,
+            0
+          ],
+          "leftWrist": [
+            0,
+            0,
+            0
+          ],
+          "rightWrist": [
+            0,
+            0,
+            0
+          ],
+          "leftHip": [
+            -32,
+            0,
+            4
+          ],
+          "rightHip": [
+            26,
+            0,
+            -4
+          ],
+          "leftKnee": [
+            18,
+            0,
+            0
+          ],
+          "rightKnee": [
+            58,
+            0,
+            0
+          ],
+          "leftAnkle": [
+            0,
+            0,
+            0
+          ],
+          "rightAnkle": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "faceLandmarks": {
+        "earBottom": 0.65,
+        "earTop": 0.45,
+        "hairline": 0.12,
+        "noseBase": 0.66,
+        "eyeLine": 0.5,
+        "mouthLine": 0.8,
+        "eyeSpacing": 0.25
+      },
+      "features": [
+        "red spiky hair mass",
+        "grey-white checkered long-sleeve top",
+        "dark collar band",
+        "dark charcoal trousers",
+        "dark shoes pale sole",
+        "pale skin hands"
+      ],
+      "confidence": 0.55,
+      "note": "TARGET proportions (7.5 heads, user-approved smooth human). Reference-measured blocky proportions (~4 heads, stride pose) recorded in anatomy.json as evidence; face landmarks are canon defaults (rear view)."
+    },
+    "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+    "pipelineRouting": {
+      "version": 1,
+      "track": "character-v1.5",
+      "source": "explicit",
+      "status": "resolved",
+      "classification": {
+        "kind": "character",
+        "confidence": 1,
+        "evidenceRefs": [
+          "pipeline-routing:explicit:character-v1.5"
+        ],
+        "provider": "pipeline-routing-cli",
+        "version": "1"
+      },
+      "conflicts": []
+    }
+  },
+  "qualityContract": {
+    "qualityBar": "complex",
+    "definitionOfDone": [
+      "The rendered model matches the reference silhouette, primary proportions, visible component hierarchy, material response, and most recognizable local features for the selected fidelity tier."
+    ],
+    "minimumSpecDepth": {
+      "macroComponents": 3,
+      "mesoComponents": 8,
+      "microFeatureGroups": 5,
+      "materialLayers": 3,
+      "repetitionSystems": 1,
+      "reviewViewpoints": 4
+    },
+    "featureGroups": [
+      {
+        "id": "overall-silhouette",
+        "name": "Overall silhouette and proportions",
+        "required": true,
+        "qualityCriteria": [
+          "Bounding shape, dominant curves, negative spaces, and scale relationships are explicitly described."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "model reads as a generic placeholder instead of the reference object",
+          "major proportions are guessed without evidence"
+        ]
+      },
+      {
+        "id": "primary-structure",
+        "name": "Primary structure and hierarchy",
+        "required": true,
+        "qualityCriteria": [
+          "Major parts, joints, seams, contact points, and parent-child relationships are named before code generation."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "large visible parts are merged into one mesh",
+          "component hierarchy is too shallow for the observed complexity"
+        ]
+      },
+      {
+        "id": "attachment-joint-correctness",
+        "name": "Attachment and joint correctness",
+        "required": true,
+        "qualityCriteria": [
+          "Every visible child appendage, branch, limb, handle, connector, tube, cable, horn, wing, leg, or hinged part has an attachment contract with parent socket, localStart/localEnd, contact type, embed/overlap, and gap tolerance."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "child part root floats away from the parent",
+          "branch/limb/tube is centered in space instead of pivoting from its root",
+          "parent-child transform mixes world and local coordinates"
+        ]
+      },
+      {
+        "id": "surface-material-response",
+        "name": "Surface material response",
+        "required": true,
+        "qualityCriteria": [
+          "Albedo zones, roughness, normal/bump/displacement intent, cavity dirt, edge wear, and local overrides are specified where visible.",
+          "Important materials define independent albedo, roughness, height/normal, and AO responses instead of reusing one texture for unrelated PBR channels.",
+          "Surface response is decomposed into macro, meso, and micro frequency bands with scale and amplitude tied to object scale."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "surface looks like flat plastic",
+          "local material variation is missing or not tied to image evidence"
+        ]
+      },
+      {
+        "id": "reference-lookdev",
+        "name": "Reference color, material, and lighting response",
+        "required": true,
+        "qualityCriteria": [
+          "Material-pass names the reference-derived albedo palette, roughness variation, tactile normal/bump/displacement response, and local masks.",
+          "When a source image is available, run reference PBR extraction and require confidence >= 0.7 before treating maps as implementation-ready.",
+          "Lighting-pass names key/fill/rim or environment light, exposure, tone mapping, background, and contact shadow behavior.",
+          "Neutral, grazing-angle, and reference-matched renders prove that surface relief survives relighting and is not painted into albedo."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "model has acceptable shape but reads as flat shaded or plastic",
+          "colors are a generic average instead of reference-observed local color zones",
+          "lighting is evenly ambient and cannot reproduce the source value range"
+        ]
+      }
+    ],
+    "visualDeltaChecks": [
+      "silhouette and negative-space delta",
+      "component hierarchy depth delta",
+      "repetition density and distribution delta",
+      "material albedo/roughness/normal response delta",
+      "local feature placement and scale delta"
+    ],
+    "antiShallowSpecRules": [
+      "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+      "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+      "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+      "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+      "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+      "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+      "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+      "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+      "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+      "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+      "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md)."
+    ]
+  },
+  "authoringInstruction": "Fill observed object class, complexity reasoning, featureGroups, visualDeltaChecks, and unknowns before generating or implementing ObjectSculptSpec.",
+  "pipelineRouting": {
+    "version": 1,
+    "track": "character-v1.5",
+    "source": "explicit",
+    "status": "resolved",
+    "classification": {
+      "kind": "character",
+      "confidence": 1,
+      "evidenceRefs": [
+        "pipeline-routing:explicit:character-v1.5"
+      ],
+      "provider": "pipeline-routing-cli",
+      "version": "1"
+    },
+    "conflicts": []
+  },
+  "localSpecSearch": {
+    "collection": "core_3d",
+    "query": "Soccer Player humanoid soccer player proportions capsule limb stylized hair",
+    "index": {
+      "status": "hit",
+      "reason": "current",
+      "fingerprint": "06f0b2ece2935e441653f5c3533f91b3a4d6163f2aec4267559d7d8419bdd040"
+    },
+    "matches": [
+      {
+        "record_id": "core.measurement-source-text",
+        "file_path": "grimoire/intake/image_analysis.md",
+        "heading": "Layer 2 â€” Overall form & silhouette",
+        "key_path": null,
+        "score": 5.268490296339,
+        "snippets": [
+          "Record proportions relative to a named reference dimension and keep observations separate from inference."
+        ],
+        "source_refs": [
+          {
+            "path": "grimoire/intake/image_analysis.md",
+            "heading": "Layer 2 â€” Overall form & silhouette",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/intake/image_analysis.md",
+            "heading": "The Rule",
+            "key_path": null
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "grimoire/intake/image_analysis.md"
+          },
+          {
+            "kind": "notebooklm-research",
+            "ref": "notebooklm:4b03c2f9-8393-411f-b5b4-039ab9532843",
+            "note": "Validated generic schema vocabulary; numeric claims remain backed by local source_refs."
+          }
+        ]
+      },
+      {
+        "record_id": "core.pbr-hand-painted-vs-pbr-texture",
+        "file_path": "docs/raw/img2threejs-skill-dataset.json",
+        "heading": null,
+        "key_path": "categories.material_pbr[12]",
+        "score": 2.632304791455,
+        "snippets": [
+          "Distinguishes textures with lighting baked directly into color (static, stylized) from textures that respond dynamically to scene lighting via separate PBR channels. PhÃ¢n biá»‡t káº¿t cáº¥u cÃ³ Ã¡nh sÃ¡ng Ä‘Æ°á»£c nÆ°á»›ng trá»±c tiáº¿p vÃ o mÃ u (tÄ©nh, cÃ¡ch Ä‘iá»‡u) ..."
+        ],
+        "source_refs": [
+          {
+            "path": "docs/raw/img2threejs-skill-dataset.json",
+            "heading": null,
+            "key_path": "categories.material_pbr[12]"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "docs/raw/img2threejs-skill-dataset.json",
+            "note": "img2threejs NotebookLM research distillation"
+          }
+        ]
+      }
+    ]
+  }
+}

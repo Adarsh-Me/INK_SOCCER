@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\ref-player.png",
+    "width": 1920,
+    "height": 1072,
+    "foregroundCoverage": 0.9243,
+    "largestComponentFraction": 1.0,
+    "pHash": 17887661758147168896,
+    "duplicateOfHash": null
+  }
+}

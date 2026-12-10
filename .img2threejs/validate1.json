@@ -1,0 +1,13 @@
+﻿{
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "sculptPipeline.passOrder differs from buildPasses order; sync the pipeline before generation"
+  ],
+  "summary": {
+    "targetName": "Soccer Player",
+    "suitability": "conditional",
+    "components": 35,
+    "materials": 8
+  }
+}

@@ -1,0 +1,23 @@
+﻿uv : Traceback (most recent call last):
+At line:2 char:1
++ uv run --no-project python forge/stage1_intake/search_specs.py "human ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\prabhat\.config\opencode\skills\img2threejs\forge\stage1_intake\search_specs.py", line 258, in 
+<module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ~~~~^^^^^^^^^^^^^^
+  File "C:\Users\prabhat\.config\opencode\skills\img2threejs\forge\stage1_intake\search_specs.py", line 251, in main
+    _print_json(payload)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\prabhat\.config\opencode\skills\img2threejs\forge\stage1_intake\search_specs.py", line 139, in 
+_print_json
+    print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prabhat\AppData\Roaming\uv\python\cpython-3.14-windows-x86_64-none\Lib\encodings\cp1252.py", line 19, 
+in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u1eaf' in position 1345: character maps to <undefined>

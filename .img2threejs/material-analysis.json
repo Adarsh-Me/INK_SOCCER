@@ -1,0 +1,2203 @@
+{
+  "schemaVersion": 1,
+  "kind": "img2threejs.material-analysis",
+  "referenceId": "ref-player",
+  "manifest": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-regions.json",
+  "registry": "C:\\Users\\prabhat\\.img2threejs\\releases\\0c0c49bc168e648dbaf9c8c080474de0b3a941b6\\img2threejs\\docs\\materials\\material-reference.json",
+  "targetThreshold": 0.7,
+  "notObservedMaterials": [],
+  "unresolvedNotObservedMaterials": [],
+  "regions": [
+    {
+      "componentId": "hair",
+      "regionId": "hair",
+      "materialSpecId": "hair",
+      "hypothesis": {
+        "componentId": "hair",
+        "regionId": "hair",
+        "materialId": null,
+        "family": "hair",
+        "subtype": "human-code-only",
+        "finish": "strand-directional",
+        "aliases": [],
+        "confidence": 0.785,
+        "source": "vision"
+      },
+      "assignment": {
+        "materialId": "hair.human.code-only",
+        "status": "proceed",
+        "source": "vision",
+        "confidence": 0.785,
+        "method": "family-subtype-finish",
+        "alternatives": [],
+        "evidence": {
+          "crop": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\00-hair.png",
+            "bbox": {
+              "x": 836,
+              "y": 486,
+              "width": 54,
+              "height": 40
+            },
+            "sourceWidth": 1920,
+            "sourceHeight": 1072,
+            "loaderWarnings": [],
+            "coverage": 0.001
+          },
+          "pbr": {
+            "ok": true,
+            "verdict": "pass",
+            "confidence": 0.785,
+            "estimatedFidelity": 0.785,
+            "targetThreshold": 0.7,
+            "materialId": "hair",
+            "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\00-hair.png",
+            "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair",
+            "palette": [
+              "#546119",
+              "#531A0D",
+              "#79241B",
+              "#677322",
+              "#634C25"
+            ],
+            "maps": {
+              "albedo": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_albedo.png",
+                "url": "hair_albedo.png",
+                "channel": "albedo",
+                "source": "reference-pixel-extraction"
+              },
+              "roughness": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_roughness.png",
+                "url": "hair_roughness.png",
+                "channel": "roughness",
+                "source": "reference-pixel-extraction"
+              },
+              "height": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_height.png",
+                "url": "hair_height.png",
+                "channel": "height",
+                "source": "reference-pixel-extraction"
+              },
+              "normal": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_normal.png",
+                "url": "hair_normal.png",
+                "channel": "normal",
+                "source": "reference-pixel-extraction"
+              },
+              "ao": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_ao.png",
+                "url": "hair_ao.png",
+                "channel": "ao",
+                "source": "reference-pixel-extraction"
+              }
+            },
+            "diagnostics": {
+              "sourceWidth": 54,
+              "sourceHeight": 40,
+              "mapSize": 512,
+              "cropBBoxPixels": {
+                "x": 0,
+                "y": 0,
+                "width": 54,
+                "height": 40
+              },
+              "mask": {
+                "backgroundColor": "#586619",
+                "backgroundNoise": 20.518,
+                "transparentPixelFraction": 0.0,
+                "foregroundCoverage": 1.0
+              },
+              "mapStats": {
+                "valueRange": 0.3015,
+                "heightP90Gradient": 0.03181,
+                "roughnessBase": 0.694,
+                "roughnessVariation": 0.061,
+                "normalStrength": 0.194,
+                "blurRadius": 10
+              },
+              "palette": [
+                "#546119",
+                "#531A0D",
+                "#79241B",
+                "#677322",
+                "#634C25"
+              ]
+            },
+            "warnings": [
+              "image is not clearly isolated from background; using most pixels as material evidence",
+              "object/background separation is weak",
+              "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+            ],
+            "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+          },
+          "texture": {
+            "finishClass": "painted-metal",
+            "recipe": {
+              "metalness": 0.0,
+              "roughness": 0.5,
+              "clearcoat": 1.0,
+              "clearcoatRoughness": 0.05,
+              "transmission": 0.0,
+              "ior": 1.5,
+              "envMapIntensity": 1.0,
+              "anisotropy": 0.0,
+              "procedural": "flat-clearcoat"
+            },
+            "palette": [
+              "#56631A",
+              "#57651B",
+              "#5E4819",
+              "#642D13",
+              "#582A14"
+            ],
+            "paletteHueRisk": [],
+            "gradientAxis": "vertical",
+            "stats": {
+              "meanLum": 72.4,
+              "meanSaturation": 0.765,
+              "gradientStrength": 0.148,
+              "mottle": 0.009,
+              "streakRatio": 1.17,
+              "hueSpread": 0.135,
+              "specularFraction": 0.0
+            }
+          }
+        },
+        "profileId": "hair.human.code-only",
+        "family": "hair",
+        "subtype": "human-code-only",
+        "finish": "strand-directional",
+        "renderPrior": {
+          "metalness": 0.0,
+          "roughness": 0.38,
+          "anisotropy": 0.8,
+          "sheen": 0.6,
+          "sheenRoughness": 0.3,
+          "ior": 1.55
+        },
+        "requiredMaps": [],
+        "optionalMaps": [],
+        "validationViews": [
+          "neutral-studio",
+          "grazing",
+          "reference-beauty"
+        ],
+        "sourceRefs": [
+          "three.mesh-physical",
+          "pbrt.hair"
+        ],
+        "visualCues": [
+          "one broad highlight band running across the mass, not per-strand speculars",
+          "root darker than tip",
+          "facet edges read as clump boundaries"
+        ]
+      },
+      "observations": [
+        "chromatic base-colour response",
+        "single-image PBR inference requires controlled render validation"
+      ],
+      "crop": {
+        "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\00-hair.png",
+        "bbox": {
+          "x": 836,
+          "y": 486,
+          "width": 54,
+          "height": 40
+        },
+        "sourceWidth": 1920,
+        "sourceHeight": 1072,
+        "loaderWarnings": [],
+        "coverage": 0.001
+      },
+      "textureAnalysis": {
+        "finishClass": "painted-metal",
+        "recipe": {
+          "metalness": 0.0,
+          "roughness": 0.5,
+          "clearcoat": 1.0,
+          "clearcoatRoughness": 0.05,
+          "transmission": 0.0,
+          "ior": 1.5,
+          "envMapIntensity": 1.0,
+          "anisotropy": 0.0,
+          "procedural": "flat-clearcoat"
+        },
+        "palette": [
+          "#56631A",
+          "#57651B",
+          "#5E4819",
+          "#642D13",
+          "#582A14"
+        ],
+        "paletteHueRisk": [],
+        "gradientAxis": "vertical",
+        "stats": {
+          "meanLum": 72.4,
+          "meanSaturation": 0.765,
+          "gradientStrength": 0.148,
+          "mottle": 0.009,
+          "streakRatio": 1.17,
+          "hueSpread": 0.135,
+          "specularFraction": 0.0
+        }
+      },
+      "pbrReport": {
+        "ok": true,
+        "verdict": "pass",
+        "confidence": 0.785,
+        "estimatedFidelity": 0.785,
+        "targetThreshold": 0.7,
+        "materialId": "hair",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\00-hair.png",
+        "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair",
+        "palette": [
+          "#546119",
+          "#531A0D",
+          "#79241B",
+          "#677322",
+          "#634C25"
+        ],
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_albedo.png",
+            "url": "hair_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_roughness.png",
+            "url": "hair_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_height.png",
+            "url": "hair_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_normal.png",
+            "url": "hair_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_ao.png",
+            "url": "hair_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 54,
+          "sourceHeight": 40,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 54,
+            "height": 40
+          },
+          "mask": {
+            "backgroundColor": "#586619",
+            "backgroundNoise": 20.518,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 1.0
+          },
+          "mapStats": {
+            "valueRange": 0.3015,
+            "heightP90Gradient": 0.03181,
+            "roughnessBase": 0.694,
+            "roughnessVariation": 0.061,
+            "normalStrength": 0.194,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#546119",
+            "#531A0D",
+            "#79241B",
+            "#677322",
+            "#634C25"
+          ]
+        },
+        "warnings": [
+          "image is not clearly isolated from background; using most pixels as material evidence",
+          "object/background separation is weak",
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ],
+        "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+      },
+      "referencePbr": {
+        "version": "1.0",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\00-hair.png",
+        "extractor": "stage1_intake/extract_pbr_evidence.py",
+        "method": "single-image pixel evidence with de-lighting estimate; not photogrammetry",
+        "usable": true,
+        "verdict": "pass",
+        "confidence": 0.785,
+        "estimatedFidelity": 0.785,
+        "targetThreshold": 0.7,
+        "hardLimit": "A single image cannot uniquely recover true albedo/roughness/normal/AO; maps are reference-derived estimates.",
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_albedo.png",
+            "url": "hair_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_roughness.png",
+            "url": "hair_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_height.png",
+            "url": "hair_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_normal.png",
+            "url": "hair_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_ao.png",
+            "url": "hair_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 54,
+          "sourceHeight": 40,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 54,
+            "height": 40
+          },
+          "mask": {
+            "backgroundColor": "#586619",
+            "backgroundNoise": 20.518,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 1.0
+          },
+          "mapStats": {
+            "valueRange": 0.3015,
+            "heightP90Gradient": 0.03181,
+            "roughnessBase": 0.694,
+            "roughnessVariation": 0.061,
+            "normalStrength": 0.194,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#546119",
+            "#531A0D",
+            "#79241B",
+            "#677322",
+            "#634C25"
+          ]
+        },
+        "warnings": [
+          "image is not clearly isolated from background; using most pixels as material evidence",
+          "object/background separation is weak",
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ]
+      },
+      "maps": {
+        "albedo": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_albedo.png",
+          "url": "hair_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        },
+        "roughness": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_roughness.png",
+          "url": "hair_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "height": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_height.png",
+          "url": "hair_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "normal": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_normal.png",
+          "url": "hair_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "ao": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-00-hair\\hair_ao.png",
+          "url": "hair_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        }
+      }
+    },
+    {
+      "componentId": "torso",
+      "regionId": "shirt",
+      "materialSpecId": "shirt",
+      "hypothesis": {
+        "componentId": "torso",
+        "regionId": "shirt",
+        "materialId": null,
+        "family": "fabric",
+        "subtype": "woven-code-only",
+        "finish": "matte",
+        "aliases": [],
+        "confidence": 0.86,
+        "source": "vision"
+      },
+      "assignment": {
+        "materialId": "fabric.woven-matte.code-only",
+        "status": "proceed",
+        "source": "vision",
+        "confidence": 0.86,
+        "method": "family-subtype-finish",
+        "alternatives": [],
+        "evidence": {
+          "crop": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\01-shirt.png",
+            "bbox": {
+              "x": 820,
+              "y": 543,
+              "width": 80,
+              "height": 56
+            },
+            "sourceWidth": 1920,
+            "sourceHeight": 1072,
+            "loaderWarnings": [],
+            "coverage": 0.0022
+          },
+          "pbr": {
+            "ok": true,
+            "verdict": "pass",
+            "confidence": 0.86,
+            "estimatedFidelity": 0.86,
+            "targetThreshold": 0.7,
+            "materialId": "shirt",
+            "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\01-shirt.png",
+            "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt",
+            "palette": [
+              "#9F9082",
+              "#626D1F",
+              "#281B15",
+              "#64643A",
+              "#7D7361"
+            ],
+            "maps": {
+              "albedo": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_albedo.png",
+                "url": "shirt_albedo.png",
+                "channel": "albedo",
+                "source": "reference-pixel-extraction"
+              },
+              "roughness": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_roughness.png",
+                "url": "shirt_roughness.png",
+                "channel": "roughness",
+                "source": "reference-pixel-extraction"
+              },
+              "height": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_height.png",
+                "url": "shirt_height.png",
+                "channel": "height",
+                "source": "reference-pixel-extraction"
+              },
+              "normal": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_normal.png",
+                "url": "shirt_normal.png",
+                "channel": "normal",
+                "source": "reference-pixel-extraction"
+              },
+              "ao": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_ao.png",
+                "url": "shirt_ao.png",
+                "channel": "ao",
+                "source": "reference-pixel-extraction"
+              }
+            },
+            "diagnostics": {
+              "sourceWidth": 80,
+              "sourceHeight": 56,
+              "mapSize": 512,
+              "cropBBoxPixels": {
+                "x": 0,
+                "y": 0,
+                "width": 80,
+                "height": 56
+              },
+              "mask": {
+                "backgroundColor": "#7D6D77",
+                "backgroundNoise": 89.504,
+                "transparentPixelFraction": 0.0,
+                "foregroundCoverage": 0.3248
+              },
+              "mapStats": {
+                "valueRange": 0.5045,
+                "heightP90Gradient": 0.05449,
+                "roughnessBase": 0.682,
+                "roughnessVariation": 0.094,
+                "normalStrength": 0.22,
+                "blurRadius": 10
+              },
+              "palette": [
+                "#9F9082",
+                "#626D1F",
+                "#281B15",
+                "#64643A",
+                "#7D7361"
+              ]
+            },
+            "warnings": [
+              "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+            ],
+            "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+          },
+          "texture": {
+            "finishClass": "painted-metal",
+            "recipe": {
+              "metalness": 0.0,
+              "roughness": 0.5,
+              "clearcoat": 1.0,
+              "clearcoatRoughness": 0.05,
+              "transmission": 0.0,
+              "ior": 1.5,
+              "envMapIntensity": 1.0,
+              "anisotropy": 0.0,
+              "procedural": "flat-clearcoat"
+            },
+            "palette": [
+              "#74655E",
+              "#676244",
+              "#92877E",
+              "#998B85",
+              "#8D8275"
+            ],
+            "paletteHueRisk": [],
+            "gradientAxis": "vertical",
+            "stats": {
+              "meanLum": 131.5,
+              "meanSaturation": 0.211,
+              "gradientStrength": 0.265,
+              "mottle": 0.029,
+              "streakRatio": 1.03,
+              "hueSpread": 0.093,
+              "specularFraction": 0.0
+            }
+          }
+        },
+        "profileId": "fabric.woven-matte.code-only",
+        "family": "fabric",
+        "subtype": "woven-code-only",
+        "finish": "matte",
+        "renderPrior": {
+          "metalness": 0.0,
+          "roughness": 0.9,
+          "sheen": 0.7,
+          "sheenRoughness": 0.85,
+          "ior": 1.5
+        },
+        "requiredMaps": [],
+        "optionalMaps": [],
+        "validationViews": [
+          "albedo-unlit",
+          "neutral-studio",
+          "grazing",
+          "reference-beauty"
+        ],
+        "sourceRefs": [
+          "three.mesh-physical",
+          "khronos.sheen"
+        ],
+        "visualCues": [
+          "diffuse body with a grazing-angle rim",
+          "soft broad highlights",
+          "folds and hems read as geometry, never as texture"
+        ]
+      },
+      "observations": [
+        "chromatic base-colour response",
+        "strong image-space gradient; verify it is material pattern, not lighting",
+        "single-image PBR inference requires controlled render validation"
+      ],
+      "crop": {
+        "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\01-shirt.png",
+        "bbox": {
+          "x": 820,
+          "y": 543,
+          "width": 80,
+          "height": 56
+        },
+        "sourceWidth": 1920,
+        "sourceHeight": 1072,
+        "loaderWarnings": [],
+        "coverage": 0.0022
+      },
+      "textureAnalysis": {
+        "finishClass": "painted-metal",
+        "recipe": {
+          "metalness": 0.0,
+          "roughness": 0.5,
+          "clearcoat": 1.0,
+          "clearcoatRoughness": 0.05,
+          "transmission": 0.0,
+          "ior": 1.5,
+          "envMapIntensity": 1.0,
+          "anisotropy": 0.0,
+          "procedural": "flat-clearcoat"
+        },
+        "palette": [
+          "#74655E",
+          "#676244",
+          "#92877E",
+          "#998B85",
+          "#8D8275"
+        ],
+        "paletteHueRisk": [],
+        "gradientAxis": "vertical",
+        "stats": {
+          "meanLum": 131.5,
+          "meanSaturation": 0.211,
+          "gradientStrength": 0.265,
+          "mottle": 0.029,
+          "streakRatio": 1.03,
+          "hueSpread": 0.093,
+          "specularFraction": 0.0
+        }
+      },
+      "pbrReport": {
+        "ok": true,
+        "verdict": "pass",
+        "confidence": 0.86,
+        "estimatedFidelity": 0.86,
+        "targetThreshold": 0.7,
+        "materialId": "shirt",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\01-shirt.png",
+        "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt",
+        "palette": [
+          "#9F9082",
+          "#626D1F",
+          "#281B15",
+          "#64643A",
+          "#7D7361"
+        ],
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_albedo.png",
+            "url": "shirt_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_roughness.png",
+            "url": "shirt_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_height.png",
+            "url": "shirt_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_normal.png",
+            "url": "shirt_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_ao.png",
+            "url": "shirt_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 80,
+          "sourceHeight": 56,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 56
+          },
+          "mask": {
+            "backgroundColor": "#7D6D77",
+            "backgroundNoise": 89.504,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.3248
+          },
+          "mapStats": {
+            "valueRange": 0.5045,
+            "heightP90Gradient": 0.05449,
+            "roughnessBase": 0.682,
+            "roughnessVariation": 0.094,
+            "normalStrength": 0.22,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#9F9082",
+            "#626D1F",
+            "#281B15",
+            "#64643A",
+            "#7D7361"
+          ]
+        },
+        "warnings": [
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ],
+        "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+      },
+      "referencePbr": {
+        "version": "1.0",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\01-shirt.png",
+        "extractor": "stage1_intake/extract_pbr_evidence.py",
+        "method": "single-image pixel evidence with de-lighting estimate; not photogrammetry",
+        "usable": true,
+        "verdict": "pass",
+        "confidence": 0.86,
+        "estimatedFidelity": 0.86,
+        "targetThreshold": 0.7,
+        "hardLimit": "A single image cannot uniquely recover true albedo/roughness/normal/AO; maps are reference-derived estimates.",
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_albedo.png",
+            "url": "shirt_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_roughness.png",
+            "url": "shirt_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_height.png",
+            "url": "shirt_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_normal.png",
+            "url": "shirt_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_ao.png",
+            "url": "shirt_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 80,
+          "sourceHeight": 56,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 80,
+            "height": 56
+          },
+          "mask": {
+            "backgroundColor": "#7D6D77",
+            "backgroundNoise": 89.504,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.3248
+          },
+          "mapStats": {
+            "valueRange": 0.5045,
+            "heightP90Gradient": 0.05449,
+            "roughnessBase": 0.682,
+            "roughnessVariation": 0.094,
+            "normalStrength": 0.22,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#9F9082",
+            "#626D1F",
+            "#281B15",
+            "#64643A",
+            "#7D7361"
+          ]
+        },
+        "warnings": [
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ]
+      },
+      "maps": {
+        "albedo": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_albedo.png",
+          "url": "shirt_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        },
+        "roughness": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_roughness.png",
+          "url": "shirt_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "height": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_height.png",
+          "url": "shirt_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "normal": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_normal.png",
+          "url": "shirt_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "ao": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-01-shirt\\shirt_ao.png",
+          "url": "shirt_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        }
+      }
+    },
+    {
+      "componentId": "thigh-l",
+      "regionId": "pants",
+      "materialSpecId": "pants",
+      "hypothesis": {
+        "componentId": "thigh-l",
+        "regionId": "pants",
+        "materialId": null,
+        "family": "fabric",
+        "subtype": "woven",
+        "finish": "matte",
+        "aliases": [],
+        "confidence": 0.86,
+        "source": "vision"
+      },
+      "assignment": {
+        "materialId": "fabric.woven-matte",
+        "status": "proceed",
+        "source": "vision",
+        "confidence": 0.86,
+        "method": "family-subtype-finish",
+        "alternatives": [],
+        "evidence": {
+          "crop": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\02-pants.png",
+            "bbox": {
+              "x": 836,
+              "y": 596,
+              "width": 54,
+              "height": 44
+            },
+            "sourceWidth": 1920,
+            "sourceHeight": 1072,
+            "loaderWarnings": [],
+            "coverage": 0.0012
+          },
+          "pbr": {
+            "ok": true,
+            "verdict": "pass",
+            "confidence": 0.86,
+            "estimatedFidelity": 0.86,
+            "targetThreshold": 0.7,
+            "materialId": "pants",
+            "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\02-pants.png",
+            "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants",
+            "palette": [
+              "#5A621D",
+              "#312622",
+              "#998C7A",
+              "#5A5838",
+              "#7C7857"
+            ],
+            "maps": {
+              "albedo": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_albedo.png",
+                "url": "pants_albedo.png",
+                "channel": "albedo",
+                "source": "reference-pixel-extraction"
+              },
+              "roughness": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_roughness.png",
+                "url": "pants_roughness.png",
+                "channel": "roughness",
+                "source": "reference-pixel-extraction"
+              },
+              "height": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_height.png",
+                "url": "pants_height.png",
+                "channel": "height",
+                "source": "reference-pixel-extraction"
+              },
+              "normal": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_normal.png",
+                "url": "pants_normal.png",
+                "channel": "normal",
+                "source": "reference-pixel-extraction"
+              },
+              "ao": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_ao.png",
+                "url": "pants_ao.png",
+                "channel": "ao",
+                "source": "reference-pixel-extraction"
+              }
+            },
+            "diagnostics": {
+              "sourceWidth": 54,
+              "sourceHeight": 44,
+              "mapSize": 512,
+              "cropBBoxPixels": {
+                "x": 0,
+                "y": 0,
+                "width": 54,
+                "height": 44
+              },
+              "mask": {
+                "backgroundColor": "#68683C",
+                "backgroundNoise": 87.744,
+                "transparentPixelFraction": 0.0,
+                "foregroundCoverage": 0.6949
+              },
+              "mapStats": {
+                "valueRange": 0.4244,
+                "heightP90Gradient": 0.05076,
+                "roughnessBase": 0.692,
+                "roughnessVariation": 0.094,
+                "normalStrength": 0.216,
+                "blurRadius": 10
+              },
+              "palette": [
+                "#5A621D",
+                "#312622",
+                "#998C7A",
+                "#5A5838",
+                "#7C7857"
+              ]
+            },
+            "warnings": [
+              "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+            ],
+            "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+          },
+          "texture": {
+            "finishClass": "painted-metal",
+            "recipe": {
+              "metalness": 0.0,
+              "roughness": 0.5,
+              "clearcoat": 1.0,
+              "clearcoatRoughness": 0.05,
+              "transmission": 0.0,
+              "ior": 1.5,
+              "envMapIntensity": 1.0,
+              "anisotropy": 0.0,
+              "procedural": "flat-clearcoat"
+            },
+            "palette": [
+              "#8D806F",
+              "#827C59",
+              "#4D4D2A",
+              "#5B5740",
+              "#615D41"
+            ],
+            "paletteHueRisk": [],
+            "gradientAxis": "vertical",
+            "stats": {
+              "meanLum": 100.5,
+              "meanSaturation": 0.359,
+              "gradientStrength": 0.249,
+              "mottle": 0.029,
+              "streakRatio": 1.49,
+              "hueSpread": 0.065,
+              "specularFraction": 0.0
+            }
+          }
+        },
+        "profileId": "fabric.woven-matte",
+        "family": "fabric",
+        "subtype": "woven",
+        "finish": "matte",
+        "renderPrior": {
+          "metalness": 0.0,
+          "roughness": 0.85,
+          "sheen": 0.65,
+          "sheenRoughness": 0.75
+        },
+        "requiredMaps": [
+          "map",
+          "roughnessMap",
+          "normalMap"
+        ],
+        "optionalMaps": [
+          "sheenColorMap",
+          "sheenRoughnessMap",
+          "aoMap"
+        ],
+        "validationViews": [
+          "albedo-unlit",
+          "neutral-studio",
+          "grazing",
+          "reference-beauty"
+        ],
+        "sourceRefs": [
+          "three.mesh-physical",
+          "three.texture",
+          "khronos.sheen",
+          "mit.material-recognition"
+        ],
+        "visualCues": [
+          "diffuse body with grazing-angle sheen",
+          "woven directional microstructure",
+          "soft broad highlights"
+        ]
+      },
+      "observations": [
+        "chromatic base-colour response",
+        "strong image-space gradient; verify it is material pattern, not lighting",
+        "single-image PBR inference requires controlled render validation"
+      ],
+      "crop": {
+        "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\02-pants.png",
+        "bbox": {
+          "x": 836,
+          "y": 596,
+          "width": 54,
+          "height": 44
+        },
+        "sourceWidth": 1920,
+        "sourceHeight": 1072,
+        "loaderWarnings": [],
+        "coverage": 0.0012
+      },
+      "textureAnalysis": {
+        "finishClass": "painted-metal",
+        "recipe": {
+          "metalness": 0.0,
+          "roughness": 0.5,
+          "clearcoat": 1.0,
+          "clearcoatRoughness": 0.05,
+          "transmission": 0.0,
+          "ior": 1.5,
+          "envMapIntensity": 1.0,
+          "anisotropy": 0.0,
+          "procedural": "flat-clearcoat"
+        },
+        "palette": [
+          "#8D806F",
+          "#827C59",
+          "#4D4D2A",
+          "#5B5740",
+          "#615D41"
+        ],
+        "paletteHueRisk": [],
+        "gradientAxis": "vertical",
+        "stats": {
+          "meanLum": 100.5,
+          "meanSaturation": 0.359,
+          "gradientStrength": 0.249,
+          "mottle": 0.029,
+          "streakRatio": 1.49,
+          "hueSpread": 0.065,
+          "specularFraction": 0.0
+        }
+      },
+      "pbrReport": {
+        "ok": true,
+        "verdict": "pass",
+        "confidence": 0.86,
+        "estimatedFidelity": 0.86,
+        "targetThreshold": 0.7,
+        "materialId": "pants",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\02-pants.png",
+        "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants",
+        "palette": [
+          "#5A621D",
+          "#312622",
+          "#998C7A",
+          "#5A5838",
+          "#7C7857"
+        ],
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_albedo.png",
+            "url": "pants_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_roughness.png",
+            "url": "pants_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_height.png",
+            "url": "pants_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_normal.png",
+            "url": "pants_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_ao.png",
+            "url": "pants_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 54,
+          "sourceHeight": 44,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 54,
+            "height": 44
+          },
+          "mask": {
+            "backgroundColor": "#68683C",
+            "backgroundNoise": 87.744,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.6949
+          },
+          "mapStats": {
+            "valueRange": 0.4244,
+            "heightP90Gradient": 0.05076,
+            "roughnessBase": 0.692,
+            "roughnessVariation": 0.094,
+            "normalStrength": 0.216,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#5A621D",
+            "#312622",
+            "#998C7A",
+            "#5A5838",
+            "#7C7857"
+          ]
+        },
+        "warnings": [
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ],
+        "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+      },
+      "referencePbr": {
+        "version": "1.0",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\02-pants.png",
+        "extractor": "stage1_intake/extract_pbr_evidence.py",
+        "method": "single-image pixel evidence with de-lighting estimate; not photogrammetry",
+        "usable": true,
+        "verdict": "pass",
+        "confidence": 0.86,
+        "estimatedFidelity": 0.86,
+        "targetThreshold": 0.7,
+        "hardLimit": "A single image cannot uniquely recover true albedo/roughness/normal/AO; maps are reference-derived estimates.",
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_albedo.png",
+            "url": "pants_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_roughness.png",
+            "url": "pants_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_height.png",
+            "url": "pants_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_normal.png",
+            "url": "pants_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_ao.png",
+            "url": "pants_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 54,
+          "sourceHeight": 44,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 54,
+            "height": 44
+          },
+          "mask": {
+            "backgroundColor": "#68683C",
+            "backgroundNoise": 87.744,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.6949
+          },
+          "mapStats": {
+            "valueRange": 0.4244,
+            "heightP90Gradient": 0.05076,
+            "roughnessBase": 0.692,
+            "roughnessVariation": 0.094,
+            "normalStrength": 0.216,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#5A621D",
+            "#312622",
+            "#998C7A",
+            "#5A5838",
+            "#7C7857"
+          ]
+        },
+        "warnings": [
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ]
+      },
+      "maps": {
+        "albedo": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_albedo.png",
+          "url": "pants_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        },
+        "roughness": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_roughness.png",
+          "url": "pants_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "height": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_height.png",
+          "url": "pants_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "normal": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_normal.png",
+          "url": "pants_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "ao": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-02-pants\\pants_ao.png",
+          "url": "pants_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        }
+      }
+    },
+    {
+      "componentId": "hand-l",
+      "regionId": "skin",
+      "materialSpecId": "skin",
+      "hypothesis": {
+        "componentId": "hand-l",
+        "regionId": "skin",
+        "materialId": null,
+        "family": "skin",
+        "subtype": "human",
+        "finish": "natural",
+        "aliases": [],
+        "confidence": 0.859,
+        "source": "vision"
+      },
+      "assignment": {
+        "materialId": "skin.human",
+        "status": "proceed",
+        "source": "vision",
+        "confidence": 0.859,
+        "method": "family-subtype-finish",
+        "alternatives": [],
+        "evidence": {
+          "crop": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\03-skin.png",
+            "bbox": {
+              "x": 800,
+              "y": 573,
+              "width": 28,
+              "height": 26
+            },
+            "sourceWidth": 1920,
+            "sourceHeight": 1072,
+            "loaderWarnings": [],
+            "coverage": 0.0004
+          },
+          "pbr": {
+            "ok": true,
+            "verdict": "pass",
+            "confidence": 0.859,
+            "estimatedFidelity": 0.859,
+            "targetThreshold": 0.7,
+            "materialId": "skin",
+            "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\03-skin.png",
+            "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin",
+            "palette": [
+              "#616F1A",
+              "#626E1F",
+              "#646C35",
+              "#211D18",
+              "#828562"
+            ],
+            "maps": {
+              "albedo": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_albedo.png",
+                "url": "skin_albedo.png",
+                "channel": "albedo",
+                "source": "reference-pixel-extraction"
+              },
+              "roughness": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_roughness.png",
+                "url": "skin_roughness.png",
+                "channel": "roughness",
+                "source": "reference-pixel-extraction"
+              },
+              "height": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_height.png",
+                "url": "skin_height.png",
+                "channel": "height",
+                "source": "reference-pixel-extraction"
+              },
+              "normal": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_normal.png",
+                "url": "skin_normal.png",
+                "channel": "normal",
+                "source": "reference-pixel-extraction"
+              },
+              "ao": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_ao.png",
+                "url": "skin_ao.png",
+                "channel": "ao",
+                "source": "reference-pixel-extraction"
+              }
+            },
+            "diagnostics": {
+              "sourceWidth": 28,
+              "sourceHeight": 26,
+              "mapSize": 512,
+              "cropBBoxPixels": {
+                "x": 0,
+                "y": 0,
+                "width": 28,
+                "height": 26
+              },
+              "mask": {
+                "backgroundColor": "#61701D",
+                "backgroundNoise": 95.294,
+                "transparentPixelFraction": 0.0,
+                "foregroundCoverage": 0.7981
+              },
+              "mapStats": {
+                "valueRange": 0.279,
+                "heightP90Gradient": 0.0401,
+                "roughnessBase": 0.682,
+                "roughnessVariation": 0.053,
+                "normalStrength": 0.203,
+                "blurRadius": 10
+              },
+              "palette": [
+                "#616F1A",
+                "#626E1F",
+                "#646C35",
+                "#211D18",
+                "#828562"
+              ]
+            },
+            "warnings": [
+              "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+            ],
+            "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+          },
+          "texture": {
+            "finishClass": "painted-metal",
+            "recipe": {
+              "metalness": 0.0,
+              "roughness": 0.5,
+              "clearcoat": 1.0,
+              "clearcoatRoughness": 0.05,
+              "transmission": 0.0,
+              "ior": 1.5,
+              "envMapIntensity": 1.0,
+              "anisotropy": 0.0,
+              "procedural": "flat-clearcoat"
+            },
+            "palette": [
+              "#657221",
+              "#68732E",
+              "#6E763A",
+              "#696E3F",
+              "#777B55"
+            ],
+            "paletteHueRisk": [],
+            "gradientAxis": "vertical",
+            "stats": {
+              "meanLum": 102.3,
+              "meanSaturation": 0.557,
+              "gradientStrength": 0.203,
+              "mottle": 0.006,
+              "streakRatio": 0.72,
+              "hueSpread": 0.014,
+              "specularFraction": 0.0
+            }
+          }
+        },
+        "profileId": "skin.human",
+        "family": "skin",
+        "subtype": "human",
+        "finish": "natural",
+        "renderPrior": {
+          "metalness": 0.0,
+          "roughness": 0.52,
+          "clearcoat": 0.12,
+          "clearcoatRoughness": 0.35,
+          "ior": 1.4
+        },
+        "requiredMaps": [
+          "map",
+          "roughnessMap",
+          "normalMap"
+        ],
+        "optionalMaps": [
+          "aoMap"
+        ],
+        "validationViews": [
+          "albedo-unlit",
+          "neutral-studio",
+          "grazing",
+          "reference-beauty"
+        ],
+        "sourceRefs": [
+          "three.mesh-physical",
+          "three.mesh-standard",
+          "nvidia.faceworks",
+          "activision.separable-sss",
+          "mit.material-recognition"
+        ],
+        "visualCues": [
+          "warm dielectric diffuse response",
+          "broad soft highlights",
+          "pores and wrinkles at micro scale"
+        ]
+      },
+      "observations": [
+        "chromatic base-colour response",
+        "strong image-space gradient; verify it is material pattern, not lighting",
+        "single-image PBR inference requires controlled render validation"
+      ],
+      "crop": {
+        "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\03-skin.png",
+        "bbox": {
+          "x": 800,
+          "y": 573,
+          "width": 28,
+          "height": 26
+        },
+        "sourceWidth": 1920,
+        "sourceHeight": 1072,
+        "loaderWarnings": [],
+        "coverage": 0.0004
+      },
+      "textureAnalysis": {
+        "finishClass": "painted-metal",
+        "recipe": {
+          "metalness": 0.0,
+          "roughness": 0.5,
+          "clearcoat": 1.0,
+          "clearcoatRoughness": 0.05,
+          "transmission": 0.0,
+          "ior": 1.5,
+          "envMapIntensity": 1.0,
+          "anisotropy": 0.0,
+          "procedural": "flat-clearcoat"
+        },
+        "palette": [
+          "#657221",
+          "#68732E",
+          "#6E763A",
+          "#696E3F",
+          "#777B55"
+        ],
+        "paletteHueRisk": [],
+        "gradientAxis": "vertical",
+        "stats": {
+          "meanLum": 102.3,
+          "meanSaturation": 0.557,
+          "gradientStrength": 0.203,
+          "mottle": 0.006,
+          "streakRatio": 0.72,
+          "hueSpread": 0.014,
+          "specularFraction": 0.0
+        }
+      },
+      "pbrReport": {
+        "ok": true,
+        "verdict": "pass",
+        "confidence": 0.859,
+        "estimatedFidelity": 0.859,
+        "targetThreshold": 0.7,
+        "materialId": "skin",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\03-skin.png",
+        "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin",
+        "palette": [
+          "#616F1A",
+          "#626E1F",
+          "#646C35",
+          "#211D18",
+          "#828562"
+        ],
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_albedo.png",
+            "url": "skin_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_roughness.png",
+            "url": "skin_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_height.png",
+            "url": "skin_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_normal.png",
+            "url": "skin_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_ao.png",
+            "url": "skin_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 28,
+          "sourceHeight": 26,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 28,
+            "height": 26
+          },
+          "mask": {
+            "backgroundColor": "#61701D",
+            "backgroundNoise": 95.294,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.7981
+          },
+          "mapStats": {
+            "valueRange": 0.279,
+            "heightP90Gradient": 0.0401,
+            "roughnessBase": 0.682,
+            "roughnessVariation": 0.053,
+            "normalStrength": 0.203,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#616F1A",
+            "#626E1F",
+            "#646C35",
+            "#211D18",
+            "#828562"
+          ]
+        },
+        "warnings": [
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ],
+        "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+      },
+      "referencePbr": {
+        "version": "1.0",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\03-skin.png",
+        "extractor": "stage1_intake/extract_pbr_evidence.py",
+        "method": "single-image pixel evidence with de-lighting estimate; not photogrammetry",
+        "usable": true,
+        "verdict": "pass",
+        "confidence": 0.859,
+        "estimatedFidelity": 0.859,
+        "targetThreshold": 0.7,
+        "hardLimit": "A single image cannot uniquely recover true albedo/roughness/normal/AO; maps are reference-derived estimates.",
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_albedo.png",
+            "url": "skin_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_roughness.png",
+            "url": "skin_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_height.png",
+            "url": "skin_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_normal.png",
+            "url": "skin_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_ao.png",
+            "url": "skin_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 28,
+          "sourceHeight": 26,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 28,
+            "height": 26
+          },
+          "mask": {
+            "backgroundColor": "#61701D",
+            "backgroundNoise": 95.294,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.7981
+          },
+          "mapStats": {
+            "valueRange": 0.279,
+            "heightP90Gradient": 0.0401,
+            "roughnessBase": 0.682,
+            "roughnessVariation": 0.053,
+            "normalStrength": 0.203,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#616F1A",
+            "#626E1F",
+            "#646C35",
+            "#211D18",
+            "#828562"
+          ]
+        },
+        "warnings": [
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ]
+      },
+      "maps": {
+        "albedo": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_albedo.png",
+          "url": "skin_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        },
+        "roughness": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_roughness.png",
+          "url": "skin_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "height": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_height.png",
+          "url": "skin_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "normal": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_normal.png",
+          "url": "skin_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "ao": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-03-skin\\skin_ao.png",
+          "url": "skin_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        }
+      }
+    },
+    {
+      "componentId": "foot-l",
+      "regionId": "shoes",
+      "materialSpecId": "shoes",
+      "hypothesis": {
+        "componentId": "foot-l",
+        "regionId": "shoes",
+        "materialId": null,
+        "family": "rubber",
+        "subtype": "generic-elastomer",
+        "finish": "matte",
+        "aliases": [],
+        "confidence": 0.8,
+        "source": "vision"
+      },
+      "assignment": {
+        "materialId": "rubber.matte",
+        "status": "proceed",
+        "source": "vision",
+        "confidence": 0.8,
+        "method": "family-subtype-finish",
+        "alternatives": [],
+        "evidence": {
+          "crop": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\04-shoes.png",
+            "bbox": {
+              "x": 840,
+              "y": 633,
+              "width": 42,
+              "height": 24
+            },
+            "sourceWidth": 1920,
+            "sourceHeight": 1072,
+            "loaderWarnings": [],
+            "coverage": 0.0005
+          },
+          "pbr": {
+            "ok": true,
+            "verdict": "pass",
+            "confidence": 0.8,
+            "estimatedFidelity": 0.8,
+            "targetThreshold": 0.7,
+            "materialId": "shoes",
+            "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\04-shoes.png",
+            "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes",
+            "palette": [
+              "#565F17",
+              "#56572C",
+              "#736A61",
+              "#998F85",
+              "#3C301E"
+            ],
+            "maps": {
+              "albedo": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_albedo.png",
+                "url": "shoes_albedo.png",
+                "channel": "albedo",
+                "source": "reference-pixel-extraction"
+              },
+              "roughness": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_roughness.png",
+                "url": "shoes_roughness.png",
+                "channel": "roughness",
+                "source": "reference-pixel-extraction"
+              },
+              "height": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_height.png",
+                "url": "shoes_height.png",
+                "channel": "height",
+                "source": "reference-pixel-extraction"
+              },
+              "normal": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_normal.png",
+                "url": "shoes_normal.png",
+                "channel": "normal",
+                "source": "reference-pixel-extraction"
+              },
+              "ao": {
+                "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_ao.png",
+                "url": "shoes_ao.png",
+                "channel": "ao",
+                "source": "reference-pixel-extraction"
+              }
+            },
+            "diagnostics": {
+              "sourceWidth": 42,
+              "sourceHeight": 24,
+              "mapSize": 512,
+              "cropBBoxPixels": {
+                "x": 0,
+                "y": 0,
+                "width": 42,
+                "height": 24
+              },
+              "mask": {
+                "backgroundColor": "#57631A",
+                "backgroundNoise": 26.344,
+                "transparentPixelFraction": 0.0,
+                "foregroundCoverage": 0.9563
+              },
+              "mapStats": {
+                "valueRange": 0.3641,
+                "heightP90Gradient": 0.06985,
+                "roughnessBase": 0.699,
+                "roughnessVariation": 0.126,
+                "normalStrength": 0.238,
+                "blurRadius": 10
+              },
+              "palette": [
+                "#565F17",
+                "#56572C",
+                "#736A61",
+                "#998F85",
+                "#3C301E"
+              ]
+            },
+            "warnings": [
+              "image is not clearly isolated from background; using most pixels as material evidence",
+              "object/background separation is weak",
+              "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+            ],
+            "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+          },
+          "texture": {
+            "finishClass": "painted-metal",
+            "recipe": {
+              "metalness": 0.0,
+              "roughness": 0.5,
+              "clearcoat": 1.0,
+              "clearcoatRoughness": 0.05,
+              "transmission": 0.0,
+              "ior": 1.5,
+              "envMapIntensity": 1.0,
+              "anisotropy": 0.0,
+              "procedural": "flat-clearcoat"
+            },
+            "palette": [
+              "#596415",
+              "#5A5B33",
+              "#716955",
+              "#6C6A42",
+              "#44461C"
+            ],
+            "paletteHueRisk": [],
+            "gradientAxis": "horizontal",
+            "stats": {
+              "meanLum": 92.4,
+              "meanSaturation": 0.481,
+              "gradientStrength": 0.177,
+              "mottle": 0.027,
+              "streakRatio": 1.95,
+              "hueSpread": 0.021,
+              "specularFraction": 0.0
+            }
+          }
+        },
+        "profileId": "rubber.matte",
+        "family": "rubber",
+        "subtype": "generic-elastomer",
+        "finish": "matte",
+        "renderPrior": {
+          "metalness": 0.0,
+          "roughness": 0.88,
+          "ior": 1.48
+        },
+        "requiredMaps": [
+          "map",
+          "roughnessMap",
+          "normalMap"
+        ],
+        "optionalMaps": [
+          "aoMap"
+        ],
+        "validationViews": [
+          "albedo-unlit",
+          "neutral-studio",
+          "grazing",
+          "reference-beauty"
+        ],
+        "sourceRefs": [
+          "three.mesh-standard",
+          "adobe.pbr-guide-1",
+          "google.filament-pbr",
+          "mit.material-recognition"
+        ],
+        "visualCues": [
+          "dark diffuse body",
+          "weak broad highlight",
+          "molded or grippy microtexture"
+        ]
+      },
+      "observations": [
+        "chromatic base-colour response",
+        "directional surface frequency",
+        "single-image PBR inference requires controlled render validation"
+      ],
+      "crop": {
+        "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\04-shoes.png",
+        "bbox": {
+          "x": 840,
+          "y": 633,
+          "width": 42,
+          "height": 24
+        },
+        "sourceWidth": 1920,
+        "sourceHeight": 1072,
+        "loaderWarnings": [],
+        "coverage": 0.0005
+      },
+      "textureAnalysis": {
+        "finishClass": "painted-metal",
+        "recipe": {
+          "metalness": 0.0,
+          "roughness": 0.5,
+          "clearcoat": 1.0,
+          "clearcoatRoughness": 0.05,
+          "transmission": 0.0,
+          "ior": 1.5,
+          "envMapIntensity": 1.0,
+          "anisotropy": 0.0,
+          "procedural": "flat-clearcoat"
+        },
+        "palette": [
+          "#596415",
+          "#5A5B33",
+          "#716955",
+          "#6C6A42",
+          "#44461C"
+        ],
+        "paletteHueRisk": [],
+        "gradientAxis": "horizontal",
+        "stats": {
+          "meanLum": 92.4,
+          "meanSaturation": 0.481,
+          "gradientStrength": 0.177,
+          "mottle": 0.027,
+          "streakRatio": 1.95,
+          "hueSpread": 0.021,
+          "specularFraction": 0.0
+        }
+      },
+      "pbrReport": {
+        "ok": true,
+        "verdict": "pass",
+        "confidence": 0.8,
+        "estimatedFidelity": 0.8,
+        "targetThreshold": 0.7,
+        "materialId": "shoes",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\04-shoes.png",
+        "outDir": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes",
+        "palette": [
+          "#565F17",
+          "#56572C",
+          "#736A61",
+          "#998F85",
+          "#3C301E"
+        ],
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_albedo.png",
+            "url": "shoes_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_roughness.png",
+            "url": "shoes_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_height.png",
+            "url": "shoes_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_normal.png",
+            "url": "shoes_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_ao.png",
+            "url": "shoes_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 42,
+          "sourceHeight": 24,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 42,
+            "height": 24
+          },
+          "mask": {
+            "backgroundColor": "#57631A",
+            "backgroundNoise": 26.344,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.9563
+          },
+          "mapStats": {
+            "valueRange": 0.3641,
+            "heightP90Gradient": 0.06985,
+            "roughnessBase": 0.699,
+            "roughnessVariation": 0.126,
+            "normalStrength": 0.238,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#565F17",
+            "#56572C",
+            "#736A61",
+            "#998F85",
+            "#3C301E"
+          ]
+        },
+        "warnings": [
+          "image is not clearly isolated from background; using most pixels as material evidence",
+          "object/background separation is weak",
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ],
+        "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+      },
+      "referencePbr": {
+        "version": "1.0",
+        "sourceImage": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\04-shoes.png",
+        "extractor": "stage1_intake/extract_pbr_evidence.py",
+        "method": "single-image pixel evidence with de-lighting estimate; not photogrammetry",
+        "usable": true,
+        "verdict": "pass",
+        "confidence": 0.8,
+        "estimatedFidelity": 0.8,
+        "targetThreshold": 0.7,
+        "hardLimit": "A single image cannot uniquely recover true albedo/roughness/normal/AO; maps are reference-derived estimates.",
+        "maps": {
+          "albedo": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_albedo.png",
+            "url": "shoes_albedo.png",
+            "channel": "albedo",
+            "source": "reference-pixel-extraction"
+          },
+          "roughness": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_roughness.png",
+            "url": "shoes_roughness.png",
+            "channel": "roughness",
+            "source": "reference-pixel-extraction"
+          },
+          "height": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_height.png",
+            "url": "shoes_height.png",
+            "channel": "height",
+            "source": "reference-pixel-extraction"
+          },
+          "normal": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_normal.png",
+            "url": "shoes_normal.png",
+            "channel": "normal",
+            "source": "reference-pixel-extraction"
+          },
+          "ao": {
+            "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_ao.png",
+            "url": "shoes_ao.png",
+            "channel": "ao",
+            "source": "reference-pixel-extraction"
+          }
+        },
+        "diagnostics": {
+          "sourceWidth": 42,
+          "sourceHeight": 24,
+          "mapSize": 512,
+          "cropBBoxPixels": {
+            "x": 0,
+            "y": 0,
+            "width": 42,
+            "height": 24
+          },
+          "mask": {
+            "backgroundColor": "#57631A",
+            "backgroundNoise": 26.344,
+            "transparentPixelFraction": 0.0,
+            "foregroundCoverage": 0.9563
+          },
+          "mapStats": {
+            "valueRange": 0.3641,
+            "heightP90Gradient": 0.06985,
+            "roughnessBase": 0.699,
+            "roughnessVariation": 0.126,
+            "normalStrength": 0.238,
+            "blurRadius": 10
+          },
+          "palette": [
+            "#565F17",
+            "#56572C",
+            "#736A61",
+            "#998F85",
+            "#3C301E"
+          ]
+        },
+        "warnings": [
+          "image is not clearly isolated from background; using most pixels as material evidence",
+          "object/background separation is weak",
+          "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+        ]
+      },
+      "maps": {
+        "albedo": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_albedo.png",
+          "url": "shoes_albedo.png",
+          "channel": "albedo",
+          "source": "reference-pixel-extraction"
+        },
+        "roughness": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_roughness.png",
+          "url": "shoes_roughness.png",
+          "channel": "roughness",
+          "source": "reference-pixel-extraction"
+        },
+        "height": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_height.png",
+          "url": "shoes_height.png",
+          "channel": "height",
+          "source": "reference-pixel-extraction"
+        },
+        "normal": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_normal.png",
+          "url": "shoes_normal.png",
+          "channel": "normal",
+          "source": "reference-pixel-extraction"
+        },
+        "ao": {
+          "path": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-evidence\\pbr-04-shoes\\shoes_ao.png",
+          "url": "shoes_ao.png",
+          "channel": "ao",
+          "source": "reference-pixel-extraction"
+        }
+      }
+    }
+  ],
+  "status": "proceed",
+  "limitations": [
+    "PBR extraction is reference-derived inference, not inverse rendering.",
+    "A crop must be checked against the component visible footprint before accepting material scores."
+  ],
+  "artifact": "C:\\Users\\prabhat\\OneDrive\\Desktop\\codingbase\\Video\\Soccer_Racer\\.img2threejs\\material-analysis.json"
+}
