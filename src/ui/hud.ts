@@ -61,7 +61,7 @@ function phaseLabel(phase: MatchPhase, cameraMode: string): string {
 
 function staminaFrac(raw: number): number {
   // Match code stores 0..100; accept a 0..1 value too, so the HUD is robust.
-  return clamp01(raw > 1 ? raw / 100 : raw);
+  return clamp01(raw / 100); // stamina is always stored 0..100; a <1 value is near-empty, not 70%
 }
 
 /** Heartbeat offset (-1..1, screen units) at period position u in 0..1. */

@@ -116,7 +116,7 @@ export class AiController {
     if (mag > 1) mag = 1;
     it.moveX = dx / (d || 1) * mag;
     it.moveZ = dz / (d || 1) * mag;
-    it.sprint = sprintDesired && mag > 0.25 && (p.stamina > 25 || sprintExempt);
+    it.sprint = sprintDesired && mag > 0.25 && p.stamina > 25; // no exempt: tired bots stop sprinting and refill
   }
 
   private nearestTeamToBall(players: PlayerState[], team: number, ball: BallState, includeGk: boolean, includeHuman: boolean): PlayerState | null {

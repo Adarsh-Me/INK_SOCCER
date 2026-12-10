@@ -54,7 +54,7 @@ export function stepPlayerMotor(p: PlayerState, it: Intent, dt: number, canPlay:
   if(wantSprint){
     p.stamina = Math.max(0, p.stamina - C.sprintDrain*dt); p.sinceSprint = 0;
     if(p.stamina <= 0.5) p.sprintLockout = true;
-  } else if(p.sinceSprint > C.staminaDelay && p.boostT <= 0){
+  } else if(p.sinceSprint > C.staminaDelay && p.boostT <= 0 && !(it.sprint && moveMag > 0.1)){ // no refill while actively sprint-driving (kills lockout pulse / infinite sprint)
     p.stamina = Math.min(100, p.stamina + (moveMag < 0.05 ? C.staminaRegen*1.5 : C.staminaRegen)*dt); // standing still refills faster
     if(p.stamina > 25) p.sprintLockout = false;
   }
