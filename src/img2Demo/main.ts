@@ -100,7 +100,10 @@ window.addEventListener('resize', resize); resize();
 renderer.setAnimationLoop(() => {
   const t = clock.getElapsedTime(); pose(t);
   const a = t * 0.35;
-  camera.position.set(Math.sin(a) * 3.1, 1.5 + Math.sin(t * 0.4) * 0.18, Math.cos(a) * 3.1);
+  const VIEW = new URLSearchParams(location.search).get('view');
+  if (VIEW === 'side') camera.position.set(3.15, 1.25, 0.5);
+  else if (VIEW === 'front') camera.position.set(0.8, 1.45, 3.0);
+  else camera.position.set(Math.sin(a) * 3.1, 1.5 + Math.sin(t * 0.4) * 0.18, Math.cos(a) * 3.1);
   camera.lookAt(0, 0.92, 0);
   updateCelGlobals(camera, renderer.domElement.height || window.innerHeight, t);
   renderer.render(scene, camera);

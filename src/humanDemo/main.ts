@@ -207,7 +207,7 @@ function pose(t: number) {
     torsoG.rotation.y = mix(torsoG.rotation.y, -0.48, e); elbR = mix(elbR, -0.3, e); elbL = mix(elbL, -1.1, e);
   }
   if (slide) {
-    thighRx = mix(thighRx, -0.15, slide); kneeRx = mix(kneeRx, 0.05, slide);
+    thighRx = mix(thighRx, -0.38, slide); kneeRx = mix(kneeRx, 0.03, slide);
     thighLx = mix(thighLx, 0.6, slide); kneeLx = mix(kneeLx, 1.5, slide);
     shRx = mix(shRx, 0.9, slide); shLx = mix(shLx, 0.4, slide); elbL = mix(elbL, -0.3, slide); elbR = mix(elbR, -0.2, slide);
   }
@@ -221,6 +221,10 @@ function pose(t: number) {
   const kt = cyc - 10.6;
   if (cyc >= 9.5 && cyc < 13 && kt > 0) {
     ballMesh.position.set(0, 0.22 + Math.sin(Math.min(kt * 2.2, Math.PI)) * 1.4, 0.62 + kt * 13);
+  } else if (slide > 0) {
+    // tackle connects: ball squirts loose toward the extended foot side
+    const bx = mix(0.18, 0.62, slide), bz = mix(0.6, 1.65, slide);
+    ballMesh.position.set(bx, 0.22 + Math.sin(slide * Math.PI) * 0.18, bz);
   } else {
     ballMesh.position.set(0.18, 0.22, 0.6);
   }
