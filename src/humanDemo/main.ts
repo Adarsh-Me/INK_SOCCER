@@ -1,7 +1,7 @@
 /**
- * HUMAN DEMO — proper smooth humanoid figure (capsules/spheres/lathe torso),
- * NO boxes. Same cel materials/outlines as the game. Cycles poses:
- * idle -> run -> sprint -> kick (with ball) -> slide, turntable camera.
+ * HUMAN DEMO v2 (refined) — smooth humanoid soccer player: lathe torso with
+ * waist taper, tapered limbs, proper hair cap + face, dynamic run cycle.
+ * Same cel materials/outlines as the game. idle -> run -> sprint -> kick -> slide.
  */
 import * as THREE from 'three';
 import { applyCel, updateCelGlobals } from '../render/celMaterial';
@@ -15,9 +15,9 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 app.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x74a6d9);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
 
-const KIT = 0x2b6fe4, SHORTS = 0x1d3fae, SOCKS = 0x2b6fe4, SKIN = 0xf5c39c, HAIR = 0x7a2a20, SHOE = 0x241a2e;
+const KIT = 0x2b6fe4, SHORTS = 0x1d3fae, SOCKS = 0x2b6fe4, SKIN = 0xf9d7b4, HAIR = 0x9c3a26, SHOE = 0x241a2e, SOLE = 0xd8d5e0;
 
 function part(mesh: THREE.Mesh, hex: number, spec = 0.2): THREE.Mesh {
   applyCel(mesh, { color: hex, outlinePx: 2.4, rimStrength: 0.45, specStrength: spec });
@@ -29,78 +29,106 @@ function limb(r: number, len: number, hex: number, spec = 0.16): THREE.Mesh {
   return part(new THREE.Mesh(geo), hex, spec);
 }
 function joint(r: number, hex: number): THREE.Mesh {
-  const m = part(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12)), hex, 0.16);
-  return m;
+  return part(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12)), hex, 0.16);
 }
 function ballAt(parent: THREE.Object3D, r: number, hex: number, x: number, y: number, z: number): THREE.Mesh {
   const m = joint(r, hex); m.position.set(x, y, z); parent.add(m); return m;
 }
 
-// ---------- figure ----------
+// ---------- figure (total height ~1.82 m) ----------
 const root = new THREE.Group(); scene.add(root);
 const body = new THREE.Group(); body.position.y = 0.95; root.add(body);
 
-// pelvis (shorts) — rounded scaled sphere
-const pelvis = part(new THREE.Mesh(new THREE.SphereGeometry(0.165, 20, 14)), SHORTS, 0.18);
-pelvis.scale.set(1.18, 0.72, 0.82); pelvis.position.y = -0.03; body.add(pelvis);
+// pelvis / shorts mass — wide rounded hips
+const pelvis = part(new THREE.Mesh(new THREE.SphereGeometry(0.17, 20, 14)), SHORTS, 0.18);
+pelvis.scale.set(1.28, 0.74, 0.86); pelvis.position.y = -0.04; body.add(pelvis);
+// waistband of shorts
+const waist = part(new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.185, 0.1, 18)), SHORTS, 0.18);
+waist.scale.set(1.12, 1, 0.78); waist.position.y = 0.05; body.add(waist);
 
 const torsoG = new THREE.Group(); body.add(torsoG);
+// lathe torso: clear waist -> chest taper -> shoulder slope -> neck
 const profile: THREE.Vector2[] = [
-  new THREE.Vector2(0.02, -0.02), new THREE.Vector2(0.15, 0.0), new THREE.Vector2(0.165, 0.1),
-  new THREE.Vector2(0.155, 0.24), new THREE.Vector2(0.19, 0.42), new THREE.Vector2(0.2, 0.54),
-  new THREE.Vector2(0.165, 0.64), new THREE.Vector2(0.08, 0.7), new THREE.Vector2(0.06, 0.74),
+  new THREE.Vector2(0.03, -0.04), new THREE.Vector2(0.145, -0.02), new THREE.Vector2(0.16, 0.06),
+  new THREE.Vector2(0.148, 0.18), new THREE.Vector2(0.155, 0.28), new THREE.Vector2(0.185, 0.4),
+  new THREE.Vector2(0.20, 0.5), new THREE.Vector2(0.185, 0.58), new THREE.Vector2(0.13, 0.66),
+  new THREE.Vector2(0.075, 0.71), new THREE.Vector2(0.06, 0.75),
 ];
-const chest = part(new THREE.Mesh(new THREE.LatheGeometry(profile, 22)), KIT, 0.22);
-chest.scale.set(1, 1, 0.72); torsoG.add(chest);
-// neck
+const chest = part(new THREE.Mesh(new THREE.LatheGeometry(profile, 24)), KIT, 0.22);
+chest.scale.set(1.06, 1, 0.88); torsoG.add(chest);
+// collar band
+const collar = part(new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.02, 10, 20)), SHORTS, 0.18);
+collar.rotation.x = Math.PI / 2; collar.scale.set(1, 0.82, 1); collar.position.y = 0.715; torsoG.add(collar);
+// neck (short, thick, overlaps torso top and head)
 {
-  const neck = part(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.058, 0.12, 12)), SKIN, 0.12);
-  neck.position.y = 0.74; torsoG.add(neck);
+  const neck = part(new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.062, 0.13, 12)), SKIN, 0.12);
+  neck.position.y = 0.72; torsoG.add(neck);
 }
 // head
-const headG = new THREE.Group(); headG.position.set(0, 0.76, 0); torsoG.add(headG);
+const headG = new THREE.Group(); headG.position.set(0, 0.73, 0); torsoG.add(headG);
 {
-  const head = part(new THREE.Mesh(new THREE.SphereGeometry(0.13, 22, 16)), SKIN, 0.14);
-  head.scale.set(0.92, 1.14, 0.98); head.position.y = 0.15; headG.add(head);
-  const jaw = part(new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12)), SKIN, 0.14);
-  jaw.scale.set(0.95, 0.8, 0.9); jaw.position.set(0, 0.045, 0.035); headG.add(jaw);
-  ballAt(headG, 0.028, SKIN, -0.105, 0.15, 0); ballAt(headG, 0.028, SKIN, 0.105, 0.15, 0);
-  const hairGeo = new THREE.SphereGeometry(0.138, 22, 14, 0, Math.PI * 2, 0, 1.85);
-  const hair = part(new THREE.Mesh(hairGeo), HAIR, 0.16);
-  hair.scale.set(0.94, 1.16, 1.0); hair.position.set(0, 0.165, -0.012); headG.add(hair);
-  ballAt(headG, 0.014, 0x1d1626, -0.042, 0.165, 0.108);
-  ballAt(headG, 0.014, 0x1d1626, 0.042, 0.165, 0.108);
-  ballAt(headG, 0.018, 0xe8b088, 0, 0.125, 0.115);
+  const head = part(new THREE.Mesh(new THREE.SphereGeometry(0.132, 24, 18)), SKIN, 0.14);
+  head.scale.set(0.9, 1.12, 0.97); head.position.y = 0.155; headG.add(head);
+  const jaw = part(new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 12)), SKIN, 0.14);
+  jaw.scale.set(0.92, 0.82, 0.88); jaw.position.set(0, 0.05, 0.032); headG.add(jaw);
+  // ears
+  ballAt(headG, 0.03, SKIN, -0.112, 0.155, 0); ballAt(headG, 0.03, SKIN, 0.112, 0.155, 0);
+  // hair: swept cap (top-back mass) + fringe sweep + back volume — NO spike cone
+  const hairGeo = new THREE.SphereGeometry(0.14, 24, 16, 0, Math.PI * 2, 0, 1.72);
+  const hair = part(new THREE.Mesh(hairGeo), HAIR, 0.17);
+  hair.scale.set(0.94, 1.14, 1.02); hair.position.set(0, 0.172, -0.018); headG.add(hair);
+  const backHair = part(new THREE.Mesh(new THREE.SphereGeometry(0.105, 18, 12)), HAIR, 0.16);
+  backHair.scale.set(1.0, 1.05, 0.85); backHair.position.set(0, 0.12, -0.045); headG.add(backHair);
+  const fringe = part(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 10)), HAIR, 0.17);
+  fringe.scale.set(1.0, 0.45, 0.7); fringe.position.set(0.01, 0.262, 0.038); fringe.rotation.z = -0.15; headG.add(fringe);
+  // face: eyes with brows, nose, mouth
+  for (const sx of [-1, 1]) {
+    const eye = ballAt(headG, 0.0155, 0x1d1626, 0.043 * sx, 0.157, 0.114);
+    eye.scale.set(1, 1.15, 0.55);
+  }
+  for (const sx of [-1, 1]) {
+    const brow = part(new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8)), HAIR, 0.1);
+    brow.scale.set(1.7, 0.5, 0.45); brow.position.set(0.043 * sx, 0.196, 0.113);
+    brow.rotation.z = -0.18 * sx; headG.add(brow);
+  }
+  const nose = ballAt(headG, 0.016, 0xeebd96, 0, 0.122, 0.118); nose.scale.set(0.8, 1.15, 0.75);
+  const mouth = part(new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8)), 0x9a5638, 0.1);
+  mouth.scale.set(1.5, 0.42, 0.5); mouth.position.set(0, 0.072, 0.104); headG.add(mouth);
 }
-// arms
+// arms: sleeved upper (kit) + skin forearm + mitt hand
 function makeArm(side: number) {
-  const sh = new THREE.Group(); sh.position.set(0.21 * side, 0.62, 0); torsoG.add(sh);
-  ballAt(sh, 0.058, KIT, 0, 0, 0);
-  sh.add(limb(0.062, 0.27, KIT, 0.2));
-  const el = new THREE.Group(); el.position.y = -0.27; sh.add(el);
-  ballAt(el, 0.048, SKIN, 0, 0, 0);
-  el.add(limb(0.052, 0.25, SKIN, 0.14));
-  const hand = part(new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10)), SKIN, 0.14);
-  hand.scale.set(0.8, 1.25, 0.55); hand.position.set(0, -0.29, 0.01); el.add(hand);
+  const sh = new THREE.Group(); sh.position.set(0.215 * side, 0.6, 0); torsoG.add(sh);
+  ballAt(sh, 0.072, KIT, 0, 0, 0);
+  sh.add(limb(0.066, 0.28, KIT, 0.2));
+  ballAt(sh, 0.058, KIT, 0.012 * side, -0.1, 0); // deltoid swell into sleeve
+  const el = new THREE.Group(); el.position.y = -0.28; sh.add(el);
+  ballAt(el, 0.052, SKIN, 0, 0, 0);
+  el.add(limb(0.054, 0.25, SKIN, 0.14));
+  const hand = part(new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10)), SKIN, 0.14);
+  hand.scale.set(0.82, 1.3, 0.58); hand.position.set(0, -0.295, 0.012); el.add(hand);
   return { sh, el };
 }
 const armL = makeArm(1), armR = makeArm(-1);
-// legs
+// legs: skin thigh in shorts, sock shin, rounded shoe + pale sole
 function makeLeg(side: number) {
-  const hip = new THREE.Group(); hip.position.set(0.105 * side, -0.03, 0); body.add(hip);
-  ballAt(hip, 0.082, SHORTS, 0, 0, 0);
-  hip.add(limb(0.082, 0.42, SKIN, 0.14));
-  const shortLeg = part(new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.1, 0.24, 14)), SHORTS, 0.18);
-  shortLeg.position.y = -0.11; hip.add(shortLeg);
+  const hip = new THREE.Group(); hip.position.set(0.11 * side, -0.04, 0); body.add(hip);
+  ballAt(hip, 0.088, SHORTS, 0, 0, 0);
+  hip.add(limb(0.088, 0.42, SKIN, 0.14));
+  const shortLeg = part(new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.112, 0.26, 16)), SHORTS, 0.18);
+  shortLeg.position.y = -0.12; hip.add(shortLeg);
+  const hem = part(new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.016, 8, 18)), SHORTS, 0.18);
+  hem.rotation.x = Math.PI / 2; hem.position.y = -0.245; hip.add(hem);
   const knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
-  ballAt(knee, 0.058, SKIN, 0, 0, 0);
-  knee.add(limb(0.06, 0.4, SOCKS, 0.16));
+  ballAt(knee, 0.062, SKIN, 0, 0, 0);
+  knee.add(limb(0.064, 0.4, SOCKS, 0.16));
   const ank = new THREE.Group(); ank.position.y = -0.4; knee.add(ank);
-  ballAt(ank, 0.045, SOCKS, 0, 0, 0);
-  const shoeGeo = new THREE.CapsuleGeometry(0.052, 0.15, 6, 12);
-  shoeGeo.rotateX(Math.PI / 2);
-  const shoe = part(new THREE.Mesh(shoeGeo), SHOE, 0.3);
-  shoe.scale.set(1.05, 0.55, 1); shoe.position.set(0, -0.035, 0.045); ank.add(shoe);
+  ballAt(ank, 0.048, SOCKS, 0, 0, 0);
+  const shoe = part(new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.13, 6, 12)), SHOE, 0.3);
+  shoe.geometry.rotateX(Math.PI / 2);
+  shoe.scale.set(1.08, 0.72, 1); shoe.position.set(0, -0.038, 0.05); ank.add(shoe);
+  const sole = part(new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.14, 6, 12)), SOLE, 0.2);
+  sole.geometry.rotateX(Math.PI / 2);
+  sole.scale.set(1.1, 0.28, 1); sole.position.set(0, -0.072, 0.05); ank.add(sole);
   return { hip, knee, ank };
 }
 const legL = makeLeg(1), legR = makeLeg(-1);
@@ -118,9 +146,9 @@ scene.add(ballMesh);
   for (const [x, z, s] of [[-6.5, -7, 1.4], [6, -8, 1.1], [7.5, 3, 0.9]] as const) {
     const trunk = part(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 1.1, 8)), 0x5a4230);
     trunk.position.set(x, 0.55 * s, z); trunk.scale.setScalar(s); scene.add(trunk);
-    const c1 = part(new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.2, 10)), 0x2f6047);
+    const c1 = part(new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.2, 12)), 0x2f6047);
     c1.position.set(x, 1.9 * s, z); c1.scale.setScalar(s); scene.add(c1);
-    const c2 = part(new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.7, 10)), 0x2f6047);
+    const c2 = part(new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.7, 12)), 0x2f6047);
     c2.position.set(x, 3.1 * s, z); c2.scale.setScalar(s); scene.add(c2);
   }
   const mtn = part(new THREE.Mesh(new THREE.ConeGeometry(5, 4.2, 7)), 0x3e3854);
@@ -139,36 +167,40 @@ function pose(t: number) {
   else if (cyc >= 6 && cyc < 9.5) { speed01 = 1; sprint = 1; phase = (cyc - 6) * 17; }
   else if (cyc >= 9.5 && cyc < 13) { charge = cyc < 10.6 ? 1 : 0; kick = cyc < 10.6 ? 1 : clamp01(1 - Math.max(0, cyc - 11.0) / 0.9); }
   else if (cyc >= 13) { slide = Math.min(1, (cyc - 13) / 0.5); }
-  const s = speed01, sinP = Math.sin(phase), amp = (sprint ? 0.95 : 0.75) * s;
+  const s = speed01, sinP = Math.sin(phase), amp = (sprint ? 1.05 : 0.85) * s;
   let thighLx = -sinP * amp, thighRx = sinP * amp;
   const bendL = Math.max(0, Math.sin(phase + 1.1)), bendR = Math.max(0, Math.sin(phase + Math.PI + 1.1));
-  let kneeLx = (0.05 + 0.9 * bendL * bendL) * s, kneeRx = (0.05 + 0.9 * bendR * bendR) * s;
-  let shLx = sinP * 0.55 * s, shRx = -sinP * 0.55 * s;
-  let torsoX = 0.06 + 0.2 * s + sprint * 0.12;
-  let bodyY = 0.95 + Math.abs(sinP) * 0.05 * s;
+  let kneeLx = (0.05 + 1.05 * bendL * bendL) * s, kneeRx = (0.05 + 1.05 * bendR * bendR) * s;
+  let shLx = sinP * 0.7 * s, shRx = -sinP * 0.7 * s;
+  // elbows pump: bend more while the arm swings forward
+  let elbL = -(0.35 + 0.55 * s * Math.max(0, Math.sin(phase - 0.6)));
+  let elbR = -(0.35 + 0.55 * s * Math.max(0, Math.sin(phase + Math.PI - 0.6)));
+  let torsoX = 0.06 + 0.22 * s + sprint * 0.14;
+  let bodyY = 0.95 + Math.abs(sinP) * 0.055 * s;
   body.position.y = bodyY;
   body.rotation.set(slide ? -1.1 * slide : 0, 0, slide ? 0.15 * slide : 0);
   if (slide) body.position.y = mix(bodyY, 0.42, slide);
-  torsoG.rotation.set(torsoX, sinP * 0.07 * s, sinP * 0.045 * s);
-  pelvis.rotation.y = sinP * 0.14 * s;
+  torsoG.rotation.set(torsoX, sinP * 0.1 * s, sinP * 0.05 * s);
+  pelvis.rotation.y = sinP * 0.16 * s;
   headG.rotation.set(-torsoX * 0.55, 0, 0);
-  if (charge) { thighRx = 0.7; kneeRx = 0.95; torsoG.rotation.y = 0.38; }
+  if (charge) { thighRx = 0.7; kneeRx = 0.95; torsoG.rotation.y = 0.38; elbL = -0.4; elbR = -0.9; }
   if (kick < 1) {
     const e = 1 - kick;
-    thighRx = mix(thighRx, -1.05, e); kneeRx = mix(kneeRx, 0.1, e);
-    torsoG.rotation.y = mix(torsoG.rotation.y, -0.45, e);
+    thighRx = mix(thighRx, -1.1, e); kneeRx = mix(kneeRx, 0.08, e);
+    torsoG.rotation.y = mix(torsoG.rotation.y, -0.48, e); elbR = mix(elbR, -0.3, e); elbL = mix(elbL, -1.1, e);
   }
   if (slide) {
     thighRx = mix(thighRx, -0.15, slide); kneeRx = mix(kneeRx, 0.05, slide);
     thighLx = mix(thighLx, 0.6, slide); kneeLx = mix(kneeLx, 1.5, slide);
-    shRx = mix(shRx, 0.9, slide); shLx = mix(shLx, 0.4, slide);
+    shRx = mix(shRx, 0.9, slide); shLx = mix(shLx, 0.4, slide); elbL = mix(elbL, -0.3, slide); elbR = mix(elbR, -0.2, slide);
   }
-  legL.hip.rotation.set(thighLx, 0, 0.04); legR.hip.rotation.set(thighRx, 0, -0.04);
+  legL.hip.rotation.set(thighLx, 0, 0.05); legR.hip.rotation.set(thighRx, 0, -0.05);
   legL.knee.rotation.set(kneeLx, 0, 0); legR.knee.rotation.set(kneeRx, 0, 0);
-  legL.ank.rotation.set(-(thighLx + kneeLx) * 0.5, 0, 0); legR.ank.rotation.set(-(thighRx + kneeRx) * 0.5, 0, 0);
-  armL.sh.rotation.set(shLx, 0, 0.08); armR.sh.rotation.set(shRx, 0, -0.08);
-  armL.el.rotation.set(-0.5, 0, 0); armR.el.rotation.set(-0.5, 0, 0);
-  // ball: at feet, flies during kick follow-through
+  // ankles: keep foot roughly flat, toe-off flicks at push-off
+  legL.ank.rotation.set(-(thighLx + kneeLx) * 0.45 + bendL * 0.35 * s, 0, 0);
+  legR.ank.rotation.set(-(thighRx + kneeRx) * 0.45 + bendR * 0.35 * s, 0, 0);
+  armL.sh.rotation.set(shLx, 0, 0.1); armR.sh.rotation.set(shRx, 0, -0.1);
+  armL.el.rotation.set(elbL, 0, 0); armR.el.rotation.set(elbR, 0, 0);
   const kt = cyc - 10.6;
   if (cyc >= 9.5 && cyc < 13 && kt > 0) {
     ballMesh.position.set(0, 0.22 + Math.sin(Math.min(kt * 2.2, Math.PI)) * 1.4, 0.62 + kt * 13);
@@ -185,12 +217,15 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize();
+const VIEW = new URLSearchParams(location.search).get('view');
 renderer.setAnimationLoop(() => {
   const t = clock.getElapsedTime();
   pose(t);
   const a = t * 0.35;
-  camera.position.set(Math.sin(a) * 3.6, 1.65 + Math.sin(t * 0.4) * 0.2, Math.cos(a) * 3.6);
-  camera.lookAt(0, 1.05, 0);
+  if (VIEW === 'front') camera.position.set(0.85, 1.45, 2.85);
+  else if (VIEW === 'side') camera.position.set(2.95, 1.3, 0.45);
+  else camera.position.set(Math.sin(a) * 3.05, 1.52 + Math.sin(t * 0.4) * 0.16, Math.cos(a) * 3.05);
+  camera.lookAt(0, 0.98, 0);
   updateCelGlobals(camera, renderer.domElement.height || window.innerHeight, t);
   renderer.render(scene, camera);
 });
