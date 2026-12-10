@@ -195,11 +195,11 @@ function pose(t: number) {
   let torsoX = 0.06 + 0.22 * s + sprint * 0.14;
   let bodyY = 0.95 + Math.abs(sinP) * 0.055 * s;
   body.position.y = bodyY;
-  body.rotation.set(slide ? -0.55 * slide : 0, 0, slide ? 0.7 * slide : 0); // side-slide: pitch halka, roll zyada (side hip down)
+  body.rotation.set(slide ? -0.95 * slide : 0, 0, slide ? 0.55 * slide : 0); // side-slide: diagonal recline + side roll (ref pose)
   if (slide) body.position.y = mix(bodyY, 0.36, slide);
   torsoG.rotation.set(torsoX, sinP * 0.1 * s, sinP * 0.05 * s);
   pelvis.rotation.y = mix(sinP * 0.16 * s, 0.55, slide); // hips turn sideways into the slide
-  headG.rotation.set(-torsoX * 0.55 + 0.35 * slide, -0.8 * slide, 0); // head turns back toward travel/ball
+  headG.rotation.set(-torsoX * 0.55 + 0.7 * slide, 0.55 * slide, 0); // head up + turned toward travel/ball
   if (charge) { thighRx = 0.7; kneeRx = 0.95; torsoG.rotation.y = 0.38; elbL = -0.4; elbR = -0.9; }
   if (kick < 1) {
     const e = 1 - kick;
@@ -207,11 +207,11 @@ function pose(t: number) {
     torsoG.rotation.y = mix(torsoG.rotation.y, -0.48, e); elbR = mix(elbR, -0.3, e); elbL = mix(elbL, -1.1, e);
   }
   if (slide) {
-    thighRx = mix(thighRx, -1.05, slide); kneeRx = mix(kneeRx, 0.03, slide);
-    thighLx = mix(thighLx, 0.55, slide); kneeLx = mix(kneeLx, 1.65, slide);
-    shRx = mix(shRx, 1.2, slide); shLx = mix(shLx, -0.4, slide); elbL = mix(elbL, -0.5, slide); elbR = mix(elbR, -0.15, slide);
+    thighRx = mix(thighRx, -0.85, slide); kneeRx = mix(kneeRx, 0.03, slide);
+    thighLx = mix(thighLx, 0.7, slide); kneeLx = mix(kneeLx, 1.8, slide);
+    shRx = mix(shRx, 1.35, slide); shLx = mix(shLx, -0.55, slide); elbL = mix(elbL, -0.25, slide); elbR = mix(elbR, -0.05, slide);
     // chest turns sideways (facing the side camera), slight curl over the tackling leg
-    torsoG.rotation.set(mix(torsoG.rotation.x, 0.18, slide), mix(torsoG.rotation.y, 1.05, slide), mix(torsoG.rotation.z, 0.3, slide));
+    torsoG.rotation.set(mix(torsoG.rotation.x, 0.18, slide), mix(torsoG.rotation.y, -0.55, slide), mix(torsoG.rotation.z, 0.3, slide));
   }
   legL.hip.rotation.set(thighLx, 0, 0.05); legR.hip.rotation.set(thighRx, 0, -0.05);
   legL.knee.rotation.set(kneeLx, 0, 0); legR.knee.rotation.set(kneeRx, 0, 0);
@@ -225,6 +225,10 @@ function pose(t: number) {
   }
   armL.sh.rotation.set(shLx, 0, 0.1); armR.sh.rotation.set(shRx, 0, -0.1);
   armL.el.rotation.set(elbL, 0, 0); armR.el.rotation.set(elbR, 0, 0);
+  if (slide > 0) {
+    // balance arm raised out to the side (ref: top arm up/back for balance)
+    armL.sh.rotation.z = mix(armL.sh.rotation.z, 1.3, slide);
+  }
   const kt = cyc - 10.6;
   if (cyc >= 9.5 && cyc < 13 && kt > 0) {
     ballMesh.position.set(0, 0.22 + Math.sin(Math.min(kt * 2.2, Math.PI)) * 1.4, 0.62 + kt * 13);
@@ -253,6 +257,7 @@ renderer.setAnimationLoop(() => {
   const a = t * 0.35;
   if (VIEW === 'front') camera.position.set(0.85, 1.45, 2.85);
   else if (VIEW === 'side') camera.position.set(2.95, 1.3, 0.45);
+  else if (VIEW === 'side2') camera.position.set(-2.25, 1.3, 1.75);
   else camera.position.set(Math.sin(a) * 3.05, 1.52 + Math.sin(t * 0.4) * 0.16, Math.cos(a) * 3.05);
   camera.lookAt(0, Number.isNaN(T0) ? 0.98 : 0.8, 0);
   updateCelGlobals(camera, renderer.domElement.height || window.innerHeight, t);
