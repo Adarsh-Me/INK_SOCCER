@@ -22,6 +22,7 @@ export const emptyIntent = (): Intent => ({ moveX:0, moveZ:0, sprint:false, drib
 
 export type TeamId = 0 | 1;           // 0 = blue (player, attacks +X), 1 = red (attacks -X)
 export type Role = 'player' | 'gk' | 'chaser' | 'support';
+export type BotStateKind = 'positioning'|'chase'|'intercept'|'dribble'|'support'|'defend'|'tackle'|'recover';
 export type MatchPhase = 'menu' | 'countdown' | 'play' | 'goal' | 'finished';
 
 export interface PlayerState {
@@ -40,6 +41,7 @@ export interface PlayerState {
   diveDir: number;                    // local side of dive: -1 left, +1 right (heading-relative)
   slideDirX: number; slideDirZ: number;
   destX: number; destZ: number;      // AI target (debug/probe)
+  aimErrorOffset: number;           // sampled per-shot aim error (rad), set by BotBrain
   wantShoot: boolean; wantPass: boolean; wantTackle: boolean; wantLob: boolean;
 }
 

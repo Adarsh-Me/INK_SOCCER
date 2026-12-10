@@ -9,7 +9,7 @@ function mkPlayer(id:number, team:TeamId, role:PlayerState['role'], name:string,
     id, team, role, name,
     pos: new THREE.Vector3(x,0,z), prevPos: new THREE.Vector3(x,0,z), vel: new THREE.Vector3(),
     heading, speed: 0, stamina: 100, sprintLockout: false, sinceSprint: 9, sprintBlend: 0,
-    charge: 0, kickCooldown: 0, slideTimer: 0, slideCooldown: 0, stunTimer: 0,
+    charge: 0, aimErrorOffset: 0, kickCooldown: 0, slideTimer: 0, slideCooldown: 0, stunTimer: 0,
     hasBall: false, kickAnim: 9, jumpT: 9, diveT: 9, diveDir: 0, slideDirX: 0, slideDirZ: 1, destX: x, destZ: z,
     wantShoot: false, wantPass: false, wantTackle: false, wantLob: false,
   };

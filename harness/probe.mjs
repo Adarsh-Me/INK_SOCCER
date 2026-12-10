@@ -40,7 +40,7 @@ try{
     __STRIKER__.setControls({moveX:0,moveZ:0,kickHeld:true});
     __STRIKER__.simulate(0.85);
     __STRIKER__.setControls({moveX:0,moveZ:0,kickHeld:false,kickReleased:true});
-    __STRIKER__.simulate(0.06);
+    __STRIKER__.simulate(0.2);
     const b = __STRIKER__.stats().ball; const sp = Math.hypot(b.vx,b.vy,b.vz);
     return { pass: sp>24 && b.vy>6, detail:{speed:+sp.toFixed(1), vy:b.vy, owner:b.owner} };
   });
@@ -101,7 +101,7 @@ try{
     __STRIKER__.setControls({kickHeld:true});
     __STRIKER__.simulate(0.8);
     __STRIKER__.setControls({kickHeld:false,kickReleased:true});
-    __STRIKER__.simulate(0.03);
+    __STRIKER__.simulate(0.2);
     const b = __STRIKER__.stats().ball;
     return { pass: b.vx < -8, detail:{vx:b.vx, vz:b.vz, vy:b.vy} };
   });

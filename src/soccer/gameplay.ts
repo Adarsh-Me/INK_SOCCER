@@ -26,8 +26,9 @@ export class Gameplay {
   private captureCd = new Map<number, number>();
   private slideHitCd = new Map<string, number>();
   private requestT = new Map<number, number>();
+  private pendingShots = new Map<number, { t:number; ax:number; az:number; power:number }>();
 
-  reset(){ this.captureCd.clear(); this.slideHitCd.clear(); this.requestT.clear(); }
+  reset(){ this.captureCd.clear(); this.slideHitCd.clear(); this.requestT.clear(); this.pendingShots.clear(); }
   requestTime(id:number){ return this.requestT.get(id) ?? 0; }
 
   private distXZ(a:{x:number,z:number}, b:{x:number,z:number}){ return Math.hypot(a.x-b.x, a.z-b.z); }
@@ -47,7 +48,7 @@ export class Gameplay {
       const dot = d>0.01 ? (dx*ax+dz*az)/d : 0;
       let score = dot*2.4 - d*0.018 - (m.role==='gk'?0.7:0);
       const destD = Math.hypot(m.pos.x-p.destX, m.pos.z-p.destZ);
-      if(destD < 6) score += (6-destD)*0.18;
+      if(destD < 6) score += (6-destD)*0.55;
       if(score>bestScore){ bestScore=score; best=m; }
     }
     return best;
@@ -59,6 +60,22 @@ export class Gameplay {
     for(const [k,v] of this.requestT){ const n=v-dt; if(n<=0) this.requestT.delete(k); else this.requestT.set(k,n); }
     for(const [k,v] of this.captureCd){ const n=v-dt; if(n<=0) this.captureCd.delete(k); else this.captureCd.set(k,n); }
     for(const [k,v] of this.slideHitCd){ const n=v-dt; if(n<=0) this.slideHitCd.delete(k); else this.slideHitCd.set(k,n); }
+
+    // pending shot execution at swing contact (~0.105s after release trigger)
+    for(const [pid, sh] of this.pendingShots){
+      sh.t -= dt;
+      if(sh.t > 0) continue;
+      this.pendingShots.delete(pid);
+      const pp = players[pid];
+      if(!pp || !this.canKickBall(pp, ball)) continue;
+      const spd = KC.shootMin + (KC.shootMax-KC.shootMin)*sh.power;
+      const elv = KC.shootElevMin + (KC.shootElevMax-KC.shootElevMin)*sh.power;
+      const ce2 = Math.cos(elv);
+      ball.vel.set(sh.ax*spd*ce2, spd*Math.sin(elv), sh.az*spd*ce2);
+      ball.pos.x += sh.ax*0.3; ball.pos.z += sh.az*0.3;
+      this.releaseBall(ball, pid); this.captureCd.set(pid, 0.3);
+      ev.push({type:'shoot', playerId:pid, power:sh.power});
+    }
 
     // ---- actions (before motors so tackles/kicks use current heading)
     for(const p of players){
@@ -85,17 +102,11 @@ export class Gameplay {
         p.charge = Math.min(1, p.charge + dt/KC.chargeTime);
       } else if(!it.kickHeld){ p.charge = Math.max(0, p.charge - dt*3); }
 
-      // shoot on release
+      // shoot on release -> windup: impulse lands at swing contact (~0.105s), pose swing starts now
       if(canPlay && it.kickReleased && this.canKickBall(p,ball) && p.kickCooldown<=0){
         const power = Math.max(p.charge, 0.22);
-        const speed = KC.shootMin + (KC.shootMax-KC.shootMin)*power;
-        const elev = KC.shootElevMin + (KC.shootElevMax-KC.shootElevMin)*power;
-        const ce=Math.cos(elev);
-        ball.vel.set(ax*speed*ce, speed*Math.sin(elev), az*speed*ce);
-        ball.pos.x += ax*0.3; ball.pos.z += az*0.3;
-        this.releaseBall(ball,p.id); this.captureCd.set(p.id,0.3);
+        this.pendingShots.set(p.id, { t: 0.105, ax, az, power });
         p.kickCooldown = C.kickCooldown; p.kickAnim = 0; p.charge = 0;
-        ev.push({type:'shoot', playerId:p.id, power});
       }
       // pass
       if(canPlay && it.pass && this.canKickBall(p,ball) && p.kickCooldown<=0){

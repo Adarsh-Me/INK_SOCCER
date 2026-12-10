@@ -213,6 +213,8 @@ function aimForPlayer(p: (typeof players)[number]){
     return Math.atan2(-Math.sin(cy), -Math.cos(cy)); // kick where the bracket/camera points
   }
   if(ball.ownerId===p.id){
+    const dx = p.destX - p.pos.x, dz = p.destZ - p.pos.z;
+    if (Math.hypot(dx, dz) > 3) return headingTo(dx, dz); // BotBrain-chosen lane/corner/receiver
     return headingTo(s*HALF_L - p.pos.x, clamp(ball.pos.z,-8,8) - p.pos.z);
   }
   return p.heading;
@@ -276,7 +278,9 @@ function fixedStep(dt:number){
   if(forcedIntent===null && !scripted){ input.clearEdges(); const hi=humanIntent as Intent; hi.kickReleased=false; hi.pass=false; hi.flick=false; hi.lob=false; hi.tackle=false; hi.requestBall=false; }
 }
 function aimsAdapter(p: (typeof players)[number]){
-  const h = aimForPlayer(p); const f = fwdOf(h); aims[p.id].x=f.x; aims[p.id].z=f.z;
+  let h = aimForPlayer(p);
+  if (p.id !== 0) h += p.aimErrorOffset; // per-shot sampled error (BotBrain), AI only
+  const f = fwdOf(h); aims[p.id].x=f.x; aims[p.id].z=f.z;
 }
 
 // ---------- resize / adaptive resolution ----------
