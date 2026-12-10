@@ -134,8 +134,8 @@ export class Gameplay {
       // lob
       if(canPlay && it.lob && this.canKickBall(p,ball) && p.kickCooldown<=0){
         const t = this.findPassTarget(p, players, ax, az);
-        const tx = t? t.pos.x : clamp(ball.pos.x+ax*28, -HALF_L+2, HALF_L-2);
-        const tz = t? t.pos.z : clamp(ball.pos.z+az*28, -HALF_W+2, HALF_W-2);
+        const tx = t? t.pos.x : clamp(ball.pos.x+ax*45, -HALF_L+2, HALF_L-2);
+        const tz = t? t.pos.z : clamp(ball.pos.z+az*45, -HALF_W+2, HALF_W-2);
         const tFly = KC.lobTime;
         ball.vel.set((tx-ball.pos.x)/tFly, 0.5*CONFIG.ball.gravity*tFly, (tz-ball.pos.z)/tFly);
         this.releaseBall(ball,p.id); this.captureCd.set(p.id,0.3);

@@ -3,14 +3,14 @@ export const CONFIG = {
   render: { maxPixelRatio: 2.0, minPixelRatio: 0.75, frameBudgetMs: 16.6, fov: 58, fovSpeedKick: 11, near: 0.3, far: 900 },
   physics: { hz: 120, dt: 1/120, gravity: 20.4, maxStepsPerFrame: 8 },
   pitch: {
-    length: 70, width: 46,           // playable X/Z extents (goals on X ends)
-    goalWidth: 8, goalHeight: 2.6, goalDepth: 2.2,
+    length: 140, width: 80,          // playable X/Z extents (goals on X ends)
+    goalWidth: 12, goalHeight: 5.2, goalDepth: 3.0,
     wallBounce: 0.62, postBounce: 0.72, barBounce: 0.66,
-    apronX: 58, apronZ: 42,
+    apronX: 88, apronZ: 58,
   },
   player: {
     radius: 0.38, height: 1.72,
-    accel: 46,                       // m/s^2 toward desired velocity
+    accel: 34,                       // m/s^2 toward desired velocity
     topSpeed: 8.2, sprintSpeed: 11.6, dribbleSpeed: 6.9, slideSpeed: 15.5,
     turnLow: 3.4, turnHigh: 1.9,      // rad/s heading chase, speed-blended
     frictionExp: 7.5,                // velocity damping when no input (1/s)
@@ -30,7 +30,7 @@ export const CONFIG = {
     shootMin: 13.5, shootMax: 31,     // m/s by charge 0..1
     shootElevMin: 0.10, shootElevMax: 0.52, // rad
     chargeTime: 0.85,
-    passSpeed: 15.5, passMaxDist: 38, flickSpeed: 7.5, flickUp: 6.2,
+    passSpeed: 19, passMaxDist: 55, flickSpeed: 7.5, flickUp: 6.2,
     lobTime: 1.05,                   // nominal flight time for lob solve
   },
   match: { duration: 300, countdown: 3.2, goalPause: 3.4, kickoffFreeze: 0.4 },

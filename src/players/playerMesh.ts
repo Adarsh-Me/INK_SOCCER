@@ -269,19 +269,20 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
   // ---- smoothed pose weights (closure state, damped per call) --------------
   let chargeW = 0, slideW = 0, stunW = 0, celebW = 0, ballW = 0, jumpW = 0, diveW = 0, readyW = 0;
+  let smThighL = 0, smThighR = 0, smKneeL = 0, smKneeR = 0;
 
   function setPose(p: PoseParams): void {
     const rawDt = p.dt ?? 1 / 60;
     poseDt = Number.isFinite(rawDt) ? (rawDt < 0.0001 ? 0.0001 : rawDt > 0.05 ? 0.05 : rawDt) : 1 / 60;
     const s = clamp01(p.speed01);
     const sb = clamp01(p.sprintBlend ?? (p.sprint ? 1 : 0));
-    const sprintAmp = 1 + 0.32 * sb;
+    const sprintAmp = 1 + 0.25 * sb;
     const phase = p.runPhase;
     const sinP = Math.sin(phase);
     const idleK = 1 - s;
 
     // -- base: run cycle blended into idle by speed01 -------------------------
-    const thighAmp = 0.85 * clamp01(s * 4.64) * sprintAmp;
+    const thighAmp = 0.62 * clamp01(s * 4.64) * sprintAmp;
     let thighLx = -sinP * thighAmp;
     let thighRx = sinP * thighAmp;
     let thighLz = -0.05 * idleK;          // idle: feet together-ish
@@ -289,9 +290,16 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     const bendL = Math.max(0, Math.sin(phase + 1.1));        // peaks mid-swing-through
     const bendR = Math.max(0, Math.sin(phase + Math.PI + 1.1));
-    let kneeLx = (0.05 + 0.98 * bendL * bendL) * s * sprintAmp;
-    let kneeRx = (0.05 + 0.98 * bendR * bendR) * s * sprintAmp;
+    let kneeLx = (0.05 + 0.8 * Math.pow(bendL, 1.5)) * s * sprintAmp;
+    let kneeRx = (0.05 + 0.8 * Math.pow(bendR, 1.5)) * s * sprintAmp;
 
+    { // low-pass leg swing so cadence changes ease in instead of snapping
+      const lk = 1 - Math.exp(-16 * poseDt);
+      smThighL += (thighLx - smThighL) * lk; thighLx = smThighL;
+      smThighR += (thighRx - smThighR) * lk; thighRx = smThighR;
+      smKneeL += (kneeLx - smKneeL) * lk; kneeLx = smKneeL;
+      smKneeR += (kneeRx - smKneeR) * lk; kneeRx = smKneeR;
+    }
     let ankleLx = -(thighLx + kneeLx) * 0.5;                  // feet roughly level in swing
     let ankleRx = -(thighRx + kneeRx) * 0.5;
 

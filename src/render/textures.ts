@@ -45,8 +45,8 @@ function toTexture(canvas: HTMLCanvasElement, repeat: boolean): THREE.CanvasText
 export function makePitchTexture(): THREE.CanvasTexture {
   const W = 2048;
   const H = 1480;
-  const PW = 116; // plane metres along X
-  const PD = 84; // plane metres along Z
+  const PW = 176; // plane metres along X
+  const PD = 116; // plane metres along Z
   const sx = W / PW;
   const sz = H / PD;
   const X = (x: number): number => (x + PW / 2) * sx;
@@ -98,8 +98,8 @@ export function makePitchTexture(): THREE.CanvasTexture {
     ctx.restore();
   };
   wornHalo(0, 0, 3.0, 2.3, 0.20);
-  wornHalo(32.6, 0, 2.9, 4.4, 0.20);
-  wornHalo(-32.6, 0, 2.9, 4.4, 0.20);
+  wornHalo(66.5, 0, 3.4, 6.5, 0.20);
+  wornHalo(-66.5, 0, 3.4, 6.5, 0.20);
 
   // Scuff arcs + footprint speckle clusters (seeded): short alpha strokes
   // concentrated in wear zones (centre circle, penalty boxes, goal mouths),
@@ -107,10 +107,10 @@ export function makePitchTexture(): THREE.CanvasTexture {
   const srng = mulberry32(424242);
   const scuffZones: Array<[number, number, number, number]> = [
     [0, 0, 9, 9],
-    [24, 0, 10, 13],
-    [-24, 0, 10, 13],
-    [33, 0, 5, 9],
-    [-33, 0, 5, 9],
+    [44, 0, 14, 20],
+    [-44, 0, 14, 20],
+    [66, 0, 6, 12],
+    [-66, 0, 6, 12],
   ];
   const zonePoint = (): [number, number] => {
     const z = scuffZones[Math.floor(srng() * scuffZones.length)];
@@ -127,8 +127,8 @@ export function makePitchTexture(): THREE.CanvasTexture {
       mx = pt[0];
       mz = pt[1];
     } else {
-      mx = -38 + srng() * 76;
-      mz = -26 + srng() * 52;
+      mx = -72 + srng() * 144;
+      mz = -42 + srng() * 84;
     }
     const rPx = 5 + srng() * 16;
     const a0 = srng() * Math.PI * 2;
@@ -147,8 +147,8 @@ export function makePitchTexture(): THREE.CanvasTexture {
       cxM = pt[0];
       czM = pt[1];
     } else {
-      cxM = -38 + srng() * 76;
-      czM = -26 + srng() * 52;
+      cxM = -72 + srng() * 144;
+      czM = -42 + srng() * 84;
     }
     const ang = srng() * Math.PI * 2;
     const steps = 4 + Math.floor(srng() * 4);
@@ -205,8 +205,8 @@ export function makePitchTexture(): THREE.CanvasTexture {
     const top = sign < 0;
     // Shadows reach INTO the pitch from both long sides (to z=-15 / z=+15,
     // i.e. 8m inside the +-23 boundaries), not just pooling on the aprons.
-    const yA = top ? 0 : Y(15);
-    const yB = top ? Y(-15) : H;
+    const yA = top ? 0 : Y(30);
+    const yB = top ? Y(-30) : H;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, yA, W, yB - yA);
@@ -266,32 +266,32 @@ export function makePitchTexture(): THREE.CanvasTexture {
   };
 
   // Boundary rect (+-35 / +-23), halfway line, centre circle + spot.
-  ctx.strokeRect(X(-35), Y(-23), 70 * sx, 46 * sz);
+  ctx.strokeRect(X(-70), Y(-40), 140 * sx, 80 * sz);
   ctx.beginPath();
-  ctx.moveTo(X(0), Y(-23));
-  ctx.lineTo(X(0), Y(23));
+  ctx.moveTo(X(0), Y(-40));
+  ctx.lineTo(X(0), Y(40));
   ctx.stroke();
   circle(0, 0, 9.15, 0, Math.PI * 2);
   spot(0, 0, 0.22);
 
   // Penalty boxes (14 deep x 26 wide) and six-yard boxes (5.5 x 14).
-  ctx.strokeRect(X(21), Y(-13), 14 * sx, 26 * sz);
-  ctx.strokeRect(X(-35), Y(-13), 14 * sx, 26 * sz);
-  ctx.strokeRect(X(29.5), Y(-7), 5.5 * sx, 14 * sz);
-  ctx.strokeRect(X(-35), Y(-7), 5.5 * sx, 14 * sz);
+  ctx.strokeRect(X(48), Y(-20), 22 * sx, 40 * sz);
+  ctx.strokeRect(X(-70), Y(-20), 22 * sx, 40 * sz);
+  ctx.strokeRect(X(61), Y(-11), 9 * sx, 22 * sz);
+  ctx.strokeRect(X(-70), Y(-11), 9 * sx, 22 * sz);
 
   // Penalty spots (11m from each goal line) and arcs (r=9.15, outside box).
-  spot(24, 0, 0.22);
-  spot(-24, 0, 0.22);
-  const arcCut = Math.acos(3 / 9.15); // box edge is 3m from the spot
-  circle(24, 0, 9.15, arcCut, Math.PI * 2 - arcCut);
-  circle(-24, 0, 9.15, -arcCut, arcCut);
+  spot(52, 0, 0.22);
+  spot(-52, 0, 0.22);
+  const arcCut = Math.acos(4 / 9.15); // box edge is 4m from the spot
+  circle(52, 0, 9.15, arcCut, Math.PI * 2 - arcCut);
+  circle(-52, 0, 9.15, -arcCut, arcCut);
 
   // Corner arcs (r=1m), quarter inside each corner.
-  circle(35, -23, 1, Math.PI / 2, Math.PI);
-  circle(35, 23, 1, Math.PI, Math.PI * 1.5);
-  circle(-35, 23, 1, Math.PI * 1.5, Math.PI * 2);
-  circle(-35, -23, 1, 0, Math.PI / 2);
+  circle(70, -40, 1, Math.PI / 2, Math.PI);
+  circle(70, 40, 1, Math.PI, Math.PI * 1.5);
+  circle(-70, 40, 1, Math.PI * 1.5, Math.PI * 2);
+  circle(-70, -40, 1, 0, Math.PI / 2);
 
   const tex = toTexture(canvas, false);
   tex.anisotropy = 8;

@@ -29,8 +29,8 @@ const LEASE_SECONDS = 1.2;
 const SWITCH_MARGIN_M = 2.5;
 
 // Home (kickoff) spots by player id - mirror of soccer/match.ts; GK rows overridden below.
-const HOME_X: readonly number[] = [-7, -33.4, -14, 33.4, 7.5, 14];
-const HOME_Z: readonly number[] = [0, 0, -9, 0, 3, 9];
+const HOME_X: readonly number[] = [-12, -68.4, -28, 68.4, 12, 28];
+const HOME_Z: readonly number[] = [0, 0, -14, 0, 5, 14];
 
 interface LeaseState {
   holderId: number;

@@ -350,9 +350,9 @@ function renderFrame(dt:number, alpha:number, t:number){
     const rig = rigs[i];
     rig.group.position.copy(_rp); rig.group.rotation.y = hd;
     if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0){
-      const amp = 0.85*clamp01(p.speed/2.5)*(1+0.32*(p.sprintBlend??0));
+      const amp = 0.62*clamp01(p.speed/2.5)*(1+0.25*(p.sprintBlend??0));
       const stride = 2*0.82*Math.sin(Math.min(amp,1.35));
-      if (stride>0.06) runPhases[i] += dt*Math.min(30, Math.PI*p.speed/stride);
+      if (stride>0.06) runPhases[i] += dt*Math.min(22, Math.PI*p.speed/stride);
     }
     const celebrate = (phase==='goal' && p.team===match.scorerTeam) || (phase==='finished' && p.team===winner);
     rig.setPose({

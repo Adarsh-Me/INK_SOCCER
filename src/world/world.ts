@@ -278,7 +278,7 @@ export function buildWorld(): WorldRefs {
 
   // ---- 2. Pitch ----------------------------------------------------------
   {
-    const geo = new THREE.PlaneGeometry(116, 84);
+    const geo = new THREE.PlaneGeometry(176, 116);
     geo.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo);
     mesh.receiveShadow = true;
@@ -404,7 +404,7 @@ export function buildWorld(): WorldRefs {
   }
 
   // ---- 6. Trees ------------------------------------------------------------
-  const floodSpots: Array<[number, number]> = [[52, 36], [52, -36], [-52, 36], [-52, -36]];
+  const floodSpots: Array<[number, number]> = [[86, 54], [86, -54], [-86, 54], [-86, -54]];
   const nearFloodlight = (x: number, z: number) => floodSpots.some(([fx, fz]) => (x - fx) ** 2 + (z - fz) ** 2 < 30);
 
   const ringPoint = (minRx: number, maxRx: number, minRz: number, maxRz: number): { x: number; z: number } => {
@@ -440,25 +440,25 @@ export function buildWorld(): WorldRefs {
   const snowTips: TreePlacement[] = [];
 
   const treeClear = (x: number, z: number) =>
-    (Math.abs(x) >= 38 || Math.abs(z) >= 26) &&
+    (Math.abs(x) >= 78 || Math.abs(z) >= 48) &&
     !nearFloodlight(x, z) &&
     !insidePeakFootprint(x, z) &&
-    Math.abs(x) < 145 && Math.abs(z) < 120;
+    Math.abs(x) < 210 && Math.abs(z) < 170;
 
   interface ClusterCentre { x: number; z: number; spread: number; maxScale: number }
   const centres: ClusterCentre[] = [];
   for (let i = 0; i < 18; i++) {
-    let p = ringPoint(62, 130, 48, 105);
+    let p = ringPoint(90, 175, 66, 140);
     let guard = 0;
     while ((nearFloodlight(p.x, p.z) || insidePeakFootprint(p.x, p.z)) && guard++ < 20) {
-      p = ringPoint(62, 130, 48, 105);
+      p = ringPoint(90, 175, 66, 140);
     }
     centres.push({ x: p.x, z: p.z, spread: rng.range(5.5, 9), maxScale: 1.9 });
   }
-  for (const c of [{ x: -20, z: 33 }, { x: 16, z: 34 }, { x: -6, z: -33 }, { x: 24, z: -34 }]) {
+  for (const c of [{ x: -34, z: 52 }, { x: 28, z: 53 }, { x: -10, z: -52 }, { x: 38, z: -53 }]) {
     centres.push({ x: c.x + rng.range(-2, 2), z: c.z + rng.range(-1.5, 1.5), spread: rng.range(3.5, 5.5), maxScale: 1.45 });
   }
-  for (const c of [{ x: 49, z: -12 }, { x: 53, z: 10 }, { x: -50, z: 8 }, { x: -47, z: -15 }]) {
+  for (const c of [{ x: 84, z: -16 }, { x: 88, z: 14 }, { x: -85, z: 10 }, { x: -82, z: -20 }]) {
     centres.push({ x: c.x + rng.range(-2, 2), z: c.z + rng.range(-1.5, 1.5), spread: rng.range(3.5, 5.5), maxScale: 1.45 });
   }
 
@@ -690,8 +690,8 @@ export function buildWorld(): WorldRefs {
     let idx = 0;
     for (const side of [-1, 1]) {
       for (let i = 0; i < 12; i++) {
-        const x = -33 + i * 6;
-        const z = side * 26;
+        const x = -66 + i * 12;
+        const z = side * 43;
         postGeoms.push(tubeGeometry(v3(x, 0, z), v3(x, 2.15, z), 0.045, 6));
         const pivot = new THREE.Group();
         pivot.position.set(x, 2.12, z);
@@ -789,13 +789,13 @@ export function buildWorld(): WorldRefs {
       placeRock(p.x, p.z, rng.range(0.4, 1.4));
     }
     // dense clusters just outside the four pitch corners (foreground richness)
-    const cornerCentres: Array<[number, number]> = [[40, 28], [-40, 28], [40, -28], [-40, -28]];
+    const cornerCentres: Array<[number, number]> = [[76, 46], [-76, 46], [76, -46], [-76, -46]];
     attempts = 0;
     while (placedCount < 90 && attempts++ < 600) {
       const c = cornerCentres[placedCount % 4];
       const x = c[0] + rng.range(-6, 6);
       const z = c[1] + rng.range(-5, 5);
-      if (Math.abs(x) < 38 && Math.abs(z) < 26) continue;
+      if (Math.abs(x) < 78 && Math.abs(z) < 48) continue;
       if (nearFloodlight(x, z) || insidePeakFootprint(x, z)) continue;
       placeRock(x, z, rng.range(0.5, 1.3));
     }

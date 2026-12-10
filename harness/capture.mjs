@@ -112,15 +112,15 @@ try{
   await shot('slide_tackle');
   await ev(()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setCameraPreset('behindgoal');
-    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
-    __STRIKER__.teleportBall(27,1.8,0,17,2,0);
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(60,1.8,0,17,2,0);
     __STRIKER__.simulate(0.5);
   });
   await shot('gk_jump');
   await ev(()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.setCameraPreset('behindgoal');
-    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
-    __STRIKER__.teleportBall(29,1.1,1.8,15,2.2,1.2);
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(62,1.1,1.8,15,2.2,1.2);
     __STRIKER__.simulate(0.42);
   });
   await shot('gk_dive');

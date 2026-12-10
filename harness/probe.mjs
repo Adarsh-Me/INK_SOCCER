@@ -46,16 +46,16 @@ try{
   });
   await run('goal-detection', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setControls({moveX:0,moveZ:0});
-    __STRIKER__.teleportPlayer(3,33.4,-3.2,-Math.PI/2);
-    __STRIKER__.teleportBall(28,0.6,2.8,19,3,0);
-    __STRIKER__.simulate(0.8);
+    __STRIKER__.teleportPlayer(3,68.4,-3.2,-Math.PI/2);
+    __STRIKER__.teleportBall(64,0.6,2.8,22,3,0);
+    __STRIKER__.simulate(0.5);
     const s = __STRIKER__.stats();
     return { pass: s.phase==='goal' && s.score[0]===1, detail:{phase:s.phase, score:s.score} };
   });
   await run('gk-jump-catch', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setControls({moveX:0,moveZ:0});
-    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
-    __STRIKER__.teleportBall(28,1.6,0,16,2,0);
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(62,1.6,0,16,2,0);
     __STRIKER__.simulate(0.85);
     const s = __STRIKER__.stats();
     return { pass: s.ball.owner===3 || s.players[3].jumpT < 2, detail:{owner:s.ball.owner, gkJumpT:s.players[3].jumpT, phase:s.phase} };
@@ -116,8 +116,8 @@ try{
   });
   await run('gk-dive-save', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
-    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
-    __STRIKER__.teleportBall(30,1.2,2.6,14,2,0.5);
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(64,1.2,2.6,14,2,0.5);
     __STRIKER__.simulate(0.55);
     const s = __STRIKER__.stats();
     return { pass: s.ball.owner===3 || s.ball.vx < 0, detail:{owner:s.ball.owner, gkDiveT:s.players[3].diveT, ballVx:s.ball.vx, ballZ:s.ball.z} };
@@ -126,8 +126,8 @@ try{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,-30,-15,0); __STRIKER__.teleportPlayer(1,-33,15,0); __STRIKER__.teleportPlayer(2,-28,-16,0);
     __STRIKER__.teleportPlayer(4,18,-17,0); __STRIKER__.teleportPlayer(5,24,16,0);
-    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
-    __STRIKER__.teleportBall(10,1.0,0,29,10.6,0);
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(45,1.0,0,29,10.6,0);
     __STRIKER__.simulate(2.0);
     const s = __STRIKER__.stats();
     return { pass: s.score[0]===0, detail:{phase:s.phase, score:s.score, owner:s.ball.owner} };
@@ -136,8 +136,8 @@ try{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,-30,-15,0); __STRIKER__.teleportPlayer(1,-33,15,0); __STRIKER__.teleportPlayer(2,-28,-16,0);
     __STRIKER__.teleportPlayer(4,18,-17,0); __STRIKER__.teleportPlayer(5,24,16,0);
-    __STRIKER__.teleportPlayer(3,33.4,0,-Math.PI/2);
-    __STRIKER__.teleportBall(10,1.0,-2,27,10,5);
+    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportBall(45,1.0,-2,27,10,5);
     __STRIKER__.simulate(2.2);
     const s = __STRIKER__.stats();
     return { pass: s.score[0]===0, detail:{phase:s.phase, score:s.score, owner:s.ball.owner} };

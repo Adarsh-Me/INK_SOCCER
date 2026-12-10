@@ -20,12 +20,12 @@ export function createPlayers(): PlayerState[] {
   const toRight = Math.atan2(1,0); // heading +X
   const toLeft = Math.atan2(-1,0);
   return [
-    mkPlayer(0,0,'player','YOU', -7, 0, toRight),
+    mkPlayer(0,0,'player','YOU', -12, 0, toRight),
     mkPlayer(1,0,'gk','BRAM', -HALF_L+1.6, 0, toRight),
-    mkPlayer(2,0,'support','NOVA', -14, -9, toRight),
+    mkPlayer(2,0,'support','NOVA', -28, -14, toRight),
     mkPlayer(3,1,'gk','KOVAC', HALF_L-1.6, 0, toLeft),
-    mkPlayer(4,1,'chaser','RAZ', 9, 3, toLeft),
-    mkPlayer(5,1,'support','ORIN', 14, 9, toLeft),
+    mkPlayer(4,1,'chaser','RAZ', 12, 5, toLeft),
+    mkPlayer(5,1,'support','ORIN', 28, 14, toLeft),
   ];
 }
 export function createBall(): BallState {
@@ -41,14 +41,14 @@ export function resetKickoff(players: PlayerState[], ball: BallState, kickoffTea
   const s0 = ATTACK_SIGN[0], s1 = ATTACK_SIGN[1];
   const place = (p:PlayerState, x:number, z:number, h:number)=>{ p.pos.set(x,0,z); p.prevPos.set(x,0,z); p.vel.set(0,0,0); p.heading=h; p.charge=0; p.slideTimer=0; p.slideCooldown=0; p.stunTimer=0; p.hasBall=false; p.kickCooldown=0; p.kickAnim=9; p.stamina=100; p.sprintLockout=false; p.jumpT=9; p.sprintBlend=0; p.diveT=9; p.diveDir=0; };
   const hB = Math.atan2(s0,0), hR = Math.atan2(s1,0);
-  place(players[0], -7*s0, 0, hB);
+  place(players[0], -12*s0, 0, hB);
   place(players[1], -HALF_L+1.6>0? HALF_L-1.6: -HALF_L+1.6, 0, hB); // blue GK at -X: computed below directly
   players[1].pos.set(-HALF_L+1.6,0,0); players[1].prevPos.copy(players[1].pos);
-  place(players[2], -14*s0, -9, hB);
+  place(players[2], -28*s0, -14, hB);
   place(players[3], HALF_L-1.6, 0, hR);
   place(players[4], 9*s1*-1, 3, hR); // red chaser near centre on red side (+X side is red half? red defends +X, stands +X of centre)
-  players[4].pos.set(7.5,0,3); players[4].prevPos.copy(players[4].pos);
-  place(players[5], 14, 9, hR);
+  players[4].pos.set(12,0,5); players[4].prevPos.copy(players[4].pos);
+  place(players[5], 28, 14, hR);
   ball.pos.set(0, CONFIG.ball.radius, 0); ball.prevPos.copy(ball.pos); ball.vel.set(0,0,0);
   ball.ownerId = kickoffTeam===0 ? 0 : 4; ball.lastTouchId = ball.ownerId;
   players[ball.ownerId].hasBall = true;
