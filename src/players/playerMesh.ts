@@ -290,11 +290,11 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
 
     const bendL = Math.max(0, Math.sin(phase + 2.0));        // peaks mid-swing-through
     const bendR = Math.max(0, Math.sin(phase + Math.PI + 2.0));
-    let kneeLx = (0.05 + (0.85 + 0.55 * sb) * Math.pow(bendL, 1.5)) * s * sprintAmp; // sprint: deeper knee drive
-    let kneeRx = (0.05 + (0.85 + 0.55 * sb) * Math.pow(bendR, 1.5)) * s * sprintAmp;
+    let kneeLx = (0.05 + (0.9 + 0.65 * sb) * Math.pow(bendL, 1.5)) * s * sprintAmp; // sprint: deeper knee drive
+    let kneeRx = (0.05 + (0.9 + 0.65 * sb) * Math.pow(bendR, 1.5)) * s * sprintAmp;
 
     { // low-pass leg swing so cadence changes ease in instead of snapping
-      const lk = 1 - Math.exp(-16 * poseDt);
+      const lk = 1 - Math.exp(-42 * poseDt); // was 16: at sprint cadence (~5 Hz) that halved knee/thigh amplitude — knees looked straight
       smThighL += (thighLx - smThighL) * lk; thighLx = smThighL;
       smThighR += (thighRx - smThighR) * lk; thighRx = smThighR;
       smKneeL += (kneeLx - smKneeL) * lk; kneeLx = smKneeL;
