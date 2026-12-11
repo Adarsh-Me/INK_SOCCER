@@ -607,7 +607,7 @@ function createBoxyRig(opts: PlayerMeshOpts): PlayerRig {
 // actions (kick/slide/dive/stun/...) are procedural delta rotations layered
 // on top of the sampled clip pose, using the same tuned values as the boxy rig.
 // ---------------------------------------------------------------------------
-import { AnimationAction, AnimationClip, AnimationMixer, Bone, Box3, CapsuleGeometry, Color, LoopRepeat, Material, SkinnedMesh, TorusGeometry } from 'three';
+import { AnimationAction, AnimationClip, AnimationMixer, Bone, Box3, CapsuleGeometry, Color, LoopRepeat, Material, SkinnedMesh, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton, retargetClip } from 'three/addons/utils/SkeletonUtils.js';
 
@@ -759,6 +759,16 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
   const mapped: Bone[] = [];
   for (const b of [hips, spine2, headB, armL, elbL, armR, elbR, thighL, shinL, footL, thighR, shinR, footR]) if (b) mapped.push(b);
   const hipsBind = hips ? { x: hips.position.x, y: hips.position.y, z: hips.position.z } : { x: 0, y: 0.95, z: 0 };
+  // Pelvis bone local axes are NOT world-aligned (parent armature is rotated):
+  // compute world-up in hips-parent space so height offsets land on world Y.
+  const hipsBindV = new Vector3(hipsBind.x, hipsBind.y, hipsBind.z);
+  const _pq = new Quaternion();
+  if (hips?.parent) hips.parent.getWorldQuaternion(_pq); else _pq.identity();
+  const hipsUpLocal = new Vector3(0, 1, 0).applyQuaternion(_pq.invert()).normalize();
+  inner.updateMatrixWorld(true);
+  const _bw = new Vector3();
+  if (hips) hips.getWorldPosition(_bw);
+  const hipsBindWorldY = _bw.y;
 
   let chargeW = 0, slideW = 0, stunW = 0, celebW = 0, ballW = 0, jumpW = 0, diveW = 0, readyW = 0;
   let smThighL = 0, smThighR = 0, smKneeL = 0, smKneeR = 0;
@@ -931,8 +941,8 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     if (p.sliding && !wasSliding) slideStartSim = simT;
     if (p.sliding && slideStartSim >= 0) slideClock = Math.max(0, simT - slideStartSim);
     wasSliding = p.sliding;
-    if (slideW > 0.001) {
-      const w = slideW;
+    if (slideW > 0.001 || p.sliding) {
+      const w = p.sliding ? Math.max(slideW, clamp01(slideClock / 0.12)) : slideW; // slideClock freezes after slide ends — only ramp while actually sliding
       bodyPitch = mix(bodyPitch, -0.95, w);
       bodyY = mix(bodyY, 0.3, w);
       bodyRoll = mix(bodyRoll, 0.55, w);
@@ -983,7 +993,8 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     let slideClipW = 0;
     if (p.sliding) {
       exitStartSim = -1;
-      if (slideStartA) { slideStartA.weight = slideW; slideStartA.time = Math.min(slideClock * 1.6, sStartDur); slideClipW = slideW; }
+      const effSlideW = Math.max(slideW, clamp01(slideClock / 0.12));
+      if (slideStartA) { slideStartA.weight = effSlideW; slideStartA.time = Math.min(slideClock * 1.6, sStartDur); slideClipW = effSlideW; }
       if (slideLoopA) slideLoopA.weight = 0;
       if (slideExitA) slideExitA.weight = 0;
     } else {
@@ -1046,11 +1057,15 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     
 
     if (hips) {
-      // procedural hip height, blended toward the clip's own hips height while
-      // a library slide clip owns the pose (exit clip starts prone/low)
-      const procY = hipsBind.y + (bodyY - HIP_Y) / tpl.scale;
-      const clipY = hips.position.y;
-      hips.position.set(hipsBind.x, Math.min(clipY, procY) * slideClipW + procY * (1 - slideClipW), hipsBind.z); // never float above the lower of clip/proc height during slide
+      // Hips height in WORLD terms, blended toward the clip height during
+      // slide/exit (never above the 0.30 slide target while a slide clip owns
+      // the pose), then mapped back into bone-local space along parent-up.
+      const procWorldY = bodyY;
+      const clipWorldY = hips.getWorldPosition(_bw).y;
+      const effClipY = Math.min(clipWorldY, 0.3);
+      const finalWorldY = effClipY * slideClipW + procWorldY * (1 - slideClipW);
+      const cappedY = p.sliding ? Math.min(finalWorldY, 0.34) : exitStartSim >= 0 ? Math.min(finalWorldY, 0.3 + Math.max(0, simT - exitStartSim) * 1.2) : finalWorldY;
+      hips.position.copy(hipsBindV).addScaledVector(hipsUpLocal, (cappedY - hipsBindWorldY) / tpl.scale);
     }
 
     // --- action layer: procedural deltas over the clip pose -------------------
