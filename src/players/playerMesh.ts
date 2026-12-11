@@ -21,7 +21,8 @@
  * ramp, not from a bare base-colour uniform, so a uniform tint would no-op).
  */
 
-import { BoxGeometry, BufferGeometry, Group, Mesh, SphereGeometry } from 'three';
+import { BoxGeometry, BufferGeometry, Euler, Group, Mesh, Quaternion, SphereGeometry } from 'three';
+import { RUN_CLIP } from './runClip';
 import { HEX, PAL } from '../render/palette';
 import { applyCel } from '../render/celMaterial';
 
@@ -47,6 +48,45 @@ const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 /** dt-correct exponential approach; poseDt is set per setPose call (default 1/60). At dt=1/60 the blend equals the legacy per-call k. */
 let poseDt = 1 / 60;
 const approach = (cur: number, target: number, k: number): number => cur + (target - cur) * (1 - Math.exp(-(-Math.log(1 - k) * 60) * poseDt));
+
+/** FBX run cycle (Mixamo Running.fbx, sampled in Blender -> runClip.ts).
+ * Local quaternions per joint, converted to Euler targets and blended over
+ * the procedural run cycle by speed. Action branches (kick/slide/dive/stun)
+ * run after the blend and still override. Scratch objects only — setPose
+ * must never allocate. */
+const _fq0 = new Quaternion(); const _fq1 = new Quaternion(); const _fq = new Quaternion(); const _fe = new Euler();
+const FBX = { hipsX: 0, hipsY: 0, hipsZ: 0, hipsDy: 0, torsoX: 0, torsoY: 0, torsoZ: 0, headX: 0, headY: 0, headZ: 0,
+  armLx: 0, armLz: 0, elbLx: 0, armRx: 0, armRz: 0, elbRx: 0, hipLx: 0, hipLz: 0, kneeLx: 0, ankLx: 0, hipRx: 0, hipRz: 0, kneeRx: 0, ankRx: 0 };
+const mixAngle = (a: number, b: number, t: number): number => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d * t; };
+function sampleRunClip(phase01: number): void {
+  const N = RUN_CLIP.frameCount;
+  const u = (((phase01 % 1) + 1) % 1) * N;
+  const i0 = Math.floor(u) % N, i1 = (i0 + 1) % N, f = u - Math.floor(u);
+  const J = RUN_CLIP.joints;
+  const put = (key: string, set: (x: number, y: number, z: number) => void): void => {
+    const arr = J[key]; if (!arr) return;
+    const a = arr[i0], b = arr[i1];
+    _fq0.set(a[0], a[1], a[2], a[3]); _fq1.set(b[0], b[1], b[2], b[3]);
+    _fq.slerpQuaternions(_fq0, _fq1, f);
+    _fe.setFromQuaternion(_fq, 'XYZ');
+    set(_fe.x, _fe.y, _fe.z);
+  };
+  put('Hips', (x, y, z) => { FBX.hipsX = x; FBX.hipsY = y; FBX.hipsZ = z; });
+  put('Spine2', (x, y, z) => { FBX.torsoX = x; FBX.torsoY = y; FBX.torsoZ = z; });
+  put('Head', (x, y, z) => { FBX.headX = x; FBX.headY = y; FBX.headZ = z; });
+  put('LeftArm', (x, y, z) => { FBX.armLx = x; FBX.armLz = z; });
+  put('LeftForeArm', (x) => { FBX.elbLx = x; });
+  put('RightArm', (x, y, z) => { FBX.armRx = x; FBX.armRz = z; });
+  put('RightForeArm', (x) => { FBX.elbRx = x; });
+  put('LeftUpLeg', (x, y, z) => { FBX.hipLx = x; FBX.hipLz = z; });
+  put('LeftLeg', (x) => { FBX.kneeLx = x; });
+  put('LeftFoot', (x) => { FBX.ankLx = x; });
+  put('RightUpLeg', (x, y, z) => { FBX.hipRx = x; FBX.hipRz = z; });
+  put('RightLeg', (x) => { FBX.kneeRx = x; });
+  put('RightFoot', (x) => { FBX.ankRx = x; });
+  const dy = RUN_CLIP.hipsDy;
+  FBX.hipsDy = Math.max(-0.08, Math.min(0.08, dy[i0] + (dy[i1] - dy[i0]) * f));
+}
 
 const INK_HEX = HEX.ink;
 // PAL is palette-authoritative for Color consumers; numbers here go via HEX.
@@ -324,6 +364,24 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
     let headY = -torsoY * 0.5;
     let headZ = 0;
     let breath = 1 + 0.028 * Math.sin(p.idleT * 1.7) * idleK;
+
+    // -- FBX run cycle blended over the procedural base by speed ----------------
+    const fbw = clamp01(s * 2.2) * (p.sliding || p.stunned ? 0 : 1);
+    if (fbw > 0.001) {
+      sampleRunClip(p.runPhase / (Math.PI * 2));
+      thighLx = mixAngle(thighLx, FBX.hipLx, fbw); thighRx = mixAngle(thighRx, FBX.hipRx, fbw);
+      thighLz = mixAngle(thighLz, FBX.hipLz, fbw); thighRz = mixAngle(thighRz, FBX.hipRz, fbw);
+      kneeLx = mixAngle(kneeLx, FBX.kneeLx, fbw); kneeRx = mixAngle(kneeRx, FBX.kneeRx, fbw);
+      ankleLx = mixAngle(ankleLx, FBX.ankLx, fbw); ankleRx = mixAngle(ankleRx, FBX.ankRx, fbw);
+      shLx = mixAngle(shLx, FBX.armLx, fbw); shRx = mixAngle(shRx, FBX.armRx, fbw);
+      shLz = mixAngle(shLz, FBX.armLz, fbw); shRz = mixAngle(shRz, FBX.armRz, fbw);
+      elbLx = mixAngle(elbLx, FBX.elbLx, fbw); elbRx = mixAngle(elbRx, FBX.elbRx, fbw);
+      torsoX = mixAngle(torsoX, FBX.torsoX, fbw); torsoY = mixAngle(torsoY, FBX.torsoY, fbw); torsoZ = mixAngle(torsoZ, FBX.torsoZ, fbw);
+      headX = mixAngle(headX, FBX.headX, fbw); headY = mixAngle(headY, FBX.headY, fbw); headZ = mixAngle(headZ, FBX.headZ, fbw);
+      bodyPitch = mixAngle(bodyPitch, FBX.hipsX, fbw); bodyRoll = mixAngle(bodyRoll, FBX.hipsZ, fbw);
+      pelvis.rotation.y = mixAngle(pelvis.rotation.y, FBX.hipsY, fbw);
+      bodyY += FBX.hipsDy * fbw;
+    }
 
     // -- GK ready stance: crouched on toes, arms out, knees bent ------------------
     readyW = approach(readyW, p.ready && !p.sliding && !p.stunned ? 1 : 0, 0.18);
