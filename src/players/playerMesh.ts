@@ -607,7 +607,7 @@ function createBoxyRig(opts: PlayerMeshOpts): PlayerRig {
 // actions (kick/slide/dive/stun/...) are procedural delta rotations layered
 // on top of the sampled clip pose, using the same tuned values as the boxy rig.
 // ---------------------------------------------------------------------------
-import { AnimationAction, AnimationClip, AnimationMixer, Bone, Box3, CapsuleGeometry, LoopRepeat, Material, SkinnedMesh, TorusGeometry } from 'three';
+import { AnimationAction, AnimationClip, AnimationMixer, Bone, Box3, CapsuleGeometry, Color, LoopRepeat, Material, SkinnedMesh, TorusGeometry } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton, retargetClip } from 'three/addons/utils/SkeletonUtils.js';
 
@@ -716,73 +716,17 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
   const kitMeshes: Mesh[] = [];
   const shortsMeshes: Mesh[] = [];
   const socksMeshes: Mesh[] = [];
-  const hairMeshes: Mesh[] = [];
-  const jointMeshes: Mesh[] = [];
 
   // body materials: M_Main prim = skin tone, M_Joints prim = kit accent.
   // Clothing shells (below) carry the real kit/shorts/socks colours.
+  const skinShadeHex = new Color(opts.skin).multiplyScalar(0.88).getHex();
   const skinMeshList: Mesh[] = [];
   inner.traverse(o => { if ((o as Mesh).isMesh) skinMeshList.push(o as Mesh); });
   for (const mesh of skinMeshList) {
     mesh.castShadow = true;
     const origMats: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    const celMats = origMats.map((_, mi) => createCelMaterial({ color: mi === 0 ? opts.skin : opts.kit, outlinePx: 2.4, rimStrength: 0.4, specStrength: mi === 0 ? 0.14 : 0.2 }));
+    const celMats = origMats.map((_, mi) => createCelMaterial({ color: mi === 0 ? opts.skin : skinShadeHex, outlinePx: 2.4, rimStrength: 0.4, specStrength: mi === 0 ? 0.14 : 0.12 }));
     mesh.material = (celMats.length === 1 ? celMats[0] : celMats) as Material;
-    if (celMats.length > 1) jointMeshes.push(mesh);
-  }
-
-  function shell(bone: Bone | undefined, geo: BufferGeometry, hex: number, zone: Mesh[] | null, spec: number, px: number, name: string, pos: [number, number, number], scl?: [number, number, number], rotX = 0): Mesh | null {
-    if (!bone) return null;
-    const m = new Mesh(geo);
-    m.name = name;
-    m.castShadow = true;
-    m.position.set(pos[0], pos[1], pos[2]);
-    if (scl) m.scale.set(scl[0], scl[1], scl[2]);
-    if (rotX) m.rotation.x = rotX;
-    applyCel(m, { color: hex, outlinePx: px, rimStrength: 0.4, specStrength: spec });
-    if (zone) zone.push(m);
-    bone.add(m);
-    return m;
-  }
-
-  // jersey shell over the torso (spine_03 bone, local +Y toward neck)
-  shell(spine2, new CapsuleGeometry(0.155, 0.44, 6, 14), opts.kit, kitMeshes, 0.22, 2.4, 'jersey', [0, 0.02, 0.005], [1.2, 1, 0.75]);
-  // shorts shells on thighs (local +Y toward knee)
-  shell(thighL, new CapsuleGeometry(0.098, 0.16, 6, 14), opts.shorts, shortsMeshes, 0.18, 2.4, 'shortsL', [0, 0.13, 0], [1, 1, 0.85]);
-  shell(thighR, new CapsuleGeometry(0.098, 0.16, 6, 14), opts.shorts, shortsMeshes, 0.18, 2.4, 'shortsR', [0, 0.13, 0], [1, 1, 0.85]);
-  // sock shells on calves
-  shell(shinL, new CapsuleGeometry(0.06, 0.2, 6, 12), opts.socks, socksMeshes, 0.16, 2.4, 'sockL', [0, 0.18, 0], [1, 1, 0.85]);
-  shell(shinR, new CapsuleGeometry(0.06, 0.2, 6, 12), opts.socks, socksMeshes, 0.16, 2.4, 'sockR', [0, 0.18, 0], [1, 1, 0.85]);
-  // shoes on feet
-  shell(footL, new CapsuleGeometry(0.052, 0.16, 6, 12), INK_HEX, null, 0.3, 2.4, 'shoeL', [0, 0.02, 0.03], [0.95, 1, 1], Math.PI / 2);
-  shell(footR, new CapsuleGeometry(0.052, 0.16, 6, 12), INK_HEX, null, 0.3, 2.4, 'shoeR', [0, 0.02, 0.03], [0.95, 1, 1], Math.PI / 2);
-  // hair cap on head (single style for this character; tinted per player)
-  if (headB) {
-    const hairGeo = new SphereGeometry(0.122, 20, 14, 0, Math.PI * 2, 0, 1.75);
-    const hair = new Mesh(hairGeo);
-    hair.name = 'hairCap';
-    hair.scale.set(0.98, 1.18, 1.02);
-    hair.position.set(0, 0.145, -0.006);
-    applyCel(hair, { color: opts.hair, outlinePx: 2.4, rimStrength: 0.4, specStrength: 0.2 });
-    hairMeshes.push(hair);
-    headB.add(hair);
-    const band = new Mesh(new TorusGeometry(0.1, 0.02, 10, 22));
-    band.rotation.x = Math.PI / 2;
-    band.position.set(0, 0.125, 0.003);
-    applyCel(band, { color: opts.kit, outlinePx: 1.8, rimStrength: 0.4, specStrength: 0.22 });
-    kitMeshes.push(band);
-    headB.add(band);
-  }
-  // GK gloves
-  if (gk) {
-    for (const hb of [handL, handR]) {
-      if (!hb) continue;
-      const glove = new Mesh(new SphereGeometry(0.055, 12, 10));
-      glove.scale.set(1.15, 1.5, 1.15);
-      glove.position.set(0, 0.05, 0.005);
-      applyCel(glove, { color: PAPER_HEX, outlinePx: 2.2, rimStrength: 0.4, specStrength: 0.3 });
-      hb.add(glove);
-    }
   }
 
   const mixer = new AnimationMixer(inner);
@@ -1126,7 +1070,7 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     reapply(kitMeshes, kit);
     reapply(shortsMeshes, shorts);
     reapply(socksMeshes, socks);
-    for (const jm of jointMeshes) { const arr = jm.material as Material[]; if (Array.isArray(arr)) arr[1] = createCelMaterial({ color: kit, outlinePx: 2.4, rimStrength: 0.4, specStrength: 0.2 }); }
+
   }
 
   setPose({ speed01: 0, runPhase: 0, sprint: false, charging: false, kickT: 1, sliding: false, stunned: false, celebrate: false, hasBall: false, idleT: 0 });
