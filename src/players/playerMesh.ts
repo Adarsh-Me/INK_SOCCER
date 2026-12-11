@@ -1006,7 +1006,7 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
       runA.weight = fbw * locoScale;
       // advance clip cycles from runPhase delta (sim-driven), rescaled to clip stride
       let dphi = p.runPhase - prevRunPhase;
-      if (dphi < 0 || dphi > 1.5) dphi = 0;
+      if (dphi < 0) dphi = 0; else if (dphi > Math.PI * 2) dphi = dphi % (Math.PI * 2); // large simulate steps: keep fractional cycle
       prevRunPhase = p.runPhase;
       const spd = s * 11.6;
       const amp2 = 0.62 * clamp01(spd / 2.5) * (1 + 0.25 * sb);
@@ -1050,7 +1050,7 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
       // a library slide clip owns the pose (exit clip starts prone/low)
       const procY = hipsBind.y + (bodyY - HIP_Y) / tpl.scale;
       const clipY = hips.position.y;
-      hips.position.set(hipsBind.x, clipY * slideClipW + procY * (1 - slideClipW), hipsBind.z);
+      hips.position.set(hipsBind.x, Math.min(clipY, procY) * slideClipW + procY * (1 - slideClipW), hipsBind.z); // never float above the lower of clip/proc height during slide
     }
 
     // --- action layer: procedural deltas over the clip pose -------------------
