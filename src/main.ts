@@ -277,6 +277,17 @@ function fixedStep(dt:number){
       if(match.phase==='play'){ match.phase='finished'; audio.whistle('long'); }
     }
   }
+  if(match.phase==='play'){
+    simTime += dt;
+    for(let i=0;i<players.length;i++){
+      const p = players[i];
+      if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0){
+        const amp = 0.62*clamp01(p.speed/2.5)*(1+0.25*(p.sprintBlend??0));
+        const stride = 2*0.82*Math.sin(Math.min(amp,1.35));
+        if(stride>0.06) runPhases[i] += dt*Math.min(36, Math.PI*p.speed/stride);
+      }
+    }
+  }
   if(evs.length) handleEvents(evs);
   if(forcedIntent===null && !scripted){ input.clearEdges(); const hi=humanIntent as Intent; hi.kickReleased=false; hi.pass=false; hi.flick=false; hi.lob=false; hi.tackle=false; hi.requestBall=false; }
 }
@@ -319,6 +330,7 @@ function projectToScreen(pos: THREE.Vector3, yOff:number){
   return { x: (_proj.x*0.5+0.5)*window.innerWidth, y: (-_proj.y*0.5+0.5)*window.innerHeight };
 }
 let runPhases = players.map(()=>0);
+let simTime = 0; // physics-clock seconds; drives pose clocks deterministically under simulate()
 const sprintPuffs = new SprintPuffs();
 scene.add(sprintPuffs.mesh);
 const renderPosX = players.map(p=>p.pos.x); const renderPosZ = players.map(p=>p.pos.z);
@@ -354,15 +366,11 @@ function renderFrame(dt:number, alpha:number, t:number){
     const hd = prevHeading[i] + dh*alpha;
     const rig = rigs[i];
     rig.group.position.copy(_rp); rig.group.rotation.y = hd;
-    if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0){
-      const amp = 0.62*clamp01(p.speed/2.5)*(1+0.25*(p.sprintBlend??0));
-      const stride = 2*0.82*Math.sin(Math.min(amp,1.35));
-      if (stride>0.06) runPhases[i] += dt*Math.min(36, Math.PI*p.speed/stride) // cadence must match ground speed or feet skate;
-    }
+    // runPhase advances in fixedStep (sim-time), not here (render dt lied under simulate()).
     const celebrate = (phase==='goal' && p.team===match.scorerTeam) || (phase==='finished' && p.team===winner);
     rig.setPose({
       dt: Math.min(dt,0.05),
-      speed01: clamp01(p.speed/CONFIG.player.sprintSpeed), runPhase: runPhases[i],
+      speed01: clamp01(p.speed/CONFIG.player.sprintSpeed), runPhase: runPhases[i], simTime,
       sprint: p.speed>8.8, charging: p.charge>0.04, kickT: p.kickAnim,
       sliding: p.slideTimer>0, stunned: p.stunTimer>0, celebrate,
       hasBall: p.hasBall, idleT: t + i*1.7, jumpT: p.jumpT, sprintBlend: p.sprintBlend, diveT: p.diveT, diveDir: p.diveDir, heldBall: ball.inHands && ball.ownerId===i, ready: p.role==='gk' && phase==='play' && !p.hasBall && p.speed<2.5,

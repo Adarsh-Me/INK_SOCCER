@@ -31,7 +31,7 @@ export interface PlayerMeshOpts { kit: number; shorts: number; socks: number; sk
 export interface PoseParams {
   speed01: number; runPhase: number; sprint: boolean; charging: boolean;
   kickT: number; sliding: boolean; stunned: boolean; celebrate: boolean;
-  hasBall: boolean; idleT: number; jumpT?: number; sprintBlend?: number; diveT?: number; diveDir?: number; ready?: boolean; heldBall?: boolean; dt?: number;
+  hasBall: boolean; idleT: number; jumpT?: number; sprintBlend?: number; diveT?: number; diveDir?: number; ready?: boolean; heldBall?: boolean; dt?: number; simTime?: number;
 }
 
 export interface PlayerRig {
@@ -764,7 +764,10 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
   let smThighL = 0, smThighR = 0, smKneeL = 0, smKneeR = 0;
   let slideClock = 0;
   let runClock = 0;
-  let exitClock = -1;
+  
+  let slideStartSim = -1;
+  let exitStartSim = -1;
+  let prevRunPhase = 0;
   let wasSliding = false;
   let jumpClock = 0;
   let wasJumping = false;
@@ -924,8 +927,9 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
       headX = mix(headX, -0.38, w); headY = mix(headY, 0, w);
     }
     slideW = approach(slideW, p.sliding ? 1 : 0, 0.16);
-    if (p.sliding && !wasSliding) slideClock = 0;
-    if (p.sliding) slideClock += poseDt;
+    const simT = p.simTime ?? 0;
+    if (p.sliding && !wasSliding) slideStartSim = simT;
+    if (p.sliding && slideStartSim >= 0) slideClock = Math.max(0, simT - slideStartSim);
     wasSliding = p.sliding;
     if (slideW > 0.001) {
       const w = slideW;
@@ -978,21 +982,21 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     // clip stride (3.4 m/cycle, capped) so it never looks fast-forwarded.
     let slideClipW = 0;
     if (p.sliding) {
-      exitClock = -1;
+      exitStartSim = -1;
       if (slideStartA) { slideStartA.weight = slideW; slideStartA.time = Math.min(slideClock * 1.6, sStartDur); slideClipW = slideW; }
       if (slideLoopA) slideLoopA.weight = 0;
       if (slideExitA) slideExitA.weight = 0;
     } else {
       if (slideStartA) slideStartA.weight = 0;
       if (slideLoopA) slideLoopA.weight = 0;
-      if (exitClock < 0 && slideClock > 0.05) { exitClock = 0; slideClock = 0; }
-      if (exitClock >= 0 && slideExitA) {
-        exitClock += poseDt;
-        const ew = Math.max(0, 1 - exitClock / Math.max(sExitDur, 0.001));
+      if (exitStartSim < 0 && slideClock > 0.05) { exitStartSim = simT; slideClock = 0; slideStartSim = -1; }
+      if (exitStartSim >= 0 && slideExitA) {
+        const ec = Math.max(0, simT - exitStartSim);
+        const ew = Math.max(0, 1 - ec / Math.max(sExitDur, 0.001));
         slideExitA.weight = ew * 0.95;
-        slideExitA.time = Math.min(exitClock, sExitDur);
+        slideExitA.time = Math.min(ec, sExitDur);
         slideClipW = ew * 0.95;
-        if (exitClock >= sExitDur) { exitClock = -1; slideExitA.weight = 0; slideClipW = 0; }
+        if (ec >= sExitDur) { exitStartSim = -1; slideExitA.weight = 0; slideClipW = 0; }
       } else if (slideExitA) slideExitA.weight = 0;
     }
     const fbw = clamp01(s * 2.2);
@@ -1000,7 +1004,15 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     if (idleA) { idleA.weight = (1 - fbw) * locoScale; idleA.time = idleDur > 0 ? (p.idleT % idleDur) : 0; }
     if (runA && runDur > 0) {
       runA.weight = fbw * locoScale;
-      runClock += poseDt * Math.min((s * 11.6) / 3.4, 3.1); // cycles/sec from ground speed, capped
+      // advance clip cycles from runPhase delta (sim-driven), rescaled to clip stride
+      let dphi = p.runPhase - prevRunPhase;
+      if (dphi < 0 || dphi > 1.5) dphi = 0;
+      prevRunPhase = p.runPhase;
+      const spd = s * 11.6;
+      const amp2 = 0.62 * clamp01(spd / 2.5) * (1 + 0.25 * sb);
+      const stride2 = 2 * 0.82 * Math.sin(Math.min(amp2, 1.35));
+      const ratio = stride2 > 0.06 && spd > 0.1 ? Math.min(spd / 3.4, 3.1) / (Math.min(36, Math.PI * spd / stride2) / (Math.PI * 2)) : 0;
+      runClock += (dphi / (Math.PI * 2)) * ratio;
       runA.time = (runClock % 1) * runDur;
     }
     const jumping = jumpW > 0.001 && p.jumpT !== undefined && p.jumpT < 0.55;
@@ -1033,7 +1045,13 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     mixer.update(0);
     
 
-    if (hips) hips.position.set(hipsBind.x, hipsBind.y + (bodyY - HIP_Y) / tpl.scale, hipsBind.z);
+    if (hips) {
+      // procedural hip height, blended toward the clip's own hips height while
+      // a library slide clip owns the pose (exit clip starts prone/low)
+      const procY = hipsBind.y + (bodyY - HIP_Y) / tpl.scale;
+      const clipY = hips.position.y;
+      hips.position.set(hipsBind.x, clipY * slideClipW + procY * (1 - slideClipW), hipsBind.z);
+    }
 
     // --- action layer: procedural deltas over the clip pose -------------------
     const df = 1 - slideClipW; // library slide clips already pose the body — don't double-drive it
