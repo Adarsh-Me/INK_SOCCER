@@ -763,6 +763,8 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
   let chargeW = 0, slideW = 0, stunW = 0, celebW = 0, ballW = 0, jumpW = 0, diveW = 0, readyW = 0;
   let smThighL = 0, smThighR = 0, smKneeL = 0, smKneeR = 0;
   let slideClock = 0;
+  let runClock = 0;
+  let exitClock = -1;
   let wasSliding = false;
   let jumpClock = 0;
   let wasJumping = false;
@@ -971,36 +973,35 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
     }
 
     // --- locomotion layer: library clips by weight + phase-locked time -------
-    const fbw = clamp01(s * 2.2);
-    const locoScale = (1 - slideW) * (1 - stunW) * (1 - jumpW);
-    if (idleA) { idleA.weight = (1 - fbw) * locoScale; idleA.time = idleDur > 0 ? (p.idleT % idleDur) : 0; }
-    if (runA && runDur > 0) {
-      runA.weight = fbw * locoScale;
-      const phase01 = (((p.runPhase / (Math.PI * 2)) % 1) + 1) % 1;
-      runA.time = phase01 * runDur;
-    }
-    if (slideW > 0.001) {
-      const total = Math.max(0.05, sStartDur + sLoopDur + sExitDur);
-      const st = Math.min(slideClock / 0.38, 1) * total;
-      if (slideStartA) {
-        const on = st < sStartDur;
-        slideStartA.weight = on ? slideW : 0;
-        if (on) slideStartA.time = st;
-      }
-      if (slideLoopA) {
-        const on = st >= sStartDur && st < sStartDur + sLoopDur;
-        slideLoopA.weight = on ? slideW : 0;
-        if (on) slideLoopA.time = (st - sStartDur) % Math.max(sLoopDur, 0.001);
-      }
-      if (slideExitA) {
-        const on = st >= sStartDur + sLoopDur;
-        slideExitA.weight = on ? slideW : 0;
-        if (on) slideExitA.time = Math.min(st - sStartDur - sLoopDur, sExitDur);
-      }
+    // Slide: Start clip plays through the slide (1.6x), Slide_Exit plays on
+    // release with its own envelope. Run cadence comes from ground speed over
+    // clip stride (3.4 m/cycle, capped) so it never looks fast-forwarded.
+    let slideClipW = 0;
+    if (p.sliding) {
+      exitClock = -1;
+      if (slideStartA) { slideStartA.weight = slideW; slideStartA.time = Math.min(slideClock * 1.6, sStartDur); slideClipW = slideW; }
+      if (slideLoopA) slideLoopA.weight = 0;
+      if (slideExitA) slideExitA.weight = 0;
     } else {
       if (slideStartA) slideStartA.weight = 0;
       if (slideLoopA) slideLoopA.weight = 0;
-      if (slideExitA) slideExitA.weight = 0;
+      if (exitClock < 0 && slideClock > 0.05) { exitClock = 0; slideClock = 0; }
+      if (exitClock >= 0 && slideExitA) {
+        exitClock += poseDt;
+        const ew = Math.max(0, 1 - exitClock / Math.max(sExitDur, 0.001));
+        slideExitA.weight = ew * 0.95;
+        slideExitA.time = Math.min(exitClock, sExitDur);
+        slideClipW = ew * 0.95;
+        if (exitClock >= sExitDur) { exitClock = -1; slideExitA.weight = 0; slideClipW = 0; }
+      } else if (slideExitA) slideExitA.weight = 0;
+    }
+    const fbw = clamp01(s * 2.2);
+    const locoScale = (1 - Math.max(slideW, slideClipW)) * (1 - stunW) * (1 - jumpW);
+    if (idleA) { idleA.weight = (1 - fbw) * locoScale; idleA.time = idleDur > 0 ? (p.idleT % idleDur) : 0; }
+    if (runA && runDur > 0) {
+      runA.weight = fbw * locoScale;
+      runClock += poseDt * Math.min((s * 11.6) / 3.4, 3.1); // cycles/sec from ground speed, capped
+      runA.time = (runClock % 1) * runDur;
     }
     const jumping = jumpW > 0.001 && p.jumpT !== undefined && p.jumpT < 0.55;
     if (jumping) {
@@ -1028,14 +1029,17 @@ function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerR
       if (jumpLandA) jumpLandA.weight = 0;
     }
     wasJumping = jumping;
+  
     mixer.update(0);
+    
 
     if (hips) hips.position.set(hipsBind.x, hipsBind.y + (bodyY - HIP_Y) / tpl.scale, hipsBind.z);
 
     // --- action layer: procedural deltas over the clip pose -------------------
+    const df = 1 - slideClipW; // library slide clips already pose the body — don't double-drive it
     const applyDelta = (bone: Bone | undefined, dx: number, dy: number, dz: number): void => {
       if (!bone) return;
-      _de.set(dx, dy, dz, 'XYZ');
+      _de.set(dx * df, dy * df, dz * df, 'XYZ');
       _dq.setFromEuler(_de);
       bone.quaternion.multiply(_dq);
     };
