@@ -24,7 +24,7 @@
 import { BoxGeometry, BufferGeometry, Euler, Group, Mesh, Quaternion, SphereGeometry } from 'three';
 import { RUN_CLIP } from './runClip';
 import { HEX, PAL } from '../render/palette';
-import { applyCel } from '../render/celMaterial';
+import { applyCel, createCelMaterial } from '../render/celMaterial';
 
 export interface PlayerMeshOpts { kit: number; shorts: number; socks: number; skin: number; hair: number; gk?: boolean; style?: number }
 
@@ -117,7 +117,7 @@ function limbBox(w: number, len: number, d: number): BoxGeometry {
 
 const HIP_Y = 0.92; // body group height at rest (feet exactly on y=0, see dims below)
 
-export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
+function createBoxyRig(opts: PlayerMeshOpts): PlayerRig {
   const gk = opts.gk === true;
   const rawStyle = opts.style ?? 0;
   const style = Number.isFinite(rawStyle) ? Math.max(0, Math.min(5, Math.floor(rawStyle))) : 0;
@@ -598,4 +598,544 @@ export function createPlayerMesh(opts: PlayerMeshOpts): PlayerRig {
   setPose({ speed01: 0, runPhase: 0, sprint: false, charging: false, kickT: 1, sliding: false, stunned: false, celebrate: false, hasBall: false, idleT: 0 });
 
   return { group, setPose, setKitColor };
+}
+
+// ---------------------------------------------------------------------------
+// Skinned UAL mannequin (Universal Animation Library 2, CC0). Locomotion and
+// library actions play from the GLB AnimationClips via AnimationMixer;
+// the Mixamo run cycle is retargeted onto this skeleton at load. Gameplay
+// actions (kick/slide/dive/stun/...) are procedural delta rotations layered
+// on top of the sampled clip pose, using the same tuned values as the boxy rig.
+// ---------------------------------------------------------------------------
+import { AnimationAction, AnimationClip, AnimationMixer, Bone, Box3, CapsuleGeometry, LoopRepeat, Material, SkinnedMesh, TorusGeometry } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton, retargetClip } from 'three/addons/utils/SkeletonUtils.js';
+
+export interface CharacterTemplate {
+  scene: Group;
+  clips: Map<string, AnimationClip>;
+  runClip: AnimationClip | null;
+  scale: number;
+  groundOffset: number;
+}
+
+let templatePromise: Promise<CharacterTemplate | null> | null = null;
+
+const RETARGET_NAMES: Record<string, string> = {
+  pelvis: 'mixamorig5Hips',
+  spine_01: 'mixamorig5Spine', spine_02: 'mixamorig5Spine1', spine_03: 'mixamorig5Spine2',
+  neck_01: 'mixamorig5Neck', Head: 'mixamorig5Head',
+  clavicle_l: 'mixamorig5LeftShoulder', upperarm_l: 'mixamorig5LeftArm', lowerarm_l: 'mixamorig5LeftForeArm', hand_l: 'mixamorig5LeftHand',
+  clavicle_r: 'mixamorig5RightShoulder', upperarm_r: 'mixamorig5RightArm', lowerarm_r: 'mixamorig5RightForeArm', hand_r: 'mixamorig5RightHand',
+  thigh_l: 'mixamorig5LeftUpLeg', calf_l: 'mixamorig5LeftLeg', foot_l: 'mixamorig5LeftFoot', ball_l: 'mixamorig5LeftToeBase',
+  thigh_r: 'mixamorig5RightUpLeg', calf_r: 'mixamorig5RightLeg', foot_r: 'mixamorig5RightFoot', ball_r: 'mixamorig5RightToeBase',
+  index_01_l: 'mixamorig5LeftHandIndex1', index_02_l: 'mixamorig5LeftHandIndex2', index_03_l: 'mixamorig5LeftHandIndex3',
+  middle_01_l: 'mixamorig5LeftHandMiddle1', middle_02_l: 'mixamorig5LeftHandMiddle2', middle_03_l: 'mixamorig5LeftHandMiddle3',
+  ring_01_l: 'mixamorig5LeftHandRing1', ring_02_l: 'mixamorig5LeftHandRing2', ring_03_l: 'mixamorig5LeftHandRing3',
+  pinky_01_l: 'mixamorig5LeftHandPinky1', pinky_02_l: 'mixamorig5LeftHandPinky2', pinky_03_l: 'mixamorig5LeftHandPinky3',
+  thumb_01_l: 'mixamorig5LeftHandThumb1', thumb_02_l: 'mixamorig5LeftHandThumb2', thumb_03_l: 'mixamorig5LeftHandThumb3',
+  index_01_r: 'mixamorig5RightHandIndex1', index_02_r: 'mixamorig5RightHandIndex2', index_03_r: 'mixamorig5RightHandIndex3',
+  middle_01_r: 'mixamorig5RightHandMiddle1', middle_02_r: 'mixamorig5RightHandMiddle2', middle_03_r: 'mixamorig5RightHandMiddle3',
+  ring_01_r: 'mixamorig5RightHandRing1', ring_02_r: 'mixamorig5RightHandRing2', ring_03_r: 'mixamorig5RightHandRing3',
+  pinky_01_r: 'mixamorig5RightHandPinky1', pinky_02_r: 'mixamorig5RightHandPinky2', pinky_03_r: 'mixamorig5RightHandPinky3',
+  thumb_01_r: 'mixamorig5RightHandThumb1', thumb_02_r: 'mixamorig5RightHandThumb2', thumb_03_r: 'mixamorig5RightHandThumb3',
+};
+
+function firstSkinnedMesh(root: Group): SkinnedMesh | null {
+  let found: SkinnedMesh | null = null;
+  root.traverse(o => { if (!found && o instanceof SkinnedMesh) found = o; });
+  return found;
+}
+
+export function loadCharacterTemplate(ualUrl: string, mixamoUrl: string): Promise<CharacterTemplate | null> {
+  if (!templatePromise) {
+    templatePromise = (async () => {
+      try {
+        const loader = new GLTFLoader();
+        const [ual, mix] = await Promise.all([
+          loader.loadAsync(ualUrl),
+          loader.loadAsync(mixamoUrl).catch(() => null),
+        ]);
+        const scene = ual.scene as Group;
+        scene.updateMatrixWorld(true);
+        const box = new Box3().setFromObject(scene);
+        const height = Math.max(0.1, box.max.y - box.min.y);
+        const clips = new Map<string, AnimationClip>();
+        for (const c of ual.animations) clips.set(c.name, c);
+        let runClip: AnimationClip | null = null;
+        const srcMesh = mix ? firstSkinnedMesh(mix.scene as Group) : null;
+        const dstMesh = firstSkinnedMesh(scene);
+        const srcClip = mix?.animations[0] ?? null;
+        if (srcMesh && dstMesh && srcClip) {
+          try {
+            runClip = retargetClip(dstMesh, srcMesh, srcClip, { hip: 'pelvis', names: RETARGET_NAMES, fps: 30 });
+            // retargetClip emits '.bones[name].*' tracks (need a SkinnedMesh mixer root);
+            // rename to plain bone-name tracks so the single scene mixer can bind them.
+            for (const tr of runClip.tracks) tr.name = tr.name.replace(/^\.bones\[(.+)\]\./, '$1.');
+            dstMesh.skeleton.pose();
+            scene.updateMatrixWorld(true);
+          } catch (e) {
+            console.error('[playerMesh] run-clip retarget failed', e);
+            runClip = null;
+          }
+        }
+        return { scene, clips, runClip, scale: 1.74 / height, groundOffset: -box.min.y };
+      } catch (e) {
+        console.error('[playerMesh] character template load failed', e);
+        return null;
+      }
+    })();
+  }
+  return templatePromise;
+}
+
+const _dq = new Quaternion();
+const _de = new Euler();
+
+function createSkinnedRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): PlayerRig {
+  const gk = opts.gk === true;
+  const root = new Group();
+  const inner = cloneSkeleton(tpl.scene) as Group;
+  const wrapper = new Group();
+  wrapper.scale.setScalar(tpl.scale);
+  inner.position.y = tpl.groundOffset;
+  wrapper.add(inner);
+  root.add(wrapper);
+
+  const bones = new Map<string, Bone>();
+  inner.traverse(o => { if ((o as Bone).isBone) bones.set(o.name, o as Bone); });
+  const find = (name: string): Bone | undefined => bones.get(name);
+  const hips = find('pelvis');
+  const spine2 = find('spine_03');
+  const headB = find('Head');
+  const armL = find('upperarm_l'), elbL = find('lowerarm_l'), handL = find('hand_l');
+  const armR = find('upperarm_r'), elbR = find('lowerarm_r'), handR = find('hand_r');
+  const thighL = find('thigh_l'), shinL = find('calf_l'), footL = find('foot_l');
+  const thighR = find('thigh_r'), shinR = find('calf_r'), footR = find('foot_r');
+
+  const kitMeshes: Mesh[] = [];
+  const shortsMeshes: Mesh[] = [];
+  const socksMeshes: Mesh[] = [];
+  const hairMeshes: Mesh[] = [];
+  const jointMeshes: Mesh[] = [];
+
+  // body materials: M_Main prim = skin tone, M_Joints prim = kit accent.
+  // Clothing shells (below) carry the real kit/shorts/socks colours.
+  const skinMeshList: Mesh[] = [];
+  inner.traverse(o => { if ((o as Mesh).isMesh) skinMeshList.push(o as Mesh); });
+  for (const mesh of skinMeshList) {
+    mesh.castShadow = true;
+    const origMats: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const celMats = origMats.map((_, mi) => createCelMaterial({ color: mi === 0 ? opts.skin : opts.kit, outlinePx: 2.4, rimStrength: 0.4, specStrength: mi === 0 ? 0.14 : 0.2 }));
+    mesh.material = (celMats.length === 1 ? celMats[0] : celMats) as Material;
+    if (celMats.length > 1) jointMeshes.push(mesh);
+  }
+
+  function shell(bone: Bone | undefined, geo: BufferGeometry, hex: number, zone: Mesh[] | null, spec: number, px: number, name: string, pos: [number, number, number], scl?: [number, number, number], rotX = 0): Mesh | null {
+    if (!bone) return null;
+    const m = new Mesh(geo);
+    m.name = name;
+    m.castShadow = true;
+    m.position.set(pos[0], pos[1], pos[2]);
+    if (scl) m.scale.set(scl[0], scl[1], scl[2]);
+    if (rotX) m.rotation.x = rotX;
+    applyCel(m, { color: hex, outlinePx: px, rimStrength: 0.4, specStrength: spec });
+    if (zone) zone.push(m);
+    bone.add(m);
+    return m;
+  }
+
+  // jersey shell over the torso (spine_03 bone, local +Y toward neck)
+  shell(spine2, new CapsuleGeometry(0.155, 0.44, 6, 14), opts.kit, kitMeshes, 0.22, 2.4, 'jersey', [0, 0.02, 0.005], [1.2, 1, 0.75]);
+  // shorts shells on thighs (local +Y toward knee)
+  shell(thighL, new CapsuleGeometry(0.098, 0.16, 6, 14), opts.shorts, shortsMeshes, 0.18, 2.4, 'shortsL', [0, 0.13, 0], [1, 1, 0.85]);
+  shell(thighR, new CapsuleGeometry(0.098, 0.16, 6, 14), opts.shorts, shortsMeshes, 0.18, 2.4, 'shortsR', [0, 0.13, 0], [1, 1, 0.85]);
+  // sock shells on calves
+  shell(shinL, new CapsuleGeometry(0.06, 0.2, 6, 12), opts.socks, socksMeshes, 0.16, 2.4, 'sockL', [0, 0.18, 0], [1, 1, 0.85]);
+  shell(shinR, new CapsuleGeometry(0.06, 0.2, 6, 12), opts.socks, socksMeshes, 0.16, 2.4, 'sockR', [0, 0.18, 0], [1, 1, 0.85]);
+  // shoes on feet
+  shell(footL, new CapsuleGeometry(0.052, 0.16, 6, 12), INK_HEX, null, 0.3, 2.4, 'shoeL', [0, 0.02, 0.03], [0.95, 1, 1], Math.PI / 2);
+  shell(footR, new CapsuleGeometry(0.052, 0.16, 6, 12), INK_HEX, null, 0.3, 2.4, 'shoeR', [0, 0.02, 0.03], [0.95, 1, 1], Math.PI / 2);
+  // hair cap on head (single style for this character; tinted per player)
+  if (headB) {
+    const hairGeo = new SphereGeometry(0.122, 20, 14, 0, Math.PI * 2, 0, 1.75);
+    const hair = new Mesh(hairGeo);
+    hair.name = 'hairCap';
+    hair.scale.set(0.98, 1.18, 1.02);
+    hair.position.set(0, 0.145, -0.006);
+    applyCel(hair, { color: opts.hair, outlinePx: 2.4, rimStrength: 0.4, specStrength: 0.2 });
+    hairMeshes.push(hair);
+    headB.add(hair);
+    const band = new Mesh(new TorusGeometry(0.1, 0.02, 10, 22));
+    band.rotation.x = Math.PI / 2;
+    band.position.set(0, 0.125, 0.003);
+    applyCel(band, { color: opts.kit, outlinePx: 1.8, rimStrength: 0.4, specStrength: 0.22 });
+    kitMeshes.push(band);
+    headB.add(band);
+  }
+  // GK gloves
+  if (gk) {
+    for (const hb of [handL, handR]) {
+      if (!hb) continue;
+      const glove = new Mesh(new SphereGeometry(0.055, 12, 10));
+      glove.scale.set(1.15, 1.5, 1.15);
+      glove.position.set(0, 0.05, 0.005);
+      applyCel(glove, { color: PAPER_HEX, outlinePx: 2.2, rimStrength: 0.4, specStrength: 0.3 });
+      hb.add(glove);
+    }
+  }
+
+  const mixer = new AnimationMixer(inner);
+  function makeAction(clip: AnimationClip | null, loop: number): AnimationAction | null {
+    if (!clip) return null;
+    const a = mixer.clipAction(clip);
+    a.setLoop(loop as typeof LoopRepeat, loop === LoopRepeat ? Infinity : 1);
+    a.clampWhenFinished = loop !== LoopRepeat;
+    a.enabled = true;
+    a.weight = 0;
+    a.play();
+    return a;
+  }
+  const idleA = makeAction(tpl.clips.get('Idle_No_Loop') ?? null, LoopRepeat);
+  const runA = makeAction(tpl.runClip, LoopRepeat);
+  const slideStartA = makeAction(tpl.clips.get('Slide_Start') ?? null, 0);
+  const slideLoopA = makeAction(tpl.clips.get('Slide_Loop') ?? null, LoopRepeat);
+  const slideExitA = makeAction(tpl.clips.get('Slide_Exit') ?? null, 0);
+  const jumpStartA = makeAction(tpl.clips.get('NinjaJump_Start') ?? null, 0);
+  const jumpIdleA = makeAction(tpl.clips.get('NinjaJump_Idle_Loop') ?? null, LoopRepeat);
+  const jumpLandA = makeAction(tpl.clips.get('NinjaJump_Land') ?? null, 0);
+  const runDur = runA ? runA.getClip().duration : 0;
+  const idleDur = idleA ? idleA.getClip().duration : 0;
+  const sStartDur = slideStartA ? slideStartA.getClip().duration : 0.18;
+  const sLoopDur = slideLoopA ? slideLoopA.getClip().duration : 0.5;
+  const sExitDur = slideExitA ? slideExitA.getClip().duration : 0.2;
+  const jumpStartDur = jumpStartA ? jumpStartA.getClip().duration : 0.2;
+  const jumpLandDur = jumpLandA ? jumpLandA.getClip().duration : 0.2;
+
+  const mapped: Bone[] = [];
+  for (const b of [hips, spine2, headB, armL, elbL, armR, elbR, thighL, shinL, footL, thighR, shinR, footR]) if (b) mapped.push(b);
+  const hipsBind = hips ? { x: hips.position.x, y: hips.position.y, z: hips.position.z } : { x: 0, y: 0.95, z: 0 };
+
+  let chargeW = 0, slideW = 0, stunW = 0, celebW = 0, ballW = 0, jumpW = 0, diveW = 0, readyW = 0;
+  let smThighL = 0, smThighR = 0, smKneeL = 0, smKneeR = 0;
+  let slideClock = 0;
+  let wasSliding = false;
+  let jumpClock = 0;
+  let wasJumping = false;
+
+  function setPose(p: PoseParams): void {
+    const rawDt = p.dt ?? 1 / 60;
+    poseDt = Number.isFinite(rawDt) ? (rawDt < 0.0001 ? 0.0001 : rawDt > 0.05 ? 0.05 : rawDt) : 1 / 60;
+    const s = clamp01(p.speed01);
+    const sb = clamp01(p.sprintBlend ?? (p.sprint ? 1 : 0));
+    const sprintAmp = 1 + 0.25 * sb;
+    const phase = p.runPhase;
+    const sinP = Math.sin(phase);
+    const idleK = 1 - s;
+
+    const thighAmp = 0.62 * clamp01(s * 4.64) * sprintAmp;
+    let thighLx = -sinP * thighAmp;
+    let thighRx = sinP * thighAmp;
+    let thighLz = -0.05 * idleK;
+    let thighRz = 0.05 * idleK;
+    const bendL = Math.max(0, Math.sin(phase + 2.0));
+    const bendR = Math.max(0, Math.sin(phase + Math.PI + 2.0));
+    let kneeLx = (0.05 + (0.9 + 0.65 * sb) * Math.pow(bendL, 1.5)) * s * sprintAmp;
+    let kneeRx = (0.05 + (0.9 + 0.65 * sb) * Math.pow(bendR, 1.5)) * s * sprintAmp;
+    {
+      const lk = 1 - Math.exp(-42 * poseDt);
+      smThighL += (thighLx - smThighL) * lk; thighLx = smThighL;
+      smThighR += (thighRx - smThighR) * lk; thighRx = smThighR;
+      smKneeL += (kneeLx - smKneeL) * lk; kneeLx = smKneeL;
+      smKneeR += (kneeRx - smKneeR) * lk; kneeRx = smKneeR;
+    }
+    let ankleLx = -(thighLx + kneeLx) * 0.5 + 0.3 * bendL * bendL * s + 0.45 * Math.pow(Math.max(0, -sinP), 2) * s;
+    let ankleRx = -(thighRx + kneeRx) * 0.5 + 0.3 * bendR * bendR * s + 0.45 * Math.pow(Math.max(0, sinP), 2) * s;
+    let shLx = sinP * (0.55 + 0.3 * sb) * s * sprintAmp;
+    let shRx = -sinP * (0.55 + 0.3 * sb) * s * sprintAmp;
+    const idleSway = Math.sin(p.idleT * 1.7) * 0.045 * idleK;
+    shLx += idleSway;
+    shRx += idleSway * 0.7;
+    let shLz = 0.07 - 0.05 * sb + idleSway * 0.5;
+    let shRz = -0.07 + 0.05 * sb - idleSway * 0.5;
+    let elbLx = -(0.45 + 0.4 * s + 0.35 * sb + 0.45 * s * Math.max(0, -sinP));
+    let elbRx = -(0.45 + 0.4 * s + 0.35 * sb + 0.45 * s * Math.max(0, sinP));
+    let torsoX = 0.08 + 0.22 * s + sb * 0.17 * s + 0.04 * Math.sin(2 * phase) * s + Math.sin(p.idleT * 1.7) * 0.012 * idleK;
+    let torsoY = sinP * 0.07 * s;
+    let pelvisYaw = sinP * 0.14 * s;
+    let torsoZ = sinP * 0.045 * s;
+    let bodyY = HIP_Y + Math.abs(sinP) * 0.05 * s * (1 + sb * 0.7) - 0.02 * s - sb * 0.02;
+    let bodyPitch = 0;
+    let bodyRoll = 0;
+    let headX = -torsoX * 0.55;
+    let headY = -torsoY * 0.5;
+    let headZ = 0;
+
+    const bThighLx = thighLx, bThighRx = thighRx, bThighLz = thighLz, bThighRz = thighRz;
+    const bKneeLx = kneeLx, bKneeRx = kneeRx, bAnkleLx = ankleLx, bAnkleRx = ankleRx;
+    const bShLx = shLx, bShRx = shRx, bShLz = shLz, bShRz = shRz, bElbLx = elbLx, bElbRx = elbRx;
+    const bTorsoX = torsoX, bTorsoY = torsoY, bTorsoZ = torsoZ, bHeadX = headX, bHeadY = headY;
+    const bPelvisYaw = pelvisYaw;
+
+    readyW = approach(readyW, p.ready && !p.sliding && !p.stunned ? 1 : 0, 0.18);
+    if (readyW > 0.001) {
+      const w = readyW;
+      kneeLx = mix(kneeLx, 0.55, w); kneeRx = mix(kneeRx, 0.55, w);
+      thighLx = mix(thighLx, -0.28, w); thighRx = mix(thighRx, -0.28, w);
+      shLz = mix(shLz, 0.42, w); shRz = mix(shRz, -0.42, w);
+      elbLx = mix(elbLx, -0.55, w); elbRx = mix(elbRx, -0.55, w);
+      torsoX = mix(torsoX, torsoX + 0.14, w);
+      bodyY = mix(bodyY, bodyY - 0.09, w);
+      headX = mix(headX, headX - 0.10, w);
+    }
+    if (p.heldBall) {
+      shLx = mix(shLx, -0.95, 0.85); shRx = mix(shRx, -0.95, 0.85);
+      shLz = mix(shLz, 0.28, 0.85); shRz = mix(shRz, -0.28, 0.85);
+      elbLx = mix(elbLx, -0.55, 0.85); elbRx = mix(elbRx, -0.55, 0.85);
+      headX = mix(headX, headX + 0.22, 0.85);
+    }
+    ballW = approach(ballW, p.hasBall ? 1 : 0, 0.30);
+    if (ballW > 0.001) {
+      const w = ballW;
+      shLz = mix(shLz, 0.55, w); shRz = mix(shRz, -0.55, w);
+      shLx = mix(shLx, shLx * 0.35, w); shRx = mix(shRx, shRx * 0.35, w);
+      elbLx = mix(elbLx, -0.72, w); elbRx = mix(elbRx, -0.72, w);
+      torsoX = mix(torsoX, torsoX + 0.06, w);
+      headX = mix(headX, headX + 0.30, w);
+      bodyY = mix(bodyY, bodyY - 0.03, w);
+    }
+    const kickActive = p.kickT >= 0 && p.kickT < 0.32;
+    chargeW = approach(chargeW, p.charging && !kickActive ? 1 : 0, 0.35);
+    if (chargeW > 0.001) {
+      const w = chargeW;
+      torsoY = mix(torsoY, 0.38, w);
+      torsoX = mix(torsoX, torsoX + 0.14, w);
+      torsoZ = mix(torsoZ, 0.06, w);
+      thighRx = mix(thighRx, 0.70, w); kneeRx = mix(kneeRx, 0.95, w);
+      thighLx = mix(thighLx, -0.18, w); kneeLx = mix(kneeLx, 0.28, w);
+      ankleRx = mix(ankleRx, 0.45, w);
+      shRx = mix(shRx, 0.65, w); shLx = mix(shLx, -0.55, w);
+      shRz = mix(shRz, -0.28, w); shLz = mix(shLz, 0.28, w);
+      elbRx = mix(elbRx, -0.55, w); elbLx = mix(elbLx, -0.85, w);
+      headY = mix(headY, -0.30, w); headX = mix(headX, -0.08, w);
+      bodyY = mix(bodyY, bodyY - 0.05, w);
+    }
+    if (kickActive) {
+      const t = p.kickT;
+      let kthigh = -1.08, kknee = 0.35, ktorsoY = -0.50, kw = 1;
+      if (t < 0.14) {
+        const u = clamp01(t / 0.14);
+        const e = u * u * (3 - 2 * u);
+        const wind = 0.25 + 0.45 * chargeW;
+        kthigh = wind + (-1.08 - wind) * e;
+        kknee = 0.95 + (0.02 - 0.95) * Math.min(1, u * 1.45);
+        ktorsoY = 0.38 * chargeW + (-0.50 - 0.38 * chargeW) * e;
+      } else {
+        kw = Math.exp(-(t - 0.14) * 10);
+      }
+      thighRx = mix(thighRx, kthigh, kw);
+      kneeRx = mix(kneeRx, kknee, kw);
+      thighLx = mix(thighLx, -0.25, kw); kneeLx = mix(kneeLx, 0.35, kw);
+      torsoY = mix(torsoY, ktorsoY, kw);
+      torsoX = mix(torsoX, torsoX + 0.10, kw);
+      shLx = mix(shLx, -0.75, kw); shRx = mix(shRx, 0.75, kw);
+      shLz = mix(shLz, 0.35, kw); shRz = mix(shRz, -0.35, kw);
+      elbLx = mix(elbLx, -0.65, kw); elbRx = mix(elbRx, -0.5, kw);
+      ankleRx = mix(ankleRx, 0.35, kw);
+      headY = mix(headY, 0.12, kw); headX = mix(headX, -0.12, kw);
+      bodyY = mix(bodyY, bodyY + 0.02, kw);
+    }
+    celebW = approach(celebW, p.celebrate && !p.sliding && !p.stunned ? 1 : 0, 0.25);
+    if (celebW > 0.001) {
+      const w = celebW;
+      const jog = p.idleT * 8.0;
+      const sj = Math.sin(jog);
+      const bj = Math.max(0, Math.sin(jog + 1.1));
+      const bjr = Math.max(0, Math.sin(jog + Math.PI + 1.1));
+      thighLx = mix(thighLx, -sj * 0.38, w); thighRx = mix(thighRx, sj * 0.38, w);
+      kneeLx = mix(kneeLx, 0.25 + 0.55 * bj, w); kneeRx = mix(kneeRx, 0.25 + 0.55 * bjr, w);
+      ankleLx = mix(ankleLx, 0.15 * sj, w); ankleRx = mix(ankleRx, -0.15 * sj, w);
+      shLz = mix(shLz, 2.50 + 0.15 * sj, w); shRz = mix(shRz, -2.50 + 0.15 * sj, w);
+      shLx = mix(shLx, -0.15 + 0.10 * sj, w); shRx = mix(shRx, -0.15 - 0.10 * sj, w);
+      elbLx = mix(elbLx, -0.25, w); elbRx = mix(elbRx, -0.25, w);
+      torsoX = mix(torsoX, -0.06, w); torsoY = mix(torsoY, 0, w); torsoZ = mix(torsoZ, 0.05 * sj, w);
+      headX = mix(headX, -0.28, w); headY = mix(headY, 0, w);
+      bodyY = mix(bodyY, HIP_Y + Math.abs(sj) * 0.13, w);
+    }
+    jumpW = approach(jumpW, (p.jumpT !== undefined && p.jumpT < 0.55 && !p.sliding && !p.stunned) ? 1 : 0, 0.4);
+    if (jumpW > 0.001) {
+      const w = jumpW;
+      const jt = Math.min(1, Math.max(0, (p.jumpT ?? 9) / 0.55));
+      const arc = Math.sin(jt * Math.PI);
+      bodyY = mix(bodyY, bodyY + arc * 0.85, w);
+      bodyPitch = mix(bodyPitch, -0.18, w);
+      shLx = mix(shLx, -2.85, w); shRx = mix(shRx, -2.85, w);
+      shLz = mix(shLz, 0.32, w); shRz = mix(shRz, -0.32, w);
+      elbLx = mix(elbLx, -0.25, w); elbRx = mix(elbRx, -0.25, w);
+      thighRx = mix(thighRx, 0.45, w); kneeRx = mix(kneeRx, 0.95, w);
+      thighLx = mix(thighLx, 0.28, w); kneeLx = mix(kneeLx, 0.70, w);
+      torsoX = mix(torsoX, -0.12, w); torsoY = mix(torsoY, 0, w);
+      headX = mix(headX, -0.38, w); headY = mix(headY, 0, w);
+    }
+    slideW = approach(slideW, p.sliding ? 1 : 0, 0.16);
+    if (p.sliding && !wasSliding) slideClock = 0;
+    if (p.sliding) slideClock += poseDt;
+    wasSliding = p.sliding;
+    if (slideW > 0.001) {
+      const w = slideW;
+      bodyPitch = mix(bodyPitch, -0.95, w);
+      bodyY = mix(bodyY, 0.3, w);
+      bodyRoll = mix(bodyRoll, 0.55, w);
+      pelvisYaw = mix(pelvisYaw, 0.55, w);
+      thighLx = mix(thighLx, -0.25, w); kneeLx = mix(kneeLx, 0.03, w); thighLz = mix(thighLz, 0.05, w);
+      thighRx = mix(thighRx, -0.15, w); kneeRx = mix(kneeRx, 2.45, w); thighRz = mix(thighRz, -0.4, w);
+      ankleLx = mix(ankleLx, -0.55, w); ankleRx = mix(ankleRx, -0.35, w);
+      shRx = mix(shRx, 1.15, w); elbRx = mix(elbRx, -1.0, w); shRz = mix(shRz, -0.15, w);
+      shLx = mix(shLx, -0.55, w); elbLx = mix(elbLx, -0.25, w); shLz = mix(shLz, 1.3, w);
+      torsoX = mix(torsoX, 0.18, w); torsoY = mix(torsoY, -0.55, w); torsoZ = mix(torsoZ, 0.3, w);
+      headX = mix(headX, 0.6, w); headY = mix(headY, 0.55, w);
+    }
+    diveW = approach(diveW, (p.diveT !== undefined && p.diveT < 0.5 && !p.stunned) ? 1 : 0, 0.45);
+    if (diveW > 0.001) {
+      const w = diveW;
+      const side = p.diveDir ?? 1;
+      const dt01 = Math.min(1, Math.max(0, (p.diveT ?? 9) / 0.5));
+      const arcD = Math.sin(dt01 * Math.PI);
+      bodyRoll = mix(bodyRoll, side * 1.15, w);
+      bodyPitch = mix(bodyPitch, -0.15, w);
+      bodyY = mix(bodyY, 0.55 + arcD * 0.35, w);
+      shLx = mix(shLx, -2.2, w); shRx = mix(shRx, -2.2, w);
+      shLz = mix(shLz, side > 0 ? 0.9 : 1.6, w); shRz = mix(shRz, side > 0 ? -1.6 : -0.9, w);
+      elbLx = mix(elbLx, -0.15, w); elbRx = mix(elbRx, -0.15, w);
+      thighLx = mix(thighLx, 0.35, w); kneeLx = mix(kneeLx, 0.65, w);
+      thighRx = mix(thighRx, 0.5, w); kneeRx = mix(kneeRx, 0.8, w);
+      headY = mix(headY, side * 0.3, w);
+    }
+    stunW = approach(stunW, p.stunned ? 1 : 0, 0.30);
+    if (stunW > 0.001) {
+      const w = stunW;
+      bodyPitch = mix(bodyPitch, 1.45, w);
+      bodyY = mix(bodyY, 0.18, w);
+      bodyRoll = mix(bodyRoll, 0.18, w);
+      thighLx = mix(thighLx, -0.15, w); thighLz = mix(thighLz, 0.42, w); kneeLx = mix(kneeLx, 0.85, w);
+      thighRx = mix(thighRx, 0.38, w); thighRz = mix(thighRz, -0.38, w); kneeRx = mix(kneeRx, 0.55, w);
+      ankleLx = mix(ankleLx, 0.40, w); ankleRx = mix(ankleRx, -0.20, w);
+      shLx = mix(shLx, -1.15, w); shLz = mix(shLz, 0.95, w); elbLx = mix(elbLx, -0.50, w);
+      shRx = mix(shRx, 0.75, w); shRz = mix(shRz, -1.15, w); elbRx = mix(elbRx, -1.10, w);
+      torsoX = mix(torsoX, 0.12, w); torsoY = mix(torsoY, 0.25, w); torsoZ = mix(torsoZ, -0.10, w);
+      headX = mix(headX, 0.35, w); headY = mix(headY, 0.75, w); headZ = mix(headZ, 0.30, w);
+    }
+
+    // --- locomotion layer: library clips by weight + phase-locked time -------
+    const fbw = clamp01(s * 2.2);
+    const locoScale = (1 - slideW) * (1 - stunW) * (1 - jumpW);
+    if (idleA) { idleA.weight = (1 - fbw) * locoScale; idleA.time = idleDur > 0 ? (p.idleT % idleDur) : 0; }
+    if (runA && runDur > 0) {
+      runA.weight = fbw * locoScale;
+      const phase01 = (((p.runPhase / (Math.PI * 2)) % 1) + 1) % 1;
+      runA.time = phase01 * runDur;
+    }
+    if (slideW > 0.001) {
+      const total = Math.max(0.05, sStartDur + sLoopDur + sExitDur);
+      const st = Math.min(slideClock / 0.38, 1) * total;
+      if (slideStartA) {
+        const on = st < sStartDur;
+        slideStartA.weight = on ? slideW : 0;
+        if (on) slideStartA.time = st;
+      }
+      if (slideLoopA) {
+        const on = st >= sStartDur && st < sStartDur + sLoopDur;
+        slideLoopA.weight = on ? slideW : 0;
+        if (on) slideLoopA.time = (st - sStartDur) % Math.max(sLoopDur, 0.001);
+      }
+      if (slideExitA) {
+        const on = st >= sStartDur + sLoopDur;
+        slideExitA.weight = on ? slideW : 0;
+        if (on) slideExitA.time = Math.min(st - sStartDur - sLoopDur, sExitDur);
+      }
+    } else {
+      if (slideStartA) slideStartA.weight = 0;
+      if (slideLoopA) slideLoopA.weight = 0;
+      if (slideExitA) slideExitA.weight = 0;
+    }
+    const jumping = jumpW > 0.001 && p.jumpT !== undefined && p.jumpT < 0.55;
+    if (jumping) {
+      if (!wasJumping) jumpClock = 0;
+      jumpClock += poseDt;
+      const jt = Math.min(1, Math.max(0, (p.jumpT ?? 0) / 0.55));
+      if (jumpStartA) {
+        const on = jt < 0.3;
+        jumpStartA.weight = on ? jumpW : 0;
+        if (on && jumpStartDur > 0) jumpStartA.time = (jt / 0.3) * jumpStartDur;
+      }
+      if (jumpIdleA) {
+        const on = jt >= 0.3 && jt < 0.75;
+        jumpIdleA.weight = on ? jumpW : 0;
+        if (on) jumpIdleA.time = (jumpClock % Math.max(0.001, jumpIdleA.getClip().duration));
+      }
+      if (jumpLandA) {
+        const on = jt >= 0.75;
+        jumpLandA.weight = on ? jumpW : 0;
+        if (on && jumpLandDur > 0) jumpLandA.time = Math.min(((jt - 0.75) / 0.25) * jumpLandDur, jumpLandDur);
+      }
+    } else {
+      if (jumpStartA) jumpStartA.weight = 0;
+      if (jumpIdleA) jumpIdleA.weight = 0;
+      if (jumpLandA) jumpLandA.weight = 0;
+    }
+    wasJumping = jumping;
+    mixer.update(0);
+
+    if (hips) hips.position.set(hipsBind.x, hipsBind.y + (bodyY - HIP_Y) / tpl.scale, hipsBind.z);
+
+    // --- action layer: procedural deltas over the clip pose -------------------
+    const applyDelta = (bone: Bone | undefined, dx: number, dy: number, dz: number): void => {
+      if (!bone) return;
+      _de.set(dx, dy, dz, 'XYZ');
+      _dq.setFromEuler(_de);
+      bone.quaternion.multiply(_dq);
+    };
+    applyDelta(thighL, thighLx - bThighLx, 0, thighLz - bThighLz);
+    applyDelta(thighR, thighRx - bThighRx, 0, thighRz - bThighRz);
+    applyDelta(shinL, kneeLx - bKneeLx, 0, 0);
+    applyDelta(shinR, kneeRx - bKneeRx, 0, 0);
+    applyDelta(footL, ankleLx - bAnkleLx, 0, 0);
+    applyDelta(footR, ankleRx - bAnkleRx, 0, 0);
+    applyDelta(armL, shLx - bShLx, 0, shLz - bShLz);
+    applyDelta(armR, shRx - bShRx, 0, shRz - bShRz);
+    applyDelta(elbL, elbLx - bElbLx, 0, 0);
+    applyDelta(elbR, elbRx - bElbRx, 0, 0);
+    applyDelta(spine2, torsoX - bTorsoX, torsoY - bTorsoY, torsoZ - bTorsoZ);
+    applyDelta(headB, headX - bHeadX, headY - bHeadY, headZ);
+    applyDelta(hips, bodyPitch, pelvisYaw - bPelvisYaw, bodyRoll);
+  }
+
+  function setKitColor(kit: number, shorts: number, socks: number): void {
+    const reapply = (list: Mesh[], hex: number): void => {
+      for (const m of list) {
+        const px = m.userData.outlinePx;
+        const spec = m.userData.playerSpec;
+        applyCel(m, {
+          color: hex,
+          outlinePx: typeof px === 'number' ? px : 2.4,
+          rimStrength: 0.4,
+          specStrength: typeof spec === 'number' ? spec : 0.2,
+        });
+      }
+    };
+    reapply(kitMeshes, kit);
+    reapply(shortsMeshes, shorts);
+    reapply(socksMeshes, socks);
+    for (const jm of jointMeshes) { const arr = jm.material as Material[]; if (Array.isArray(arr)) arr[1] = createCelMaterial({ color: kit, outlinePx: 2.4, rimStrength: 0.4, specStrength: 0.2 }); }
+  }
+
+  setPose({ speed01: 0, runPhase: 0, sprint: false, charging: false, kickT: 1, sliding: false, stunned: false, celebrate: false, hasBall: false, idleT: 0 });
+  return { group: root, setPose, setKitColor };
+}
+
+export function createPlayerMesh(opts: PlayerMeshOpts, template?: CharacterTemplate | null): PlayerRig {
+  if (template) {
+    try { return createSkinnedRig(opts, template); } catch (e) { console.error('[playerMesh] skinned rig failed, falling back to boxy', e); }
+  }
+  return createBoxyRig(opts);
 }

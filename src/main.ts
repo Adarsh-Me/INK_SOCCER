@@ -18,7 +18,7 @@ import { createSky } from './render/sky';
 import { SprintPuffs } from './render/puffs';
 import { makeBallTexture, makeBlobTexture, makeGlowTexture } from './render/textures';
 import { buildWorld } from './world/world';
-import { createPlayerMesh } from './players/playerMesh';
+import { createPlayerMesh, loadCharacterTemplate } from './players/playerMesh';
 import type { PlayerRig } from './players/playerMesh';
 import { CameraRig } from './camera/cameraRig';
 import { Hud } from './ui/hud';
@@ -63,7 +63,8 @@ const kits = [
   { kit: HEX.teamRed, shorts: HEX.teamRedDark, socks: HEX.teamRed, skin: 0xf5c39c, hair: 0x241a2e },
   { kit: HEX.teamRed, shorts: HEX.teamRedDark, socks: HEX.teamRed, skin: 0x6e4530, hair: 0x0e0a08 },
 ];
-const rigs: PlayerRig[] = players.map((p,i)=>{ const r = createPlayerMesh({ ...kits[i], style: [0,5,3,1,4,2][i] }); scene.add(r.group); return r; });
+const characterTemplate = await loadCharacterTemplate(new URL('./players/assets/ual-mannequin.glb', import.meta.url).href, new URL('./players/assets/mixamo-runner.glb', import.meta.url).href).catch(() => null);
+const rigs: PlayerRig[] = players.map((p,i)=>{ const r = createPlayerMesh({ ...kits[i], style: [0,5,3,1,4,2][i] }, characterTemplate); scene.add(r.group); return r; });
 
 const blobTex = makeBlobTexture();
 function makeBlob(scale:number, opacity:number){

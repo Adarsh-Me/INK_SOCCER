@@ -114,10 +114,49 @@ varying vec3 vNormalW;
 varying vec3 vWorldPos;
 varying vec2 vUv;
 
+#ifdef USE_SKINNING
+uniform mat4 bindMatrix;
+uniform mat4 bindMatrixInverse;
+uniform highp sampler2D boneTexture;
+mat4 getBoneMatrix(const in float i) {
+  int size = textureSize(boneTexture, 0).x;
+  int j = int(i) * 4;
+  int x = j % size;
+  int y = j / size;
+  vec4 v1 = texelFetch(boneTexture, ivec2(x, y), 0);
+  vec4 v2 = texelFetch(boneTexture, ivec2(x + 1, y), 0);
+  vec4 v3 = texelFetch(boneTexture, ivec2(x + 2, y), 0);
+  vec4 v4 = texelFetch(boneTexture, ivec2(x + 3, y), 0);
+  return mat4(v1, v2, v3, v4);
+}
+#endif
+
 void main() {
   vUv = uv;
-  vec4 worldPos = vec4(position, 1.0);
+  vec4 transformed = vec4(position, 1.0);
   vec3 objNormal = normal;
+
+  #ifdef USE_SKINNING
+    mat4 boneMatX = getBoneMatrix(skinIndex.x);
+    mat4 boneMatY = getBoneMatrix(skinIndex.y);
+    mat4 boneMatZ = getBoneMatrix(skinIndex.z);
+    mat4 boneMatW = getBoneMatrix(skinIndex.w);
+    vec4 skinVertex = bindMatrix * transformed;
+    vec4 skinned = vec4(0.0);
+    skinned += boneMatX * skinVertex * skinWeight.x;
+    skinned += boneMatY * skinVertex * skinWeight.y;
+    skinned += boneMatZ * skinVertex * skinWeight.z;
+    skinned += boneMatW * skinVertex * skinWeight.w;
+    transformed = bindMatrixInverse * skinned;
+    mat4 skinMatrix = mat4(0.0);
+    skinMatrix += skinWeight.x * boneMatX;
+    skinMatrix += skinWeight.y * boneMatY;
+    skinMatrix += skinWeight.z * boneMatZ;
+    skinMatrix += skinWeight.w * boneMatW;
+    skinMatrix = bindMatrixInverse * skinMatrix * bindMatrix;
+    objNormal = vec4(skinMatrix * vec4(objNormal, 0.0)).xyz;
+  #endif
+  vec4 worldPos = transformed;
   #ifdef USE_INSTANCING
     worldPos = instanceMatrix * worldPos;
     objNormal = mat3(instanceMatrix) * objNormal;
@@ -243,23 +282,58 @@ uniform float uOutlinePx;
 uniform float uTanFov;
 uniform float uViewportH;
 
+#ifdef USE_SKINNING
+uniform mat4 bindMatrix;
+uniform mat4 bindMatrixInverse;
+uniform highp sampler2D boneTexture;
+mat4 getBoneMatrix(const in float i) {
+  int size = textureSize(boneTexture, 0).x;
+  int j = int(i) * 4;
+  int x = j % size;
+  int y = j / size;
+  vec4 v1 = texelFetch(boneTexture, ivec2(x, y), 0);
+  vec4 v2 = texelFetch(boneTexture, ivec2(x + 1, y), 0);
+  vec4 v3 = texelFetch(boneTexture, ivec2(x + 2, y), 0);
+  vec4 v4 = texelFetch(boneTexture, ivec2(x + 3, y), 0);
+  return mat4(v1, v2, v3, v4);
+}
+#endif
+
 void main() {
-  vec4 worldPos = vec4(position, 1.0);
+  vec4 transformed = vec4(position, 1.0);
   vec3 objNormal = normal;
+
+  #ifdef USE_SKINNING
+    mat4 boneMatX = getBoneMatrix(skinIndex.x);
+    mat4 boneMatY = getBoneMatrix(skinIndex.y);
+    mat4 boneMatZ = getBoneMatrix(skinIndex.z);
+    mat4 boneMatW = getBoneMatrix(skinIndex.w);
+    vec4 skinVertex = bindMatrix * transformed;
+    vec4 skinned = vec4(0.0);
+    skinned += boneMatX * skinVertex * skinWeight.x;
+    skinned += boneMatY * skinVertex * skinWeight.y;
+    skinned += boneMatZ * skinVertex * skinWeight.z;
+    skinned += boneMatW * skinVertex * skinWeight.w;
+    transformed = bindMatrixInverse * skinned;
+    mat4 skinMatrix = mat4(0.0);
+    skinMatrix += skinWeight.x * boneMatX;
+    skinMatrix += skinWeight.y * boneMatY;
+    skinMatrix += skinWeight.z * boneMatZ;
+    skinMatrix += skinWeight.w * boneMatW;
+    skinMatrix = bindMatrixInverse * skinMatrix * bindMatrix;
+    objNormal = vec4(skinMatrix * vec4(objNormal, 0.0)).xyz;
+  #endif
+  vec4 worldPos = transformed;
   #ifdef USE_INSTANCING
     worldPos = instanceMatrix * worldPos;
     objNormal = mat3(instanceMatrix) * objNormal;
   #endif
   worldPos = modelMatrix * worldPos;
   vec3 worldNormal = normalize(mat3(modelMatrix) * objNormal);
-
-  // Push along the normal by a constant number of screen pixels:
-  // unitsPerPixel = 2 * depth * tan(fov/2) / viewportHeight.
   vec4 mvPosition = viewMatrix * worldPos;
   float depth = max(-mvPosition.z, 0.001);
   float unitsPerPixel = 2.0 * depth * uTanFov / max(uViewportH, 1.0);
   vec3 displaced = worldPos.xyz + worldNormal * (uOutlinePx * unitsPerPixel);
-
   gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
 }
 `;
