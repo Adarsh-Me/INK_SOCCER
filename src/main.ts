@@ -874,6 +874,7 @@ function stats(){
     /** Test hook: give a player the dodge shield for sec seconds. */
     shieldPlayer(id:number, sec=1.2){ players[id].shieldT = sec; },
     abilityRects: ()=> hud.debugAbilityRects(),
+    audioState: ()=> audio.debugState(),
   teleportPlayer(id:number,x:number,z:number,heading:number){ const p=players[id]; p.pos.set(x,0,z); p.prevPos.copy(p.pos); p.vel.set(0,0,0); p.speed=0; p.heading=heading; },
   giveBall(id:number){ ball.ownerId=id; ball.lastTouchId=id; const p=players[id]; ball.pos.set(p.pos.x + Math.sin(p.heading)*0.9, CONFIG.ball.radius, p.pos.z + Math.cos(p.heading)*0.9); },
 };

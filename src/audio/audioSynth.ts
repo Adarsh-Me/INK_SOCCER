@@ -9,6 +9,7 @@
  * update() so goal() only has to arm it.
  */
 import { clamp, clamp01, damp } from '../core/mathx';
+import { SampleBank } from './samples';
 
 interface ToneOpts {
   type: OscillatorType;
@@ -41,6 +42,11 @@ export class AudioSynth {
   private windGain: GainNode | null = null;
   private windFilter: BiquadFilterNode | null = null;
   private muted = false;
+
+  /** Recorded effects (Mixkit). Each voice falls back to synthesis until the
+   *  matching buffer has decoded, so nothing ever goes silent. */
+  private samples: SampleBank | null = null;
+  private crowdLoopStop: (() => void) | null = null;
 
   /** Crowd swell: env is the target (1 right after a goal), level is smoothed. */
   private crowdEnv = 0;
@@ -109,6 +115,24 @@ export class AudioSynth {
     windSrc.start();
 
     if (ctx.state === 'suspended') void ctx.resume();
+
+    // Recorded effects start decoding in the background. When they land, the
+    // stadium crowd bed switches from the noise loop to the real recording.
+    const bank = new SampleBank(ctx, this.master);
+    this.samples = bank;
+    void bank.load().then(() => {
+      const stop = bank.loop('crowdAmbience', { gain: 0.09 });
+      if (stop) {
+        this.crowdLoopStop = stop;
+        // the synth noise bed is redundant once the recording loops
+        if (this.crowdGain) this.crowdGain.gain.value = 0.006;
+      }
+    });
+  }
+
+  /** What is loaded and playing — used by the harness and the debug API. */
+  debugState(): { ctx: string; samples: string[]; ambience: boolean } {
+    return { ctx: this.ctx?.state ?? 'none', samples: this.samples?.names() ?? [], ambience: !!this.crowdLoopStop };
   }
 
   /** Live context (resumed between calls) or null when not unlocked yet. */
@@ -167,6 +191,10 @@ export class AudioSynth {
     const p = clamp01(power);
     const v = clamp(vol, 0, 1.5);
     if (v <= 0.01) return;
+    // Recorded boot on leather; a harder shot is louder and slightly brighter.
+    if (this.samples?.play('kick', { gain: 0.55 * v * (0.6 + 0.4 * p), rate: 0.92 + 0.22 * p })) {
+      return;
+    }
     this.tone({
       type: 'sine',
       freq: 120 + 60 * p, // 180 Hz at full power, dropping to 50 Hz
@@ -185,6 +213,7 @@ export class AudioSynth {
   }
 
   pass(): void {
+    if (this.samples?.play('kick', { gain: 0.34, rate: 1.06 })) return;
     this.tone({ type: 'sine', freq: 150, freqEnd: 70, dur: 0.1, gain: 0.22, attack: 0.004 });
     this.noise({ dur: 0.07, gain: 0.1, filterType: 'lowpass', freq: 750, freqEnd: 300 });
   }
@@ -192,6 +221,7 @@ export class AudioSynth {
   bounce(vol: number): void {
     const v = clamp01(vol);
     if (v <= 0.02) return;
+    if (this.samples?.play('bounce', { gain: 0.4 + 0.5 * v, rate: 0.95 + 0.1 * v })) return;
     this.tone({ type: 'sine', freq: 95, freqEnd: 45, dur: 0.09, gain: 0.05 + 0.3 * v });
     if (v > 0.25) {
       this.noise({ dur: 0.05, gain: 0.08 * v, filterType: 'lowpass', freq: 600 });
@@ -212,6 +242,11 @@ export class AudioSynth {
   }
 
   tackle(): void {
+    // Keep the synth thump under the recording: it is what sells the impact.
+    if (this.samples?.play('tackle', { gain: 0.75, rate: 0.98 + Math.random() * 0.06 })) {
+      this.tone({ type: 'sine', freq: 110, freqEnd: 42, dur: 0.16, gain: 0.22, attack: 0.003 });
+      return;
+    }
     this.noise({ dur: 0.22, gain: 0.45, filterType: 'bandpass', freq: 900, freqEnd: 350, q: 0.9 });
     this.tone({ type: 'sine', freq: 115, freqEnd: 40, dur: 0.18, gain: 0.35, attack: 0.003 });
   }
@@ -226,6 +261,19 @@ export class AudioSynth {
   }
 
   whistle(kind: 'short' | 'long' | 'double'): void {
+    // Real referee whistle. 'double' is the synth-only pattern, so it retriggers
+    // the short recording twice instead of falling back to the square wave.
+    const bank = this.samples;
+    if (kind === 'double') {
+      if (bank?.play('whistleShort', { gain: 0.85, rate: 1.02 })) {
+        window.setTimeout(() => bank.play('whistleShort', { gain: 0.85, rate: 0.98 }), 300);
+        return;
+      }
+    } else if (kind === 'long') {
+      if (bank?.play('whistleLong', { gain: 0.9 })) return;
+    } else if (bank?.play('whistleShort', { gain: 0.9 })) {
+      return;
+    }
     if (kind === 'double') {
       this.whistleBlast(0, 0.16);
       this.whistleBlast(0.28, 0.16);
@@ -279,8 +327,10 @@ export class AudioSynth {
 
   goal(): void {
     this.whistle('double');
-    // Arm the crowd swell; update() turns it into a 0 -> 0.5 -> 0 envelope.
-    this.crowdEnv = 1;
+    // The recorded roar carries the celebration; the synth swell stays under it
+    // (and is the whole effect when the sample has not decoded yet).
+    const played = this.samples?.play('crowdGoal', { gain: 0.95 }) ?? false;
+    this.crowdEnv = played ? 0.35 : 1;
     this.crowdTimer = 3;
     // Little major arpeggio (C5 E5 G5 C6).
     const notes = [523.25, 659.25, 783.99, 1046.5];
