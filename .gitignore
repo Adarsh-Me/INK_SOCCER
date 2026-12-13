@@ -9,3 +9,6 @@ harness/ual/out/
 
 # Blender build outputs (regenerate with harness/character/*.py)
 harness/character/out/
+
+# deploy bundle
+ink-striker-dist.zip

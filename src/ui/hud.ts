@@ -581,7 +581,7 @@ export class Hud {
     const skew = 8 * s;
     const right = this.w - 18 * s;
     const x = right - w - skew;
-    const y0 = this.h - 14 * s - (n * h + (n - 1) * gap);
+    const y0 = this.h - 72 * s - (n * h + (n - 1) * gap);
     const actions: AbilityAction[] = HUMAN.role === 'keeper'
       ? ['punch', 'throw', 'jump', 'diveL', 'diveR']
       : ['shoot', 'pass', 'lob', 'flick', 'jump', 'tackle', 'dodge', 'sprint'];
@@ -613,7 +613,7 @@ export class Hud {
     // the slant leans right, so pull the box left by its skew to keep it on screen
     const x = right - w - skew;
     const totalH = items.length * h + (items.length - 1) * gap;
-    const y0 = this.h - 14 * s - totalH;
+    const y0 = this.h - 72 * s - totalH;
 
     for (let i = 0; i < items.length; i++) {
       const it = items[i]!;
