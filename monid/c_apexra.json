@@ -1,0 +1,25 @@
+{
+  "postId": "1y7quin",
+  "comments": [
+    {
+      "id": "19tbtmcz5x76q",
+      "author": "toquelabs",
+      "text": "That's frustrating, and I feel this one. I played quickly and the driving felt smooth.\n\n CrazyGames compares Basic Launch numbers against other games in the same category, and around 1% D1 retention is likely what sank V1. Their docs say a game that misses the benchmarks has to come back \"as a new game including significant improvements.\" V2 is a big step up from your side, but to them it may still look like the same game, especially with features removed and mobile dropped. Your dashboard should show how each metric scored.\n\n Two other things worth checking. Real circuit names like Silverstone could be a copyright flag, and fictional tracks would be an easy fix. And searching \"Apexra\" brings up several existing \"Apex Racing\" and \"APEX Racer\" games, so a more distinctive name might help it stand out, both with reviewers and on the thumbnail.",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-11-28T17:43:52.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tbtzaeq2gte",
+      "author": "SovraGames",
+      "text": "The first-race completion rate is the missing number I'd look for. Watch a few new players without coaching: do they finish, and do they choose another race? That can tell you whether to work on driving, difficulty or progression before adding more circuits.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-28T17:51:55.000Z",
+      "parentId": null,
+      "depth": 0
+    }
+  ]
+}

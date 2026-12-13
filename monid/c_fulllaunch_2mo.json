@@ -1,0 +1,175 @@
+{
+  "postId": "1sgf6q9",
+  "comments": [
+    {
+      "id": "of4sf20",
+      "author": "shakti_dev",
+      "text": "Huge congrats on the full launch! That 2-month QA process sounds exhausting but totally worth it. What was the most surprisingly difficult thing their QA made you change to meet \"Full Launch\" standards?",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-04-09T04:59:35.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "of6pre7",
+      "author": "adjm1008",
+      "text": "Thank you! It def was, but their QA team is great.\n\n I would say the tutorial they made me add was hard to get right, we had many back and forth there. But the real pain was the fact that their screen dimensions were very different from mine. So I really had to make sure it was responsive on all screens and for some reason they test on a very zoomed in screen😅",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-04-09T13:35:53.000Z",
+      "parentId": "of4sf20",
+      "depth": 1
+    },
+    {
+      "id": "oy02ks6",
+      "author": "ahmojo",
+      "text": "Was the back and forth for the basic launch or for the Full launch? Because my basic launch got accepted on the first try. Even tough I myself don't think that the game is good.",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-07-17T00:44:35.000Z",
+      "parentId": "of6pre7",
+      "depth": 2
+    },
+    {
+      "id": "of52oe0",
+      "author": "Gritsmaster",
+      "text": "Great job on the release! Who’s your favorite footballer?",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-04-09T06:23:20.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "of6oh4y",
+      "author": "adjm1008",
+      "text": "Thanks! Right now, Valverde 💥",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-04-09T13:29:26.000Z",
+      "parentId": "of52oe0",
+      "depth": 1
+    },
+    {
+      "id": "osbzufv",
+      "author": "WranglerIntrepid3817",
+      "text": "I published my game there yesterday, and while I was trying out others, I came across yours and liked it. 24,000 votes! That’s crazy.\n\n How many players do you usually have, and what was your peak?",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-06-18T06:33:51.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "osdrnwd",
+      "author": "adjm1008",
+      "text": "Nice, is your game already live or still in testing? I want to check it out.\n\n I’ve had 1.3 million players in total. Right now it’s doing really well because of the World Cup, but the peak was during the second week after launch, when it hit 40k players in a single day.\n\n If you want more info about my game, I just made a video where I talk about how much it made in its first month: https://youtu.be/eWRGdNxx7Yk",
+      "likes": 3,
+      "replies": 1,
+      "postedAt": "2026-06-18T13:56:35.000Z",
+      "parentId": "osbzufv",
+      "depth": 1
+    },
+    {
+      "id": "osf1xbp",
+      "author": "WranglerIntrepid3817",
+      "text": "Wow, those are some numbers, I'm so jealous! I'm so happy for you. Yes, they published it yesterday, it's called The MachinEGG. What happened the second week? Did they feature you or anything?",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-06-18T17:21:15.000Z",
+      "parentId": "osdrnwd",
+      "depth": 2
+    },
+    {
+      "id": "of4lo5y",
+      "author": "destinedd",
+      "text": "Sadly your effort probably won't be rewarded there :( You need insane volume to make some pennies.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-04-09T04:09:57.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "of6ooyv",
+      "author": "adjm1008",
+      "text": "Really? Have you published a game there?",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-04-09T13:30:31.000Z",
+      "parentId": "of4lo5y",
+      "depth": 1
+    },
+    {
+      "id": "of9ta16",
+      "author": "destinedd",
+      "text": "I have seen posts from people who did. I would never publish there. Even failing on steam would be more successful for me.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-04-09T22:03:41.000Z",
+      "parentId": "of6ooyv",
+      "depth": 2
+    },
+    {
+      "id": "ovifjy2",
+      "author": "elio_gAmedev3209",
+      "text": "sono qui dopo aver visto i video su yt,gioco bellissimo complimenti per quello e per i numeri folli che hai fatto. io sono al basic launch del mio gioco idle e il playtime e la conversion sono buoni ma ho cambiato 5 copertine e non rieco a far andare il ctr sopra 0.6(da desktop 0.3).se riuscissi a darmi qualche consiglio sarebbe bellissimo e sopratutto sappi che i video su yt in cui ai parlato del tuo gioco ti prego fanne altri perche sono utilissimi e li fanno in pochissimi",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-07-04T14:28:25.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "ow7ip7w",
+      "author": "adjm1008",
+      "text": "Ciao! Grazie per aver visto i video!\n\n Capisco, il CTR è stata una delle cose più difficili anche per me. All'inizio era molto basso. Ora è intorno all'1,9%, che non è nemmeno altissimo, ma sembra funzionare.\n\n Credo che la copertina del mio gioco aiuti perché il trofeo della Coppa del Mondo cattura subito l'attenzione degli appassionati di calcio. Ho anche cercato di renderla un po' più cinematografica, pur usando uno screenshot del gioco. Secondo me non è tanto una questione di fare una copertina bella, ma una che incuriosisca le persone e le spinga a cliccare.\n\n In bocca al lupo con il tuo gioco! Penso che farò altri video su questo argomento, mi piace condividere quello che ho imparato.\n\n (P.S. Tradotto con ChatGPT, quindi scusa se qualche frase suona un po' strana.)",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-07-08T01:57:27.000Z",
+      "parentId": "ovifjy2",
+      "depth": 1
+    },
+    {
+      "id": "19tye33z1ab5s",
+      "author": "PresentAble5159",
+      "text": "Como puede ser que tu juego que se nota muy basico cumpla los requisitos y el mio lo hayan rechazado???",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-11T09:19:29.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "ov45bp9",
+      "author": "Illustrious-Wave-643",
+      "text": "Did the crazygames people give you good feedback because all they said for me when they rejected my game was, \"The overall quality of the game does not yet meet the expectations of our platform.\" I tried emailing them to see exactly what they wanted changed but they haven't replied yet.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-07-02T13:26:53.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "oxvhkw9",
+      "author": "briang654321",
+      "text": "You are not alone. They rejected my game too.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-07-16T12:19:47.000Z",
+      "parentId": "ov45bp9",
+      "depth": 1
+    },
+    {
+      "id": "oy02193",
+      "author": "ahmojo",
+      "text": "For the basic launch or the Full launch?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-07-17T00:41:35.000Z",
+      "parentId": "oxvhkw9",
+      "depth": 2
+    }
+  ]
+}

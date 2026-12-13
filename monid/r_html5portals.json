@@ -1,0 +1,65 @@
+{
+  "query": "html5 game portals",
+  "posts": [
+    {
+      "id": "1v5vlxw",
+      "url": "https://www.reddit.com/r/gamemarketing/comments/1v5vlxw/which_platforms_are_actually_working_for/",
+      "author": {
+        "handle": "CelebrationReady3013",
+        "displayName": null
+      },
+      "title": "Which platforms are actually working for monetizing small web/HTML5 games right now?",
+      "subreddit": "gamemarketing",
+      "text": "Hey everyone,\n\nI’ve been building small web games recently and I’m exploring the best ways to monetize them without completely destroying the user experience.\n\nThere are quite a few paths out there—revenue-share web portals (like Poki, CrazyGames, GameDistribution), self-hosting on Itch.io with donations or ad placements, or trying to secure upfront publisher/sponsorship deals. Since the landscape shifts quickly, I’d love to hear directly from developers who are actively publishing web games.\n\nFor those of you building and releasing browser games:\n\n1. Which platforms or ad networks give you the best return for your effort? (In terms of traffic, eCPM, revenue split, or developer support)\n\n2. Do you prefer upfront sponsorship deals, ad-supported portals, or voluntary pay-what-you-want models?\n\n3. Are there any platforms, deal structures, or networks you’d recommend avoiding?\n\nAny insights, recent experiences, or advice on where to focus initial efforts would be greatly appreciated. Than…",
+      "likes": 2,
+      "comments": 18,
+      "postedAt": "2026-07-25T02:27:34.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1s1dn2z",
+      "url": "https://www.reddit.com/r/GameDevelopment/comments/1s1dn2z/how_do_you_monetize_html5_games_without_relying/",
+      "author": {
+        "handle": "Ok-Slide-6354",
+        "displayName": null
+      },
+      "title": "How do you monetize HTML5 games without relying on web game publishers?",
+      "subreddit": "GameDevelopment",
+      "text": "Hey! I’ve got a question about ads for HTML5 games.\n\nUsually, I just upload my builds to big portals. It’s pretty straightforward. I integrate their SDK. They publish the game. And I get a share of the ad revenue.\n\nBut lately, I’ve been thinking about branching out. I want to try hosting games on my own dedicated site and drive some traffic there. Also, I’ve found some smaller sites that can host my games, but they don’t have their own ad systems. For the game. Inside.\n\nSo I’m looking for examples from people, like a real case of packing web games with ads. Would love to hear about your experience. What are you guys using?",
+      "likes": 7,
+      "comments": 10,
+      "postedAt": "2026-03-23T10:57:08.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1v5vi5h",
+      "url": "https://www.reddit.com/r/gamedev/comments/1v5vi5h/which_platforms_are_actually_working_for/",
+      "author": {
+        "handle": "CelebrationReady3013",
+        "displayName": null
+      },
+      "title": "Which platforms are actually working for monetizing small web/HTML5 games right now?",
+      "subreddit": "gamedev",
+      "text": "Hey everyone,\n\nI’ve been building small web games recently and I’m exploring the best ways to monetize them without completely destroying the user experience.\n\nThere are quite a few paths out there—revenue-share web portals (like Poki, CrazyGames, GameDistribution), self-hosting on Itch.io with donations or ad placements, or trying to secure upfront publishers/sponsorship deals. Since the landscape shifts quickly, I’d love to hear directly from developers who are actively publishing web games.\n\nFor those of you building and releasing browser games:\n\n1. Which platforms or ad networks give you the best return for your effort? (In terms of traffic, eCPM, revenue split, or developer support)\n\n2. Do you prefer upfront sponsorship deals, ad-supported portals, or voluntary pay-what-you-want models?\n\n3. Are there any platforms, deal structures, or networks you’d recommend avoiding?\n\nAny insights, recent experiences, or advice on where to focus initial efforts would be greatly appreciated. Tha…",
+      "likes": 1,
+      "comments": 11,
+      "postedAt": "2026-07-25T02:22:36.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1v5vkpa",
+      "url": "https://www.reddit.com/r/devblogs/comments/1v5vkpa/which_platforms_are_actually_working_for/",
+      "author": {
+        "handle": "CelebrationReady3013",
+        "displayName": null
+      },
+      "title": "Which platforms are actually working for monetizing small web/HTML5 games right now?",
+      "subreddit": "devblogs",
+      "text": "Hey everyone,\n\nI’ve been building small web games recently and I’m exploring the best ways to monetize them without completely destroying the user experience.\n\nThere are quite a few paths out there—revenue-share web portals (like Poki, CrazyGames, GameDistribution), self-hosting on Itch.io with donations or ad placements, or trying to secure upfront publisher/sponsorship deals. Since the landscape shifts quickly, I’d love to hear directly from developers who are actively publishing web games.\n\nFor those of you building and releasing browser games:\n\n1. Which platforms or ad networks give you the best return for your effort? (In terms of traffic, eCPM, revenue split, or developer support)\n\n2. Do you prefer upfront sponsorship deals, ad-supported portals, or voluntary pay-what-you-want models?\n\n3. Are there any platforms, deal structures, or networks you’d recommend avoiding?\n\nAny insights, recent experiences, or advice on where to focus initial efforts would be greatly appreciated. Than…",
+      "likes": 0,
+      "comments": 2,
+      "postedAt": "2026-07-25T02:25:57.000Z",
+      "thumbnailUrl": null
+    }
+  ]
+}

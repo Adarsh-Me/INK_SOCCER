@@ -1,0 +1,155 @@
+{
+  "query": "crazygames after:2026-09-01",
+  "posts": [
+    {
+      "id": "2130804376692515222",
+      "url": "https://x.com/0xPajke/status/2130804376692515222",
+      "author": {
+        "handle": "nerfpajke",
+        "displayName": "Pajke"
+      },
+      "text": "CrazyGames is a good proxy for browser based gaming user growth\n\nUp and to the right into the 2030s as people realise we don’t need gatekeepers like Steam anymore https://t.co/Xzjdo2ucBS",
+      "likes": 68,
+      "comments": 12,
+      "reposts": 2,
+      "views": 4241,
+      "postedAt": "2026-12-09T23:18:46.000Z",
+      "thumbnailUrl": "https://pbs.twimg.com/media/HZIjSNvXEAAhWjM.jpg"
+    },
+    {
+      "id": "2110671824279179694",
+      "url": "https://x.com/froessell/status/2110671824279179694",
+      "author": {
+        "handle": "froessell",
+        "displayName": "✌︎ frederik ✌︎"
+      },
+      "text": "$15,000 from one browser game takes 1 to 15 million plays. \n\nI did the math because my first web game, built with Claude Code, went live on CrazyGames today.\n\nBolt Pit is a Three.js arena shooter. It has earned $0 so far, because CrazyGames keeps ads off during the Basic Launch test, which runs until November 5. \n\nOnly games with good numbers get a Full Launch, and that's where the ad revenue share starts.\n\nThe formula:\nRevenue = sessions × ads per session × eCPM ÷ 1,000 × your share\n\neCPM is what advertisers pay per 1,000 ads. CrazyGames allows at most one midgame ad every 3 minutes. The share isn't public, and reports range from 40% to 60%, so I used 50%. The rest are my assumptions, based on reported ad rates:\n\nLow: 1 ad per session, $2 eCPM = $1 per 1,000 plays. You need 15 million plays.\nMid: 2 ads, $5 eCPM = $5 per 1,000 plays. You need 3 million plays.\nHigh: 3 ads, $10 eCPM = $15 per 1,000 plays. You need 1 million plays.\n\nOne developer reported about €1.20 per 1,000 CrazyGames…",
+      "likes": 468,
+      "comments": 60,
+      "reposts": 27,
+      "views": 44765,
+      "postedAt": "2026-10-15T09:59:11.000Z",
+      "thumbnailUrl": "https://pbs.twimg.com/amplify_video_thumb/2110671799402856448/img/himVDg_ecIqWk8qn.jpg"
+    },
+    {
+      "id": "2115730370477838635",
+      "url": "https://x.com/froessell/status/2115730370477838635",
+      "author": {
+        "handle": "froessell",
+        "displayName": "✌︎ frederik ✌︎"
+      },
+      "text": "Stop having your agent write features from scratch and use this, made for solo devs: 280 game mechanics, each broken into its core loop and a small prototype to build first.\n\nIt's called Gameplay Atlas, and it's free. Farming, for example, splits into planting and watering, growth timers, and picking the next crop. Every mechanic also lists what the player weighs up and which games do it well.\n\nI wish I'd had it before Bolt Pit. It averaged 2 minutes 17 seconds of playtime on CrazyGames, and almost nobody came back the next day. The game worked, but the loop ran out fast. Next time I'm handing Claude Code a list like this before the first milestone.\n\nMade by @onefifthblue. Link in the first reply.\n\nWhich mechanic would you prototype first?",
+      "likes": 132,
+      "comments": 17,
+      "reposts": 5,
+      "views": 10189,
+      "postedAt": "2026-10-29T09:00:03.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "2129647441716875733",
+      "url": "https://x.com/photonstorm/status/2129647441716875733",
+      "author": {
+        "handle": "photonstorm",
+        "displayName": "Richard Davey"
+      },
+      "text": "Interesting to see how much more insane the competition for players is now. Our Flash games would get 900k plays *per day* without breaking a sweat back in the day. Audience is everything more than ever.",
+      "likes": 44,
+      "comments": 5,
+      "reposts": 1,
+      "views": 6076,
+      "postedAt": "2026-12-06T18:41:31.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "2119097756937560106",
+      "url": "https://x.com/rebrandgallery/status/2119097756937560106",
+      "author": {
+        "handle": "rebrandgallery",
+        "displayName": "Rebrand"
+      },
+      "text": "CrazyGames Visual Identity by @DixonBaxi 🎮 https://t.co/TTX1iHLYdh",
+      "likes": 192,
+      "comments": 6,
+      "reposts": 7,
+      "views": 3530,
+      "postedAt": "2026-11-07T16:00:50.000Z",
+      "thumbnailUrl": "https://pbs.twimg.com/ext_tw_video_thumb/2119097740697235457/pu/img/KyO8CXH68NdBOEih.jpg"
+    },
+    {
+      "id": "2106008330904990023",
+      "url": "https://x.com/anulagarwal/status/2106008330904990023",
+      "author": {
+        "handle": "anulagarwal",
+        "displayName": "anul agarwal"
+      },
+      "text": "Vibe coding games but making $0? This article might help you! https://t.co/FhLjyQhght",
+      "likes": 702,
+      "comments": 24,
+      "reposts": 55,
+      "views": 239626,
+      "postedAt": "2026-10-02T13:08:08.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "2129129281041178979",
+      "url": "https://x.com/AndreLeboff/status/2129129281041178979",
+      "author": {
+        "handle": "AndreLeboff",
+        "displayName": "Андрей Белов"
+      },
+      "text": "Check out this game I'm playing - Sporibald https://t.co/HmOqZVuI3K #crazygames",
+      "likes": 0,
+      "comments": 0,
+      "reposts": 1,
+      "views": 86,
+      "postedAt": "2026-12-05T08:22:32.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "2130930905900605746",
+      "url": "https://x.com/anulagarwal/status/2130930905900605746",
+      "author": {
+        "handle": "anulagarwal",
+        "displayName": "anul agarwal"
+      },
+      "text": "Wtf we need to stop letting game-devs use AI to make games 😭",
+      "likes": 111,
+      "comments": 26,
+      "reposts": 2,
+      "views": 26770,
+      "postedAt": "2026-12-10T07:41:33.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "2131321030362951709",
+      "url": "https://x.com/CryY666666/status/2131321030362951709",
+      "author": {
+        "handle": "CryY666666",
+        "displayName": "沧瑶"
+      },
+      "text": "扒了 CrazyGames 热门榜前排的几十款小游戏\n\n真正能留住玩家的爆款，90% 都有这 3 个共同点：\n\n第一，3 秒懂玩法\n\n没有冗长的新手教程，点进去滑一下鼠标就知道怎么玩。\n\n第二，极简美术 + 强正反馈\n\n很多热门游戏就是纯色块或低模画风，但是每次消除、升级、撞击的震动和音效这种细节做的很好。\n\n第三，单局 1–3 分钟\n\n这时间正好卡在玩家摸鱼的碎片时间里，一把游戏不费多少时间，，输了还可以点个“再来一局”。\n\n花点时间去海外游戏站扒一个验证过的老玩法，换个干净的题材，\n\n比自我感觉良好的闭门造车要高效的多。",
+      "likes": 58,
+      "comments": 8,
+      "reposts": 2,
+      "views": 2974,
+      "postedAt": "2026-12-11T09:31:46.000Z",
+      "thumbnailUrl": "https://pbs.twimg.com/media/HZP5LCea8AAQUZo.jpg"
+    },
+    {
+      "id": "2120558826282008950",
+      "url": "https://x.com/ezshine/status/2120558826282008950",
+      "author": {
+        "handle": "ezshine",
+        "displayName": "大帅老猿"
+      },
+      "text": "CrazyGames 提交审核了，不知道这种休闲萌系慢节奏的单机游戏能不能过审 https://t.co/CRWAkNdP4Y",
+      "likes": 4,
+      "comments": 2,
+      "reposts": 1,
+      "views": 2234,
+      "postedAt": "2026-11-11T16:46:36.000Z",
+      "thumbnailUrl": "https://pbs.twimg.com/media/HW281bJbwAIMxgN.png"
+    }
+  ]
+}

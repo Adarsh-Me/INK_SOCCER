@@ -1,0 +1,110 @@
+{
+  "query": "crazygames rejected",
+  "posts": [
+    {
+      "id": "1ye6olp",
+      "url": "https://www.reddit.com/r/IndieDev/comments/1ye6olp/i_got_rejected_twice_in_crazy_games_please_tell/",
+      "author": {
+        "handle": "Deepu-L",
+        "displayName": null
+      },
+      "title": "I got rejected twice in crazy games. Please tell me what am I missing here?",
+      "subreddit": "IndieDev",
+      "text": "Rejection Message: The overall quality of the game does not yet meet the expectations of our platform\n\nCrazy Games Link: https://www.crazygames.com/preview/3d124b30-8b87-49e0-9804-6f9e658b9fff?gameBuildId=e40e1ad7-37d7-4d21-be58-928045f83f58&qaTool=true&disableSubmitQA=true&role=developer\n\nBut the same was accepted in gamepix and its link: https://www.gamepix.com/play/zodoku-a-binary-puzzle\n\nPlease review and give me your honest feedback or Suggestions.",
+      "likes": 0,
+      "comments": 14,
+      "postedAt": "2026-12-06T10:06:35.000Z",
+      "thumbnailUrl": "https://preview.redd.it/4ulp1eh9yw5i1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=566d4a4ef6163c36c5e52c0f05ace38350655841"
+    },
+    {
+      "id": "1y84fyn",
+      "url": "https://www.reddit.com/r/GameDevelopersOfIndia/comments/1y84fyn/i_got_rejected_twice_from_crazygames_with_same/",
+      "author": {
+        "handle": "Deepu-L",
+        "displayName": null
+      },
+      "title": "I got rejected twice from crazygames with same message. Please help me what am I missing here.",
+      "subreddit": "GameDevelopersOfIndia",
+      "text": "Crazy Games message: The overall quality of the game does not yet meet the expectations of our platform.\n\nCrazy Games Link: https://www.crazygames.com/preview/3d124b30-8b87-49e0-9804-6f9e658b9fff?gameBuildId=e40e1ad7-37d7-4d21-be58-928045f83f58&qaTool=true&disableSubmitQA=true&role=developer\n\nYoutube Playables, CoolMath games and Poki did not even accept me as a developer yet.\n\nPlease help me what should I do. I am completely disappointed and dont know what to do.",
+      "likes": 0,
+      "comments": 16,
+      "postedAt": "2026-11-29T03:28:07.000Z",
+      "thumbnailUrl": "https://preview.redd.it/d0h7b1is0h4i1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=fb80e74285ccde743078cf72b383d71a5595e374"
+    },
+    {
+      "id": "1y8dj84",
+      "url": "https://www.reddit.com/r/SoloDev/comments/1y8dj84/my_game_just_got_rejected_from_crazygames_and_i/",
+      "author": {
+        "handle": "TommyGameDev",
+        "displayName": null
+      },
+      "title": "My game just got rejected from CrazyGames and I need help to understand why",
+      "subreddit": "SoloDev",
+      "text": "My game got rejected with the reason “*overall quality”.*\n\nI’ve shared my game on Reddit before, and have some returning players who put 30 min to a few hours into the game, so I know it’s playable.\n\nStill, there’s room for improvement, but I wonder  what the main issues are.\n\nIf you have a few minutes, can you tell:\n\nIs it clear what the game is about and how to play it?  \nDoes it look polished or unfinished?  \nDid you stop because it wasn’t fun or because it’s not your type of game?\n\nYou can play it in the browser [here](https://lasergrid.app/?from=rd-solodev-cg) \n\nDisclosure: the game is built with ClaudeCode.",
+      "likes": 0,
+      "comments": 24,
+      "postedAt": "2026-11-29T12:26:14.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1ssm9sh",
+      "url": "https://www.reddit.com/r/playmygame/comments/1ssm9sh/my_game_uploaded_to_crazygames_was_rejected/",
+      "author": {
+        "handle": "Additional_Quail_690",
+        "displayName": null
+      },
+      "title": "My game uploaded to CrazyGames was rejected",
+      "subreddit": "playmygame",
+      "text": "Game Title: color spin\n\nPlayable Link: https://www.gamepix.com/it/play/color-spin\n\n I recently uploaded a game to CrazyGames under the basic launch option. I thought they were quite flexible when approving games for a basic launch. However, my game was rejected twice in a row, which left me a bit disappointed.\n\nI’d like to understand what I could improve and what gives the impression that the game is low quality.\n\n(Game pix version is similar to the one uploaded on the site, except for fonts and some aesthetic details).",
+      "likes": 1,
+      "comments": 2,
+      "postedAt": "2026-04-22T13:56:16.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1xfnmx6",
+      "url": "https://www.reddit.com/r/playmygame/comments/1xfnmx6/browser_free_crazygames_rejected_my_game_thrice/",
+      "author": {
+        "handle": "Fun-Ad-1056",
+        "displayName": null
+      },
+      "title": "[Browser, Free] CrazyGames rejected my game thrice for \"overall quality\" – can you tell me what's wrong with it?",
+      "subreddit": "playmygame",
+      "text": "Game Title: The Weapon Remembers\n\nPlayable Link: [The Weapon Remembers - Playable link](https://www.crazygames.com/preview/cbe4cce4-9ba8-4365-bf0c-8bbd88cb33b5?gameBuildId=f9c704b7-927a-4b2f-92a5-8842149a3492&qaTool=true&disableSubmitQA=true&role=developer)\n\nPlatform: Web browser (desktop and mobile).\n\nDescription:\n\nThe Weapon Remembers is a free top-down action roguelite that runs in your browser, with no download and no sign-up. You play Iria, who carries Nera, a living weapon that has forgotten what it was. Nera watches how you fight (aggressive, evasive, precise or crowd-control) and evolves into one of six forms to match your style. When you die, the weapon remembers how, and that death becomes a mutation for your next run. There are guardian bosses, several regions and a hub to return to between runs. Controls: WASD to move, Space to dash, Q for the weapon's ability, R for the ultimate; Nera attacks on its own. Mobile has a virtual joystick and buttons, and a gamepad works too.\n…",
+      "likes": 0,
+      "comments": 7,
+      "postedAt": "2026-10-26T04:50:27.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1xlco7n",
+      "url": "https://www.reddit.com/r/gamedev/comments/1xlco7n/has_anyone_been_rejected_by_crazygames_or_poki/",
+      "author": {
+        "handle": "CuriousCtrlZ",
+        "displayName": null
+      },
+      "title": "Has anyone been rejected by CrazyGames or Poki and then got in on resubmission? What made the difference?",
+      "subreddit": "gamedev",
+      "text": "Solo dev here. I made a top-down police chase game for the browser and applied to both portals last week. Poki said no because their developer beta is limited right now. CrazyGames reviewed it and replied with one line: “The overall quality of the game does not yet meet the expectations of our platform.”\n\nSince then I’ve replayed my own first two minutes the way a reviewer would. I found a quiet opening, no clear goal on screen, too much text and a camera too far out, and I’ve reworked all of it.\n\nFor those who’ve been through this: was it the first minute, polish, performance, something else? Did resubmitting work, or did you go elsewhere (GameDistribution, itch io, your own site)?",
+      "likes": 0,
+      "comments": 6,
+      "postedAt": "2026-11-01T19:54:40.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "112qr69",
+      "url": "https://www.reddit.com/r/Unity2D/comments/112qr69/game_rejected_on_crazy_games/",
+      "author": {
+        "handle": "viku99",
+        "displayName": null
+      },
+      "title": "Game Rejected On Crazy Games.",
+      "subreddit": "Unity2D",
+      "text": "Hello everyone,\n\nI have uploaded my unity webgl game to [https://www.crazygames.com/](https://www.crazygames.com/). It is 2d board based game.  \nMy game is rejected and they have not provided any reasons or feedback.  This is the link of their guidelines [https://docs.crazygames.com/general/quality-guidelines/](https://docs.crazygames.com/general/quality-guidelines/) which I have read carefully and again done some changes and uploaded again , results same the game is rejected again.  \n\n\nRight now I don't have any clue what changes should I do for the approval , I though the issue is with the game , so I have created another game which is 3d endless game (similar flow as games available on crazy games) and uploaded that game , but result same game is rejected. Now one of my game is also live on playstore but crazy game is not approving my game. I have sent emails regarding the game rejection to their support email but there is no response from their side.  \n\n\nAnyone has idea or work ex…",
+      "likes": 1,
+      "comments": 14,
+      "postedAt": "2023-02-15T05:47:58.000Z",
+      "thumbnailUrl": "https://a.thumbs.redditmedia.com/dDd82rwYamHbq2E7LiIKAKJUUHF4iC6Sr8narnVTy90.jpg"
+    }
+  ]
+}

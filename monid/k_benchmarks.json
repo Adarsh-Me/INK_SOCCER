@@ -1,0 +1,84 @@
+{
+  "query": "CrazyGames basic launch benchmarks D1 retention average playtime requirements",
+  "mode": "pro",
+  "results": [
+    {
+      "title": "Basic Launch Guide - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/resources/basic-launch-metrics",
+      "description": "",
+      "snippet": "## 1. Average play time\n**What it is:** The average time a player spends in your game in a single play.\n**Why it matters:** Longer plays mean players are hooked on your core loop.\n**What success looks like:** Successful titles often see **10+ minutes** of average play time.\n\n## 2. Day 1 retention\n**What it is:** The percentage of new players who come back to play exactly 1 day after their first play.\n**Why it matters:** Retention proves your game is memorable and gives players a reason to return.\n**What success looks like:** Strong games often achieve **10-15%** Day 1 Retention.\n\n## 3. Conversion\n**What it is:** The percentage of visits to your game page that lead to a play of at least 1 minute.\n**Why it matters:** Low conversion means users leave your game before actually achieving a meaningful play. This can be linked to slow load times or to confusing game onboarding.\n**What success looks like:** Top-performing titles typically convert **80%+** of players, load in under **10 seconds**, and have a build size below **20 MB**.",
+      "acquired_at": "2026-11-27T23:37:55Z"
+    },
+    {
+      "title": "CrazyGames Basic Launch Score: The Metrics, the 15-Point Scorecard and the New CTR Metric",
+      "url": "https://publishers.bitbite.games/guides/crazygames-basic-launch-score",
+      "description": "",
+      "snippet": "- **Dashboard:** your developer dashboard updates daily. Day 1 retention shows up a day later.\n\n| Metric | What it measures | What CrazyGames calls good |\n|---|---|---|\n| Average play time | Average time a player spends in one session | Successful titles often see 10+ minutes |\n| Day 1 retention | Share of players who come back the day after their first session | Strong games often get 10 to 15 percent |\n| Conversion | Share of players who play at least one minute after starting | Top titles often convert 80 percent or more, load in under 10 seconds and have a build under 20 MB |\n| CTR (from Nov 23, 2026) | Share of players who click your game after seeing its thumbnail | Among the top 20 percent of Basic Launch games in your category |\n\n- **Examples (all self-reported):** desktop 19 min 00 s play time scored 4/5, 3.55 percent Day 1 retention 2/5, 61.82 percent conversion 3/5, total 9/15 (Fujiyama Hanbun). Desktop 5 min 52 s scored 2/5 and 62.27 percent conversion 2/5 in the Puzzle category\n\n- **Day 1 retention:** add progression (levels, unlocks, upgrades), simple daily hooks, and save progress. CrazyGames also names bugs and rough edges as major reasons players don't return.",
+      "published_at": "2026-11-14T00:00:00Z",
+      "acquired_at": "2026-11-20T10:37:13Z"
+    },
+    {
+      "title": "How to get your first 1,000 browser game players",
+      "url": "https://bountyboard.gg/blog/how-to-get-your-first-1000-browser-game-players",
+      "description": "",
+      "snippet": "CrazyGames publishes the clearest public target for \"good enough.\" Its [Basic Launch metrics page](https://docs.crazygames.com/resources/basic-launch-metrics/?utm_source=bountyboard&utm_medium=referral&utm_campaign=blog&utm_content=how-to-get-your-first-1000-browser-game-players) lists what it watches: 10 or more minutes of average play time, 10 to 15% Day 1 retention, and 80% or more of players reaching at least one minute of gameplay, with load times under 10 seconds and builds under 20 MB. That window runs 7 to 21 days and closes once a game has been live 7 days and reached 500 plays.\n\n**CrazyGames is the first real gate.** Its process runs in two stages: a Basic Launch that goes live with no customization, optional SDK, and monetization off, then a Full Launch with SDK integration for games whose numbers hold up. Submissions do get rejected, often for feeling like something already in the catalog.",
+      "published_at": "2026-08-19T00:00:00Z",
+      "acquired_at": "2026-11-28T07:02:52Z"
+    },
+    {
+      "title": "Bounty Board Arcade vs CrazyGames, Poki, and Newgrounds",
+      "url": "https://bountyboard.gg/blog/bounty-board-arcade-vs-crazygames-poki-newgrounds",
+      "description": "",
+      "snippet": "needing to customize your game for CrazyGames\": the SDK is optional and monetization is off. A Full Launch requires the SDK, and ads run through the platform. The [technical requirements](https://docs.crazygames.com/requirements/technical/?utm_source=bountyboard&utm_medium=referral&utm_campaign=blog&utm_content=bounty-board-arcade-vs-crazygames-poki-newgrounds) are generous by portal standards: initial download 50MB or less, 250MB total, 1500 files, and 20MB or less for mobile homepage eligibility.\nThe gate is what happens after you are live. [The Basic Launch window](https://docs.crazygames.com/resources/basic-launch-metrics/?utm_source=bountyboard&utm_medium=referral&utm_campaign=blog&utm_content=bounty-board-arcade-vs-crazygames-poki-newgrounds) ends once the game has been live at least 7 days and reached 500 plays, and closes automatically after 21 days if the plays do not arrive. CrazyGames publishes what a good result looks like: 10 or more minutes of average play time, 10% to 15% Day 1 retention, 80% or more of players converting, a load under 10 seconds, and a build below 20MB. The documentation frames those as \"what success looks like\" rather than hard pass marks.",
+      "published_at": "2026-08-19T00:00:00Z",
+      "acquired_at": "2026-11-28T02:38:02Z"
+    },
+    {
+      "title": "12 real submissions · Freeplay",
+      "url": "https://freeplays.site/guides/crazygames-rejections",
+      "description": "",
+      "snippet": "Plays are CrazyGames' count at the end of Basic Launch, where we read it. The score is our own: CrazyGames' three Basic Launch numbers (start rate, play time, next-day return) scored out of 15. We treat 9 as the line; we never reached it at the end.\n\nThe Basic Launch refusals: “Basic launch games are evaluated based on a comparison to other games in your games' category” (October) and “The game did not reach the performance benchmarks during Basic Launch” (November).\n\n- **Play time and next-day return decide it.** GALEBORN: 3 min 27 s average play and 0.6 % next-day return. CrazyGames says successful titles often see 10+ minutes and strong games 10 to 15 % next-day return.\n\nCrazyGames says Basic Launch ends once the game has been live for at least 7 days and has reached at least 500 plays, or after 21 days if it has not reached 500 plays. Our Basic Launches ran about 7 days each.\n\nCrazyGames' own guidance: successful titles often see 10+ minutes of average play time, strong games often reach 10 to 15 % day-1 retention, and top titles convert 80 %+ of players, load in under 10 seconds and have a build below 20 MB.",
+      "published_at": "2026-11-28T00:00:00Z",
+      "acquired_at": "2026-11-30T20:58:42Z"
+    },
+    {
+      "title": "My Claude Code game got 664 plays. Fewer than 1 in 100 came back the next day",
+      "url": "https://x.com/froessell/article/2112089812383486321",
+      "description": "",
+      "snippet": "A new game on CrazyGames starts in a Basic Launch, a test with a limited audience and no ads, which is why Bolt Pit has earned nothing yet.\nCrazyGames scores the game on three numbers and compares them with other games on the platform:\n- average playtime per session\n- gameplay conversion, the share of players still playing one minute after they start\n- day-one retention, the share of players who come back the next day\nIts own guide says successful games often reach 10 minutes or more of playtime, strong games get 10 to 15% day-one retention, and top titles convert 80% or more of players into gameplay.\n\nThese are the totals from my portal on October 18:\n- average playtime: 3 minutes 0 seconds\n- gameplay conversion: 31.41%\n- day-one retention: 0.70%\n- rating: 7.1 from 14 ratings\n- impressions: 40,000, with a click rate of 1.8%\n\nPlaytime first. In automated test runs, bots clear all six waves, including the boss, in 115 to 125 seconds. One full run is about two to three minutes of content, so an average session of 3 minutes means players were seeing roughly everything the game had, once. The game had nothing to do after the boss.",
+      "published_at": "2026-10-19T07:53:46Z",
+      "acquired_at": "2026-11-17T15:10:03Z"
+    },
+    {
+      "title": "What 439 strangers on cheap phones taught a game with no engine news - Song of Larithea",
+      "url": "https://indiedb.com/games/song-of-larithea/news/what-439-strangers-on-cheap-phones-taught-a-game-with-no-engine",
+      "description": "",
+      "snippet": "CrazyGames does not show a new game to everybody at once. It starts with Basic Launch: the game goes to a small share of their players, with no ads and no money, until it has been live for 7 days and has 500 plays (or for 21 days at most). Larithea went in on 21 November and reached 500 plays on 28 November. Then CrazyGames scores three numbers against other games in the same category. On computers the average play was 2 minutes 45 seconds, 1.77% of players came back the next day, and 34% of the people who opened the game started playing; the next score up starts at 6 minutes 23, 3.42% and 50%. On phones it was 2 minutes 6, 1.38% and 12%. Larithea did not reach the goal, because most people left inside the first tutorial.",
+      "published_at": "2026-11-30T00:00:00Z",
+      "acquired_at": "2026-12-02T10:28:38Z"
+    },
+    {
+      "title": "My \"Dream Project\" flopped on CrazyGames, so I pivoted. Here’s what I learned about the brutal reality of web gaming stats.",
+      "url": "https://reddit.com/r/gamedev/comments/1spr40q/my_dream_project_flopped_on_crazygames_so_i",
+      "description": "",
+      "snippet": "**The \"Basic Launch\" Stats after 14 days of basic evaluation:**\n- **Plays:** 720 (Ouch)\n- **CTR:** 0.3%\n- **Average Playtime:** 10m 45s\n- **Retention (D1):** 6.25%\n- **Rating:** 6/15 (Below requirements)\n\n**The \"Basic Launch\" Stats so far:**\n- **Average Playtime:** 18m (Desktop) / 36m (Mobile!)\n- **Retention (D1):** 12.03%\n- **CTR:** 0.6% (Double my last game, though still room to grow!)\n- **Rating:** 15/15 (Ready for Full Launch)\n\nDid you look at [Crazy Game's suggested metrics](https://docs.crazygames.com/resources/basic-launch-metrics/)? They recommend under 20MB, for example, as your size threshold.",
+      "published_at": "2026-04-19T12:03:19Z",
+      "acquired_at": "2026-10-15T20:01:17Z"
+    },
+    {
+      "title": "CrazyGames Documentation",
+      "url": "https://docs.crazygames.com",
+      "description": "",
+      "snippet": "Games follow a two-stage launch process: *Basic Launch* and *Full Launch*. The goal of this process is to **shorten the initial launch timeline** and **evaluate real-world performance** before proceeding to a global release. You can learn more about how we select games for launch on our [FAQ page](https://docs.crazygames.com/faq/#how-do-you-decide-which-games-to-launch). For tips about launching your game in Basic Launch, see the\n\nProgression to the *Full Launch* stage is based on four key engagement metrics - *average playtime, retention, conversion to gameplay and click-through rate (CTR)*. CTR is measured for games that start or restart Basic Launch on or after 23 November 2026. These metrics will be benchmarked against other games on the platform. During the *Basic Launch* stage, you'll have the opportunity to **monitor performance and gather user feedback**.\nThe *Basic Launch* period ends once your game has been live for at least **7 days** *and* has reached at least **500 plays**. Both thresholds must be met, so a game that reaches 500 plays sooner still runs for the full 7 days. If your game hasn't reached 500 plays by then, the period ends automatically after **21 days**.",
+      "acquired_at": "2026-12-12T21:01:22Z"
+    },
+    {
+      "title": "CrazyGames Basic Launch vs Full Launch: what each stage requires",
+      "url": "https://portalready.world/portals/crazygames-basic-launch-vs-full-launch",
+      "description": "",
+      "snippet": "During that window the developer dashboard updates daily, with Day 1 retention appearing a day later than the other metrics. Updates to a Basic Launch game are approved automatically and can be pushed at any time ([Basic Launch metrics](https://docs.crazygames.com/resources/basic-launch-metrics/)); the FAQ says game and art updates in this stage go live instantly ([FAQ](https://docs.crazygames.com/faq/#how-long-does-it-take-for-an-update-to-go-live)).\n\nProgress depends on average playtime, conversion to gameplay and retention, benchmarked against other games on the platform ([launch process](https://docs.crazygames.com/#launching-on-crazygames)). The Basic Launch guide defines conversion as the share of players who keep playing for at least one minute after starting ([Basic Launch metrics](https://docs.crazygames.com/resources/basic-launch-metrics/)). That guide describes what strong titles often reach; it does not publish a pass mark.",
+      "published_at": "2026-10-03T00:00:00Z",
+      "acquired_at": "2026-11-27T07:50:35Z"
+    }
+  ]
+}

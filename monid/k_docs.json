@@ -1,0 +1,77 @@
+{
+  "query": "CrazyGames developer documentation quality guidelines requirements for submitting a game",
+  "mode": "pro",
+  "results": [
+    {
+      "title": "Gameplay - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/requirements/gameplay",
+      "description": "",
+      "snippet": "This page outlines the requirements that submitted games must meet to ensure a high-quality game experience. While we are not looking for the \"perfect\" game, our goal is to help players discover your well-crafted game without encountering inappropriate or subpar content. Only games that prioritize quality and gameplay will be allowed on the platform. Developers who repeatedly submit non-compliant games may face restrictions on future submissions.\n\nOur team performs several visual and functional checks on each submitted game. Ensure your game meets the following criteria:\n- **Readable Content:** Text and images must be legible on devices with a `devicePixelRatio:1`, on responsive iframe sizes (16x9 ratio) and mobile screens (if applicable). These are the most important iframe sizes for our audience:\n- `907 x 510 px` (desktop - non-fullscreen)\n- `1216 x 684 px` (desktop - non-fullscreen)\n- `1077 x 606 px`\n\nGuideline\nHave a look at our [Quality Guidelines](https://docs.crazygames.com/requirements/quality) for more suggestions and best practices on how to publish a succesful game, covering onboarding and other principles. These are not mandatory but strongly recommended.",
+      "acquired_at": "2026-11-28T07:04:50Z"
+    },
+    {
+      "title": "Quality guidelines",
+      "url": "https://docs.crazygames.com/general/quality-guidelines",
+      "description": "",
+      "snippet": "applicable.\nThese standards set the bar of entry and are all taken into consideration when we are manually reviewing your game submissions.\nWhether a game is ‘good’ or ‘bad’ can often be subjective, but there are best practices learned from our experiences with successful games. The following list is non-exhaustive.\n## Is your game easy to play? Are the rules and objectives clear?\nAttributes of a web game that adheres to best practices:\n- There are clear goals that the player can reach.\n- Errors don't hinder the experience.\n- The game loads quickly.\n- The game is easy to learn.\n- The game is easy to understand — the language is correct and clear, well translated, or the game makes good use of universal graphics prompts.\n- The game is either immediately intuitive, has a tutorial, or has very clear help features.\n- Chats and usernames should be well moderated and inappropriate words should either be censored or blocked.\n- The controls are consistent and intuitive.\n- Start and progression are clear.\n- Buttons are clearly labeled to indicate how to proceed.\n- Buttons are not sized to encourage ads or other behaviors.\n- Buttons do not have delays to confuse users or",
+      "acquired_at": "2023-03-21T05:27:08Z"
+    },
+    {
+      "title": "Introduction - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/requirements/intro",
+      "description": "",
+      "snippet": "To be published on CrazyGames, your game must meet our requirements. We designed these standards to ensure all games on our platform are fun, unique, visually appealing, and properly integrated.\n\naudio setting](https://docs.crazygames.com/sdk/game/#game-settings) |\n| **[Gameplay](https://docs.crazygames.com/requirements/gameplay)** | - Basic visual QA checks - Adhere to PEGI12 | - Full visual QA check - Land directly in gameplay |\n| **[Advertisement](https://docs.crazygames.com/requirements/ads)** | - CrazyGames monetization is disabled - No external ads | - Ads through SDK, following our guidelines - Works with AdBlock |\n| **[Account\n\nAs part of the submission process, you will also need to provide qualitative metadata (game description and controls) and [Game covers](https://docs.crazygames.com/requirements/game-covers) (images and videos).\n## Guidelines & resources\nAdditionally we offer some [Quality Guidelines](https://docs.crazygames.com/requirements/quality) to optimize your game for success on the CrazyGames platform. These are optional but based on our insights in our audience and web gaming. Guidelines are marked with Guideline throughout the documentation.",
+      "acquired_at": "2026-11-28T05:42:17Z"
+    },
+    {
+      "title": "FAQ & Contact - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/faq",
+      "description": "",
+      "snippet": "2. Submitting & Publishing Your Game\nTo submit your game, you'll need:\n- Your game build for the web\n- SDK integration\n- Game metadata (description, instructions, thumbnails)\n- Design and video for the game cover and game trailer\n#### Step A: Initial Quality Assurance (QA) check\nEvery game goes through an initial review by our QA team. We spend real time playing each submission to check that it runs smoothly, meets our quality standards, and is genuinely fun to play.\nSometimes a game isn't quite ready to move forward at this stage. That can happen for a few reasons, including (but not limited to):\n- Bugs or broken mechanics\n- Missing English-language support\n- Unoriginal content (e.g. clones or asset flips)\n- Inappropriate themes or content\n- Not yet meeting our Developer Requirements,\n\n#### How do I publish a game on CrazyGames?\nTo publish a game on CrazyGames, developers submit their HTML5 build through the [developer portal](https://developer.crazygames.com/), integrate the CrazyGames SDK, and provide required metadata such as descriptions, thumbnails, and instructions. The team reviews submissions to ensure quality, technical performance, and compliance before approval.",
+      "acquired_at": "2026-11-28T09:17:28Z"
+    },
+    {
+      "title": "Technical - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/requirements/technical",
+      "description": "",
+      "snippet": "File Size & Count Limits\nA key factor of a web game's success is the time it takes for a user to start playing. This is why we enforce strict file size limits.\n- [Basic Implementation](https://docs.crazygames.com/requirements/intro) A maximum **total file size of 250MB** is allowed. There's a file count limit on **1500 files** as high file counts will make loading slower.\n- [Basic Implementation](https://docs.crazygames.com/requirements/intro) The game must have an **initial download size ≤ 50MB**. In order to be eligible for the mobile homepage, the initial download size needs to be ≤ 20MB.\n- When the SDK is integrated (*optional for basic implementation, mandatory for full implementation*), the initial download size is measured between the start of loading and the occurence of the first `Gameplay start` event triggered through the [`Game module`](https://docs.crazygames.com/sdk/game#gameplay-startstop). This event should be triggered when the user enters in a playable state, so excludes menus and additional loading steps.\n- In case the SDK is not integrated, **total file size is used and thus should be ≤ 50MB (20MB to be eligible for the mobile home page)**.\n- For",
+      "acquired_at": "2026-11-27T23:23:34Z"
+    },
+    {
+      "title": "Game covers",
+      "url": "https://docs.crazygames.com/requirements/game-covers",
+      "description": "",
+      "snippet": "You must add 3 cover images (landscape, portrait and square) and upload preview videos when you submit your game to CrazyGames. We also advise updating your covers occasionally after publication. But what are the game covers, and why is it important to spend time perfecting them? What guidelines should you follow to create something that looks amazing?\n\n### Mandatory sizes\nYou’ll need to upload 3 different sizes for your game :\n- Landscape - 16:9 (1920x1080 pixels)\n- Portrait - 2:3 (800x1200 pixels)\n- Square - 1:1 (800x800 pixels)\nThe three covers should feature consistent visuals and aesthetics, ensuring that users can easily recognize your game whether they're looking at the square or landscape cover.\n\nRestrictions\n- Don’t put borders around your game covers\n- Don’t write anything else other than your game’s title (e.g. don’t write New, Updated, Play or Play now,...)\n- Don’t put icons or store logos in the visuals\n- Don’t use copyrighted visuals that you don’t have the right to use\n- Don’t use blurry or pixelated visuals\n###\n\n#### Keep it simple!\nOver-cluttered covers are hard to scan, especially on small screens. You should keep it clean, well-balanced, and easy to read.",
+      "acquired_at": "2026-11-27T22:59:04Z"
+    },
+    {
+      "title": "CrazyGames Documentation",
+      "url": "https://docs.crazygames.com",
+      "description": "",
+      "snippet": "All game submissions are carefully reviewed by our QA team according to our technical and quality requirements. Please take the time to read our [requirements section](https://docs.crazygames.com/requirements/intro) to ensure your game submission is accepted.\n\nCheck our [requirements section](https://docs.crazygames.com/requirements/intro) for detailed requirements for each phase. Our QA tool will guide you through the submission and review process step by step.",
+      "acquired_at": "2026-12-04T11:53:38Z"
+    },
+    {
+      "title": "Publishing on CrazyGames | PlayCanvas Developer Site",
+      "url": "https://developer.playcanvas.com/user-manual/publishing/crazygames",
+      "description": "",
+      "snippet": "such as its description, controls, thumbnails and trailer. CrazyGames then launches it in stages, and emails you\n\n## Requirements​\nCrazyGames checks every game against its [requirements](https://docs.crazygames.com/requirements/intro/). These are the ones that most often affect a PlayCanvas game:\n- **Download size.** The files your game loads before the first `gameplayStart()` must add up to 50 MB at most, or 20 MB to be shown on CrazyGames' mobile homepage. The whole build can be up to 250 MB, in no more than 1,500 files. [Texture compression](https://developer.playcanvas.com/user-manual/optimization/texture-compression/) and the other [load-time tips](https://developer.playcanvas.com/user-manual/optimization/load-time/) help you stay inside these limits.\n- **Performance.** Your game must work in Chrome and Edge, and run smoothly on a Chromebook with 4 GB of RAM. CrazyGames turns off games on Safari if they don't work well there.\n- **No fullscreen button.** CrazyGames adds its own, and games may not have one.\n- **Ads from the SDK only.** Your game can't show ads from anywhere else, and it must work when no ad is shown.\n- **English.** Your game must be available in English.",
+      "acquired_at": "2026-11-26T01:57:11Z"
+    },
+    {
+      "title": "CrazyGames requirements 2026: size, SDK, ads, how to submit",
+      "url": "https://freeplays.site/guides/portals/crazygames",
+      "description": "",
+      "snippet": "## Who can submit, and how\n1. Create a developer account on developer.crazygames.com and submit the game there. Anyone can submit.\n[docs.crazygames.com/faqchecked 28 Nov 2026](https://docs.crazygames.com/faq/)\n2. On the submit form (you need to sign in to see it), files go up loose with index.html at the root; zip files are refused.\n[developer.crazygames.com/submitchecked 24 Nov 2026](https://developer.crazygames.com/submit)\n3. A person plays the game in QA. If it passes, it goes to Basic Launch with real players. Ads are switched off during Basic Launch, so it earns nothing yet.\n\n- Loose files with index.html at the root: 50 MB first download (the whole game, without the SDK); 250 MB and 1,500 files in all with it.\n- Gameplay within 20 seconds, one click at most; runs on a 4 GB Chromebook.\n- Ads only through the CrazyGames SDK, at natural breaks, at most every 3 minutes, game paused and muted.\n- Still playable with an ad blocker.\n- No fullscreen button, outside login, cross-promotion or app store link.\n- Landscape on desktop; touch controls if it runs on phones.\n- English text, PEGI 12 content.\n- Three covers and two 15 to 20 second videos ready.",
+      "published_at": "2026-11-28T00:00:00Z",
+      "acquired_at": "2026-11-30T01:14:04Z"
+    },
+    {
+      "title": "Advertisement - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/requirements/ads",
+      "description": "",
+      "snippet": "Warning\n- If your game is currently in the [Basic Launch](https://docs.crazygames.com/#launching-on-crazygames) phase:\n- Advertisements will be disabled; no revenue will be shared.\n- If you did integrate the Ads SDK, our team will check to make sure the game runs smoothly while ads are disabled. The game will be rejected if it does not. *For example: Game doesn't freeze between levels. There should not be rewarded ad buttons without effect.*\n- Only Ads requested through the CrazyGames SDK are allowed.\nThese types of advertisements are available through the CrazyGames SDK:\n- Video ads\n- Midgame ads: between levels or stages\n- Rewarded ads: when giving a reward (CrazyGames provides fallback banners)\n- In-game banners\nIn-game ads and purchases should provide a meaningful and rich experience for the player and should not appear before the user has experienced a reasonable amount of gameplay. Most importantly, in-game ads should not:\n- Interrupt gameplay\n- Trigger deceptively\n- Chain multiple ads\n\nas a surprise:** Advertisements should not be shown while a user is playing. We do not allow disruptive ads since they will scare users away. Instead, show them at a logical",
+      "acquired_at": "2026-12-13T07:26:21Z"
+    }
+  ]
+}

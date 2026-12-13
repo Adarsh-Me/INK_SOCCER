@@ -1,0 +1,20 @@
+{
+  "query": "crazygames submission",
+  "posts": [
+    {
+      "id": "1y7quin",
+      "url": "https://www.reddit.com/r/IndieDev/comments/1y7quin/crazygame_submission_first_version_of_my_game_got/",
+      "author": {
+        "handle": "Code_Dreamer_666",
+        "displayName": null
+      },
+      "title": "Crazygame submission: first version of my game got accepted into basic launch and get rejected due to poor performance. Second version with significantly improvement cannot even get into basic launch. Why?",
+      "subreddit": "IndieDev",
+      "text": "I had built this game called apexra, where it is a browser based, single player racing game with AI components. \n\nFor the V1 of the game, it has features like battery management (something like a boost and can be recharged), weather dynamics (weather can change during a race, which affect the track condition, car grip and handling), different tyres (different tyre provide different levels of grip and performance depending on track conditions). There is also a career mode that contains 8 circuits and some car with different stats. \n\n  \nHowever, the graphic, UI and UX of V1 is not that smooth. For example, u need multiple click to get into one race. At that time, it supports both desktop and mobile. And after the basic launch period ends, it get rejected due to poor performance, I remembered my game got around 64K impression, 3.4% CTR, 3m30s average playing and around 1% of Day 1 retention.\n\n  \nNow, the V2 version, which simplify the UI and UX, make it such that you only needs 2 clicks …",
+      "likes": 0,
+      "comments": 2,
+      "postedAt": "2026-11-28T17:01:15.000Z",
+      "thumbnailUrl": null
+    }
+  ]
+}

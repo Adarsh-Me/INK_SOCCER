@@ -1,0 +1,55 @@
+{
+  "postId": "1suc6jh",
+  "comments": [
+    {
+      "id": "ovihn5b",
+      "author": "elio_gAmedev3209",
+      "text": "sto anche io al basic launch col mio gioco,sono passati due mesi dal post come ti è andata?comunque sse hai ancora bisogno di consigli se vuoi ti provo il gioco e ti dico (per quanto ne possa sapere perche sono in una situazione simile alla tua ma magari ci aiutiamo)",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-07-04T14:38:58.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "pes2xkx",
+      "author": "bishvjit-gupta",
+      "text": "Can i get your game link. So i also can understand how content i want and how polished my game should be. I also want to publish a game on there but i am afraid to get rejected so i am polishing it as much i can so i get selected. My game link- https://bishvjit-gupta.itch.io/space-dash",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-10-09T03:48:33.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "oi5fhsb",
+      "author": "wiseman_softworks",
+      "text": "Do you already track analytics events?\n\n If not, plug an analytics package (e.g. Firebase is the most straightforward one) and start looking for churn points.\n\n Check out this free tool that works on top of Firebase and helps to understand where your game might suck: https://fastsight.ai/",
+      "likes": 0,
+      "replies": 0,
+      "postedAt": "2026-04-25T05:38:49.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "oi027oa",
+      "author": "[deleted]",
+      "text": "[deleted]",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-04-24T12:28:09.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "oi81nl5",
+      "author": "NinjaGraphics",
+      "text": "Yup they were terrible after the 1st 24 hour, loading time was huge, fixed it from ~10s to ~0.3s now so lets see how the stats will improve.\nUpdated the thumbnails too cos the CTR was terrible.\n\n Have you had experience on submitting games there?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-04-25T16:29:10.000Z",
+      "parentId": "oi027oa",
+      "depth": 1
+    }
+  ]
+}

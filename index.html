@@ -4,11 +4,26 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <title>INK STRIKER</title>
+    <!-- CrazyGames SDK v3: harmless when the script cannot load (localhost,
+         Netlify, an ad blocker) — src/platform/crazy.ts feature-detects it. -->
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
     <style>
       :root { color-scheme: dark; }
       * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
       html, body { width:100%; height:100%; overflow:hidden; background:#241a3d; }
-      body { font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+      body { font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+             /* CrazyGames: tablets long-press/magnify unless text selection is off */
+             -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+             -webkit-touch-callout:none; }
+      /* First-run onboarding: shown inside gameplay, one tap (or 7 s) to skip. */
+      #onboard { position:absolute; left:50%; bottom:12%; transform:translateX(-50%);
+                 z-index:25; padding:14px 22px; background:rgba(26,18,52,.94); color:#f6ecd7;
+                 border:2px solid #ffd43b; border-radius:2px; text-align:center; letter-spacing:.08em;
+                 font-size:13px; font-weight:800; line-height:1.9; pointer-events:none;
+                 transition:opacity .35s ease; white-space:nowrap; }
+      #onboard.hidden { opacity:0; }
+      #onboard b { color:#ffd43b; }
+      #onboard small { display:block; margin-top:4px; font-size:10px; letter-spacing:.22em; color:#b9aed6; }
       #app { position:fixed; inset:0; }
       #gl { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; }
       #hud { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
@@ -68,7 +83,11 @@
         <div class="tbtn" id="t-cam">CAM</div>
         <div class="tbtn" id="t-pause">❚❚</div>
       </div>
-      <div id="boot">Ink Striker</div>
+        <div id="boot">Ink Striker</div>
+        <div id="onboard" class="hidden">
+          <b>W A S D</b> move &nbsp;·&nbsp; <b>MOUSE</b> aim &nbsp;·&nbsp; <b>LMB</b> shoot &nbsp;·&nbsp; <b>RMB</b> pass &nbsp;·&nbsp; <b>SHIFT</b> sprint
+          <small>TAP OR PRESS ANY KEY TO START</small>
+        </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

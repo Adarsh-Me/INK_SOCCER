@@ -1,0 +1,35 @@
+{
+  "query": "crazygames revenue",
+  "posts": [
+    {
+      "id": "1xz8rk5",
+      "url": "https://www.reddit.com/r/PakistaniDevs/comments/1xz8rk5/using_elevate_pay_as_a_pakistani_game_developer/",
+      "author": {
+        "handle": "MainChampionship8568",
+        "displayName": null
+      },
+      "title": "Using Elevate Pay as a Pakistani game developer for CrazyGames (Tipalti) payouts?",
+      "subreddit": "PakistaniDevs",
+      "text": "Hi everyone,\n\nI’m a game developer based in Pakistan earning revenue from CrazyGames. Because my recent international bank wire through Tipalti got delayed for over a week with heavy wire fees (\\~22 EUR), I decided to open an Elevate Pay account.\n\nI submitted all my verification documents—including my CrazyGames developer contract, self-billing invoices, and local bank statements—and my account was officially approved. I’ve now added my Elevate Pay US ACH details as my payout method in CrazyGames (Tipalti), which dropped the payout fee from 22 EUR down to just 1 EUR.\n\nSince this will be my first time receiving money through Elevate Pay:\n\n1. How has your recent experience been using Elevate Pay in Pakistan for speed and local bank withdrawals?\n2. Has anyone else used Elevate Pay to receive Tipalti payouts (like from CrazyGames or similar game platforms) via US ACH without issues?\n\nWould love to hear feedback from fellow Pakistani devs or anyone from the Elevate Pay team. Thanks!",
+      "likes": 8,
+      "comments": 12,
+      "postedAt": "2026-11-18T07:03:57.000Z",
+      "thumbnailUrl": null
+    },
+    {
+      "id": "1p76d7l",
+      "url": "https://www.reddit.com/r/gamedev/comments/1p76d7l/is_it_realistically_possible_to_make_a_fulltime/",
+      "author": {
+        "handle": "ej_Ad8786",
+        "displayName": null
+      },
+      "title": "Is it realistically possible to make a full-time living solely from Web Games (Poki, CrazyGames) in 2025?",
+      "subreddit": "gamedev",
+      "text": "Hello everyone,\n\nI'm an indie developer currently exploring the web game market (HTML5). I see platforms like Poki, CrazyGames, and others getting massive traffic, but information on actual developer earnings is often vague or outdated.\n\nI am trying to understand if pursuing web games as a primary career path is viable today, rather than just a side hustle.\n\nFor those of you who have published on these platforms recently:\n\n1. **Is it your full-time income?** Or does it just cover coffee money/server costs?\n2. **Volume vs. Hits:** Did you need a massive portfolio (10+ games) to make a living wage, or did a single \"hit\" game provide sustainable revenue?\n3. **The Platforms:** How does the revenue share compare between a curated platform like Poki vs. more open ones like CrazyGames or GameDistribution?\n4. **Longevity:** Do games continue to earn well after the initial launch month, or does traffic drop to zero quickly?\n\nAny insights, numbers (RPM/eCPM ranges), or brutally honest advice wo…",
+      "likes": 24,
+      "comments": 55,
+      "postedAt": "2025-11-26T12:22:56.000Z",
+      "thumbnailUrl": null
+    }
+  ]
+}

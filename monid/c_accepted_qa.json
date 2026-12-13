@@ -1,0 +1,255 @@
+{
+  "postId": "1ydut8u",
+  "comments": [
+    {
+      "id": "19topvg7nx6n7",
+      "author": "Tasty-Ad-3753",
+      "text": "How are you using sonnet 5.6 Next?",
+      "likes": 3,
+      "replies": 1,
+      "postedAt": "2026-12-05T23:12:29.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19topxg004bfk",
+      "author": "LostRequirement4828",
+      "text": "use xhigh and ask It's reasoning number, if it says 15 you have sonnet next, if it says 30 is the old one",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-05T23:13:44.000Z",
+      "parentId": "19topvg7nx6n7",
+      "depth": 1
+    },
+    {
+      "id": "19towkjbf3qat",
+      "author": "ChanseysEgg",
+      "text": "Well done. I mean, it's a pretty generic tower defense game, but it's very well balanced and scales well. I tried it on a whim and wasted about 2 hours on it before I died.",
+      "likes": 3,
+      "replies": 2,
+      "postedAt": "2026-12-06T01:42:38.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19towqluekcm8",
+      "author": "LostRequirement4828",
+      "text": "Yes, It's still quite generic, I plan to make it less \"generic\", for now I'm mastering the balance with the mechanics I have implemented already. I've been working on it for like 2 days, It's the best I could do in such a short time",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-12-06T01:46:25.000Z",
+      "parentId": "19towkjbf3qat",
+      "depth": 1
+    },
+    {
+      "id": "19towoh5ua3mo",
+      "author": "LostRequirement4828",
+      "text": "Oh damn, my friends also played for a while, I did myself too, the balance is a long run, I still have work to do. Thank you for playing it!",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T01:45:05.000Z",
+      "parentId": "19towkjbf3qat",
+      "depth": 1
+    },
+    {
+      "id": "19torhy8cindw",
+      "author": "sleepy_roger",
+      "text": "This engagement farming\n\n is so stupid. It's not next anything.",
+      "likes": 10,
+      "replies": 1,
+      "postedAt": "2026-12-05T23:48:55.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tp1gix47s9s",
+      "author": "Ehlert-Wiley97",
+      "text": "are you talking about the fake 5.6 model number in the title or the tracking params left on the link",
+      "likes": 4,
+      "replies": 2,
+      "postedAt": "2026-12-06T03:32:14.000Z",
+      "parentId": "19torhy8cindw",
+      "depth": 1
+    },
+    {
+      "id": "19tp1oq13cvs3",
+      "author": "LostRequirement4828",
+      "text": "you think this is something sonnet 5.5 can do in a couple of hours?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T03:37:21.000Z",
+      "parentId": "19tp1gix47s9s",
+      "depth": 2
+    },
+    {
+      "id": "19tp1sk3p209w",
+      "author": "LostRequirement4828",
+      "text": "show me how your sonnet 5.5 does this buddy",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T03:39:44.000Z",
+      "parentId": "19tp1gix47s9s",
+      "depth": 2
+    },
+    {
+      "id": "19tq0lkmig0ys",
+      "author": "shaymagen",
+      "text": "congrats, getting through crazygames review is no small thing. how long did it take them to approve it and did they ask for any changes first?",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-12-06T16:40:05.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tq0nxlbcu77",
+      "author": "LostRequirement4828",
+      "text": "Thanks! LIke 1 day, they asked for nothing, they just approved it, guess that's a good thing, lol",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T16:41:33.000Z",
+      "parentId": "19tq0lkmig0ys",
+      "depth": 1
+    },
+    {
+      "id": "19toraeoenjz8",
+      "author": "BigMoneyColin",
+      "text": "The models don't actually look bad",
+      "likes": 3,
+      "replies": 2,
+      "postedAt": "2026-12-05T23:44:14.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19torchc7eacg",
+      "author": "LostRequirement4828",
+      "text": "And everything is done in engine, no external assets",
+      "likes": 3,
+      "replies": 0,
+      "postedAt": "2026-12-05T23:45:31.000Z",
+      "parentId": "19toraeoenjz8",
+      "depth": 1
+    },
+    {
+      "id": "19torbrgyr1lv",
+      "author": "LostRequirement4828",
+      "text": "Yea, sonnet 5.6 is crazy good",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-05T23:45:04.000Z",
+      "parentId": "19toraeoenjz8",
+      "depth": 1
+    },
+    {
+      "id": "19toqjcxid5gi",
+      "author": "teraflux",
+      "text": "How did you produce the art? That's been my biggest roadblock for all my ai vibecoded games, the art just looks like shit",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-12-05T23:27:23.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tos4y6rekmb",
+      "author": "chloro9001",
+      "text": "Tripo via fal.ai is pretty good at making models.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-12-06T00:03:15.000Z",
+      "parentId": "19toqjcxid5gi",
+      "depth": 1
+    },
+    {
+      "id": "19tosjfqx5xpd",
+      "author": "LostRequirement4828",
+      "text": "I didn't use any external models, and tripo cannot do models this good, look into the game",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T00:12:16.000Z",
+      "parentId": "19tos4y6rekmb",
+      "depth": 2
+    },
+    {
+      "id": "19toujz4wyoys",
+      "author": "Difficult-Sleep-7181",
+      "text": "Did you use a engine like unity?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T00:57:27.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tt2qlpsw5b7",
+      "author": "Dawitabiy",
+      "text": "i made very decent games but i keep getting declined for quality what should i do?",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-12-08T09:49:26.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tt2sfvf2xuq",
+      "author": "LostRequirement4828",
+      "text": "See whats wrong, you need to follow their rules",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-08T09:50:35.000Z",
+      "parentId": "19tt2qlpsw5b7",
+      "depth": 1
+    },
+    {
+      "id": "19topyd2vpm1x",
+      "author": "PopUpTubedev",
+      "text": "Tower defense you dont say?",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-12-05T23:14:18.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19topzkcbnhep",
+      "author": "LostRequirement4828",
+      "text": "whats wrong with a tower defense game?",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-12-05T23:15:03.000Z",
+      "parentId": "19topyd2vpm1x",
+      "depth": 1
+    },
+    {
+      "id": "19torz9aqzh0l",
+      "author": "kylewademickelson",
+      "text": "Very good, really happy with the graphics and gameplay. Great job.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-12-05T23:59:42.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tos12tav0m8",
+      "author": "LostRequirement4828",
+      "text": "Thank you! Finally someone who tried it",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T00:00:50.000Z",
+      "parentId": "19torz9aqzh0l",
+      "depth": 1
+    },
+    {
+      "id": "19tp9lfry3g82",
+      "author": "Key_Instruction3373",
+      "text": "You dont have sonnet 5.6...",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-12-06T06:34:40.000Z",
+      "parentId": null,
+      "depth": 0
+    }
+  ]
+}

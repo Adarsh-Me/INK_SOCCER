@@ -1,0 +1,8 @@
+{
+  "message": "Target page returned a 404 for https://docs.crazygames.com/general/quality-guidelines/",
+  "error_code": "NOT_FOUND",
+  "key_metadata": {
+    "credits_consumed": 1
+  },
+  "request_id": "14197f22-9bd6-4b8d-99ed-46e860c9b097"
+}

@@ -1,0 +1,195 @@
+{
+  "postId": "1y8dj84",
+  "comments": [
+    {
+      "id": "19td87zt7h23m",
+      "author": "theENERTRON",
+      "text": "I’m not a puzzle game guru but the goal is clear enough. The graphics look like minimal effort though, from the simple gradient background clashing with the detailed laser emitters to the arial text ui. Maybe go for a theme (Aztec ruins with ancient mirror disks or something) and rework the graphics into something that tells a background story",
+      "likes": 8,
+      "replies": 2,
+      "postedAt": "2026-11-29T12:38:21.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19td8j9oritb7",
+      "author": "TommyGameDev",
+      "text": "Thanks for the honest input! I will think about how to make a more unique design",
+      "likes": 3,
+      "replies": 0,
+      "postedAt": "2026-11-29T12:45:23.000Z",
+      "parentId": "19td87zt7h23m",
+      "depth": 1
+    },
+    {
+      "id": "19tdgk7rzboir",
+      "author": "mariolazok",
+      "text": "It's true. But I like this game.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T15:45:20.000Z",
+      "parentId": "19td87zt7h23m",
+      "depth": 1
+    },
+    {
+      "id": "19td8ij4q4uzn",
+      "author": "speaks-with-stone",
+      "text": "It's a cute little puzzle. I stopped because the puzzles didn't get more interesting, it's the same puzzle every time, the only new feature I got was the 2-way mirror.",
+      "likes": 5,
+      "replies": 1,
+      "postedAt": "2026-11-29T12:44:55.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdifqiwgwdf",
+      "author": "TommyGameDev",
+      "text": "I do hear comments like this often. It introduces 2 lasers and 2-way mirror in level 4, and the splitter in level 10. Is that too late?",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-11-29T16:27:23.000Z",
+      "parentId": "19td8ij4q4uzn",
+      "depth": 1
+    },
+    {
+      "id": "19tdnyyhl63fk",
+      "author": "speaks-with-stone",
+      "text": "The 2 lasers are not interacting with each other, so the fact that there's 2 of them is meaningless. It's just 2 levels in one.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T18:31:27.000Z",
+      "parentId": "19tdifqiwgwdf",
+      "depth": 2
+    },
+    {
+      "id": "19tdbr7r11bz8",
+      "author": "LetMeKillYou",
+      "text": "Most probably it’s too simple and will not bring big value for their library\n\n Also what is your soft launch stats?",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-11-29T13:57:35.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdmx9nvgvs5",
+      "author": "TommyGameDev",
+      "text": "I got rejected at the basic launch, so I don’t have soft launch stats unfortunately:(",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T18:07:59.000Z",
+      "parentId": "19tdbr7r11bz8",
+      "depth": 1
+    },
+    {
+      "id": "19tdiaczk6rc1",
+      "author": "AzurInsight",
+      "text": "I like it. You structured it in a way where it teaches you how to play it through progression rather than a long annoying tutorial and I like that. I think the graphics don't look unfinished but I agree with one commenter that you probably should theme it and put more love into the background. I'd say go space theme; have it look like different galaxies/nebulas. Or you could make the different levels different planets/asteroids/etc",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-11-29T16:24:02.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdirpaql23o",
+      "author": "TommyGameDev",
+      "text": "Yea, I’m getting the feeling that the concept probably works (at least for the right audience), but it’s not very captivating. I think themes are a good direction when I define my art style and then chapters could have different themes to keep it engaging maybe?\n\n Thank you for the input",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T16:34:50.000Z",
+      "parentId": "19tdiaczk6rc1",
+      "depth": 1
+    },
+    {
+      "id": "19tdgwrhq1l9e",
+      "author": "SnoutUp",
+      "text": "These kind of puzzle mechanics have been done a milion times before and \"playable\" is not going to get you anywhere when anyone else can make the same puzzle with a couple of prompts too.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-11-29T15:53:09.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdinakt3pb9",
+      "author": "TommyGameDev",
+      "text": "I do get that it’s an old concept, but for example on CrazyGames, I don’t see a game with this concept. That’s why I thought it had a chance",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-11-29T16:32:05.000Z",
+      "parentId": "19tdgwrhq1l9e",
+      "depth": 1
+    },
+    {
+      "id": "19tdjcgj9le5h",
+      "author": "SnoutUp",
+      "text": "There's Beam, Redirect and God of Light (from a quick glance over puzzle category) and you don't see similar concepts in the front pages, because these games are underperforming.",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2026-11-29T16:47:45.000Z",
+      "parentId": "19tdinakt3pb9",
+      "depth": 2
+    },
+    {
+      "id": "19tda8ncsfwtf",
+      "author": "Big_Lobster9775",
+      "text": "Hi there i can't give you a proper guide about crazygames requirement\n\n But this is what i feel\n\n First stage need more tutorial\n\n Graphic need to be redone your idea of using mirror to guide the laser is good but the bg and overall theme is too old\n\n In further stage there are no clear difference between for red and blue laser\n\n Evrything seems working but the key point is missing ( why we need to solve this puzzle )\n\n In other similar puzzle game like we guide the water all the way to the tab there is a purpose\n\n But in your game we only doing it without knowing why we are doing this",
+      "likes": 3,
+      "replies": 0,
+      "postedAt": "2026-11-29T13:23:36.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdbd9s7urxe",
+      "author": "BearKanashi",
+      "text": "Es IA y se ve cutre",
+      "likes": 4,
+      "replies": 0,
+      "postedAt": "2026-11-29T13:48:54.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tderyj6h71g",
+      "author": "JimBamTam",
+      "text": "It’s a little too simple, but a fun starter concept. Unfortunately the art is giving me an early Newsgrounds vector game vibe, it’s very basic",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T15:05:19.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdgiitb1bl1",
+      "author": "literally_iliterate",
+      "text": "Do you have any ideas why the overall quality may not be enough?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T15:44:16.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tdjiu16r2lg",
+      "author": "almo2001",
+      "text": "Try playing jelly no puzzle on qrostar.net. It is a perfect puzzle game. No puzzle is wasted. I finished all 40 with no hints and it felt great.\n\n Warning though, it doesn’t start getting hard until level 2 or 3.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-29T16:51:44.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tfot7gqrrvl",
+      "author": "Mysterious_Ask_8713",
+      "text": "Another ai slop",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-30T21:44:32.000Z",
+      "parentId": null,
+      "depth": 0
+    }
+  ]
+}

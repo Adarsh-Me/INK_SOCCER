@@ -1,0 +1,11 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 600 } });
+p.on('pageerror', e => console.log('PAGEERROR:', String(e).slice(0, 400)));
+p.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0, 200)));
+p.on('requestfailed', r => console.log('REQFAIL', r.url().slice(0, 90), r.failure()?.errorText));
+await p.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
+await p.waitForTimeout(4000);
+const st = await p.evaluate(() => ({ striker: !!window.__STRIKER__, ready: window.__STRIKER__?.ready, cg: typeof window.CrazyGames, boot: document.getElementById('boot')?.className }));
+console.log('STATE', JSON.stringify(st));
+await b.close();

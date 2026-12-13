@@ -9,6 +9,25 @@
  */
 import type { InputManager } from '../core/input';
 import { HUMAN } from '../core/session';
+import { deviceType } from '../platform/crazy';
+
+/**
+ * Shows the on-screen stick and buttons on touch devices.
+ *
+ * CrazyGames explicitly asks games NOT to sniff touch support (`ontouchstart`
+ * is true on touch-screen laptops); when the portal is present its own device
+ * classification wins. Everything else keeps the old heuristic.
+ */
+export function applyTouchClass(): boolean {
+  const portalDevice = deviceType();
+  const coarse =
+    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  const isTouch = portalDevice
+    ? portalDevice !== 'desktop'
+    : 'ontouchstart' in window || 'maxTouchPoints' in navigator || coarse;
+  document.body.classList.toggle('touch', isTouch);
+  return isTouch;
+}
 
 /** Structural subset of InputManager written by this layer. */
 export interface TouchInputLike {
@@ -47,12 +66,7 @@ export function bindTouchControls(
 ): () => void {
   const touchLike: TouchInputLike = input;
 
-  if (
-    'ontouchstart' in window ||
-    (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches)
-  ) {
-    document.body.classList.add('touch');
-  }
+  applyTouchClass();
 
   const disposers: Array<() => void> = [];
 

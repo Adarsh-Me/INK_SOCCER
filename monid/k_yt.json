@@ -1,0 +1,86 @@
+{
+  "query": "developer experience submitting a game to CrazyGames review accepted or rejected",
+  "mode": "pro",
+  "results": [
+    {
+      "title": "I submitted my game to 3 portals. Two said no, and they disagreed about why",
+      "url": "https://youtube.com/watch?v=dZGd2Vvx9e8",
+      "description": "",
+      "snippet": "I spent a few days finishing Idle Lore, an idle RPG clicker that plays out inside\na storybook, and then submitted it to three HTML5 game portals.\nCrazyGames rejected it: \"the overall quality of the game does not yet meet the\nexpectations of our platform.\"\nGameDistribution approved the integration, told me the game could now be played\nby thousands of players all over the world, and then denied\n\n[0:59] Submitting is not a form. It is a build upload, a category, tags, [music] a description, and cover art in three aspect ratios, none of which is the one you have. The covers were rejected twice for wrong dimensions. A link field decided my own website was an invalid Steam link. Then the QA environment, where the portal watches your game call its SDK. Mine reported loading start, loading stop, and game play start. Everything else stayed gray. August 4th, submitted, status awaiting review.",
+      "published_at": "2026-09-18T14:00:36Z",
+      "acquired_at": "2026-11-14T03:53:46Z"
+    },
+    {
+      "title": "Why 90% of Games Get Rejected by Crazy Games",
+      "url": "https://youtube.com/watch?v=G4NPK08MCRs",
+      "description": "",
+      "snippet": "showed you how much my browser game made in the first month. And in this video, I'll show you [music] how to get your game accepted by CrazyGames. After my last video where I showed how much money my browser [music] game made, a lot of people asked me how to get past the basic launch. And also how not to get rejected [music] in their first review. So, if you're all familiar with the CrazyGames process, you first need to submit your game, and then they will check it out and make a decision if your game is actually good enough for their platform, if it will have enough retention, and uh more on that later. Then you will receive this email or this email. And if you got the latter, that means you were accepted. And after that, you need to go through a process called basic launch, which is a 14-days [music] trial for your game. They're going to show your game to a small portion of their",
+      "published_at": "2026-07-01T01:38:41Z",
+      "acquired_at": "2026-07-19T11:53:50Z"
+    },
+    {
+      "title": "I Tried to Get My Game on CrazyGames (Here’s What Happened)",
+      "url": "https://youtube.com/watch?v=5L8yAej08Rk",
+      "description": "",
+      "snippet": "[0:00] In this video, I'm going to create a game for Crazy Games. I'm going to integrate their SDK and [music] I'm going to push it to Crazy Games and see if we can actually get it accepted. This will not be a step-by-step process, but I will show you my entire process. So, for this game, I will mostly focus on the retention and how to get players [music] playing it for at least more than 10 minutes and a reason for them to come back the next day.\n\nwhen I was trying to connect two devices on different networks. However, on the same network, it was working flawlessly. I decided just to host it on the server with my other game, Free Kicks, which [music] is hosted on Digital Oceans. I'm currently paying for a droplet around $18 a month. So, step number five is to submit the game to Crazy Games. If you integrated other version that wasn't version three of the SDK, you might get this email.",
+      "published_at": "2026-09-02T14:00:27Z",
+      "acquired_at": "2026-09-17T11:16:25Z"
+    },
+    {
+      "title": "I Tried Publish My Game On HARDEST PLATFORM (99% Game Rejected)",
+      "url": "https://youtube.com/watch?v=O2QiNVuejYk",
+      "description": "",
+      "snippet": "Most indie developers think their game is ready... But CrazyGames rejects almost 99% of submissions. Why does this happen? Is the QA team too strict, or is our code just messy?\nIn this video, I tested what actually causes game rejection — broken builds, laggy controls, frame-rate issues, missing SDK hooks, bad physics, and more. I built a custom test game from scratch and submitted it directly to CrazyGames to find out the real reasons behind rejection… and how to fix them step-by-step.\nIf your game has ever been rejected by CrazyGames or any WebGL platform, this video will help you understand what went wrong and how to pass the human QA test.",
+      "published_at": "2026-07-08T03:15:32Z",
+      "acquired_at": "2026-11-12T09:38:16Z"
+    },
+    {
+      "title": "Why Web Gaming Matters Again | Rafael Morgan, CrazyGames",
+      "url": "https://youtube.com/watch?v=ugtaBb2uDYg",
+      "description": "",
+      "snippet": "[49:45] >> All right, here's a tough question right here. What would make you tell a developer do not bring this game to the web. >> Um um if if the game is really really big and there are some beautiful games that I would like to bring to the web, but um especially talking about, you know, PC or console games, um and they're just too big and, you know, will be more hustle than um for the moment. Eventually now with AI this this stuff is is getting easier and easier. But but I think it's like once we look at the the porting um and we already like we say, \"Okay, this is just going to be um a a nightmare for the developer and in the end the results will be not great.\" Then we will just stop right there. So, I think this is kind of like where one of the requirements. That's what we do. My team does as in particular, right? It's uh you know, whenever we're sourcing games or learn the show,",
+      "published_at": "2026-09-05T05:05:55Z",
+      "acquired_at": "2026-09-13T16:22:54Z"
+    },
+    {
+      "title": "Why Poki & CrazyGames Rejected Your Game (5 Real Reasons)",
+      "url": "https://youtube.com/watch?v=vy8OTTiPGRE",
+      "description": "",
+      "snippet": "Got the \"we've decided not to move forward\" email from a web game portal? This video breaks down 5 real reasons games get rejected, what the portals' own docs say, and what to do next while you improve and resubmit.\n\nSubmit your game to OmniPlay Network: [YOUR LINK HERE] Disclosure: this video is made by OmniPlay Network. Payout minimums quoted for other portals come from their public developer documentation as of 2026 and may change. Revenue depends on your game and your traffic; nothing here is a promise of income.\nQuestion for you: which portal rejected you, and what did the email say? Tell me in the comments.",
+      "published_at": "2026-10-22T19:30:34Z",
+      "acquired_at": "2026-11-28T15:07:47Z"
+    },
+    {
+      "title": "How To Build & Publish Unity WEBGL Game online in CrazyGames - Unity Tutorial",
+      "url": "https://youtube.com/watch?v=6hD-6mCiAPg",
+      "description": "",
+      "snippet": "[1:42] htmls now tap developer. crazygames a then click on submit a game you must provide a game name category and five tags with a description then in control section you must provide all game input with detail so the player can understand free after you will see empty fields for links of your game in different platform in my case I have only an IOS app store e next select the game type B and game options to know if it work well on mobile and full screen monitor plus if there are ingame purchase eye for the progress section tell them if there is no progress saved if yes tell them if you use crazy SDK data module or not if no how do you save player data in case of unity do you use player prefs or custom local file with serialization and give file name that you use then select the compression of your build and finally drag and drop the folder of build in specific area now\n\nin my games",
+      "published_at": "2024-10-01T21:59:23Z",
+      "acquired_at": "2026-11-09T02:12:39Z"
+    },
+    {
+      "title": "How to release a game on Crazy Games? | Made With Defold Jam 2025 Talk",
+      "url": "https://youtube.com/watch?v=38lgDmQsQjE",
+      "description": "",
+      "snippet": "[9:46] And that is basically it. From there, it will go into what we call basic launch, which is like a soft launch. So, you don't need to actually have the SD SDK implemented for this. So, you've got a game that you think will do well on crazy games and kind of put it through basic launch. It's a limited audience. Uh monetization is disabled, but you get all of this uh data and you can see what's see what's going on. When we do basic launch, we track three kind of key performance indicators. That's your average play time, day one retention, and conversion. So average play time is what it sounds like on the spin. You have uh is the amount of time people spend in a game in your game. So that's typically not in menus, that sort of thing. It's actually playing the game.\n\ngot to have the SDK. We do a full QA check. The QA team are great. They'll give you loads of feedback. It can seem",
+      "published_at": "2025-10-23T06:43:32Z",
+      "acquired_at": "2026-07-28T04:30:08Z"
+    },
+    {
+      "title": "How Much Money My Browser Game Made (After 6 Months)",
+      "url": "https://youtube.com/watch?v=yRUj88b41vU",
+      "description": "",
+      "snippet": "[6:13] Also, the block bowl, I wasn't able to get it through basic launch either. They were averaging like five or 6 minutes of play time, which does not make the cut to be accepted on crazy games. I'm going to keep doing games and trying to see if I can get another game to be accepted and perform like this. I also review all your browser games on Tuesday. So, if you have a game you want me to review, you can go ahead and submit it to papercrop.com/livestream and I will try to review it.",
+      "published_at": "2026-09-29T00:03:59Z",
+      "acquired_at": "2026-11-09T07:41:07Z"
+    },
+    {
+      "title": "Publish Game on Crazy Games Platform (Step by Step Strategies)",
+      "url": "https://youtube.com/watch?v=-oSRAGeHwAs&vl=en-US",
+      "description": "",
+      "snippet": "Now in next step what you will have to do is you can go on crazygames.com platform guys. This is a best and most popular gaming platform.\n\n[7:29] You will have to agree its terms of service. You can scroll down. You can select this option. You can scroll down. Here you can see third option increase revenue share with 50%. Select both of these option. At last you can click on submit for approval button. Yeah, here we go. Your game has been sent for review. Click on back to my game button. Guys, it will take some time to get approval. Once my game will be live on this platform, then this platform will show advertisement on my game. For that advertisement, this platform will share revenue.",
+      "published_at": "2025-05-01T09:30:01Z",
+      "acquired_at": "2026-10-01T21:51:11Z"
+    }
+  ]
+}

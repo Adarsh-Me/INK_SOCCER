@@ -1,0 +1,84 @@
+{
+  "query": "CrazyGames developer revenue share percentage ad revenue split how much developers earn per 1000 plays",
+  "mode": "pro",
+  "results": [
+    {
+      "title": "manalens.dev/blog/how-much-do-web-games-earn",
+      "url": "https://manalens.dev/blog/how-much-do-web-games-earn",
+      "description": "",
+      "snippet": "Revenue equals plays, times paid ad impressions per play, times eCPM divided by 1,000, times your share. eCPM is what advertisers pay for 1,000 ad impressions. A play can show zero ads or several, so plays and impressions are different counts.\n\nThe share can cut the same ad money to a third. Take a game whose ads earn $3 per 1,000 plays before the split. On GameDistribution, 33% of net revenue is $0.99 per 1,000 plays (our arithmetic, and net revenue is after ad and hosting costs). On Poki, the same game gets $1.50 for players Poki brings and $3 for players who come on their own (our arithmetic).\nCrazyGames does not publish its share. Its terms say compensation is calculated each month from the number of users and from ad performance. If you choose two months of exclusivity after Full Launch, the compensation goes up 50% for those months. Payouts start at 100 euros on CrazyGames and GameDistribution, so a small game can wait months for its first payment.\n\na web game earn per 1,000 plays?\nThere is no fixed rate. Public reports with both numbers are near 0.50 to 1.60 per 1,000 plays,",
+      "acquired_at": "2026-11-27T19:40:26Z"
+    },
+    {
+      "title": "What I had to change to get my Three.js game onto CrazyGames",
+      "url": "https://froessell.substack.com/p/15000-from-one-browser-game-the-math",
+      "description": "",
+      "snippet": "You don’t sell the game. CrazyGames shows ads around and inside it and shares the ad revenue with you. The exact share isn’t public. Payouts go out monthly through Tipalti once you pass €100 ([https://docs.crazygames.com/payouts](https://docs.crazygames.com/payouts)).\nNew games earn nothing at first. Every game starts in a Basic Launch with monetization switched off, and only games with good numbers get invited to a Full Launch, where you add the SDK and the revenue share starts ([https://docs.crazygames.com/](https://docs.crazygames.com/)). Bolt Pit’s Basic Launch runs until November 5.\n\nMidgame ads pay less than rewarded ones ([https://docs.crazygames.com/resources/ad-monetization-guide/](https://docs.crazygames.com/resources/ad-monetization-guide/)).\n- **Developer share**: Low 50%, Mid 50%, High 50%. Source: Assumption. CrazyGames doesn’t publish its share. Reported figures range from 40% (a developer on HTML5GameDevs) to 60% (CrazyGames’ GameMaker jam terms, as reported by Cinevva). No exclusivity",
+      "published_at": "2026-10-19T06:30:36Z",
+      "acquired_at": "2026-11-29T14:41:13Z"
+    },
+    {
+      "title": "$15,000 from one browser game: the math behind my first CrazyGames launch",
+      "url": "https://medium.com/@froessell/15-000-from-one-browser-game-the-math-behind-my-first-crazygames-launch-5501fe56a7b2",
+      "description": "",
+      "snippet": "takes somewhere between 1 and 15 million plays, depending on how many ads each play shows and what those ads pay. I worked the math out from public numbers\n\nYou don’t sell the game. CrazyGames shows ads around and inside it and shares the ad revenue with you. The exact share isn’t public. Payouts go out monthly through Tipalti once you pass €100 ([https://docs.crazygames.com/payouts](https://docs.crazygames.com/payouts)).\nNew games earn nothing at first. Every game starts in a Basic Launch with monetization switched off, and only games with good numbers get invited to a Full Launch, where you add the SDK and the revenue share starts ([https://docs.crazygames.com/](https://docs.crazygames.com/)).\n## Why I’m skipping the 50% bonus\nCrazyGames’ developer terms offer a bonus: keep your game off every other browser game site for two months after Full Launch, and your compensation goes up 50% for those two months (Developer Terms, section 5.5: [https://files.crazygames.com/documents/developer_terms_20250818.pdf](https://files.crazygames.com/documents/developer_terms_20250818.pdf)).",
+      "published_at": "2026-11-18T09:19:26Z",
+      "acquired_at": "2026-11-26T09:57:09Z"
+    },
+    {
+      "title": "Web Game Monetization: What the Data Actually Says (2026)",
+      "url": "https://app.cinevva.com/guides/web-game-monetization",
+      "description": "",
+      "snippet": "CrazyGames doesn't state a split in its main developer docs, but the terms it published for its [2026 GameMaker web jam](https://crazygames.indiehero.io/cggmwj-jg/) list developers keeping 60% of in-game advertising revenue and 70% of in-game purchase revenue, with payouts once you clear the [€100 minimum](https://docs.crazygames.com/faq/).\n\n| [CrazyGames](https://crazygames.indiehero.io/cggmwj-jg/) | Ad revenue share + invite-only IAP | 60% ads, 70% purchases (per 2026 jam terms, not in main docs) | €100 payout minimum, Xsolla IAP for top titles |\n\na percentage, so the best official datapoint remains its [2026 GameMaker jam terms](https://crazygames.indiehero.io/cggmwj-jg/): 60% of ad revenue and 70% of in-game purchase revenue to the\n\n### How much do web games earn per 1,000 plays? ​\nThere is no fixed payment per game play. To calculate your own revenue per 1,000 plays, divide the revenue you received by game plays for the same period and multiply by 1,000. eCPM uses ad impressions as its denominator. One game play may produce zero, one or several paid ad impressions.",
+      "published_at": "2026-07-17T00:00:00Z",
+      "acquired_at": "2026-11-27T19:37:10Z"
+    },
+    {
+      "title": "✌︎ frederik ✌︎ (@froessell) on X",
+      "url": "https://x.com/froessell/status/2110671824279179694",
+      "description": "",
+      "snippet": "$15,000 from one browser game takes 1 to 15 million plays. I did the math because my first web game, built with Claude Code, went live on CrazyGames today. Bolt Pit is a Three.js arena shooter. It has earned $0 so far, because CrazyGames keeps ads off during the Basic Launch test, which runs until November 5. Only games with good numbers get a Full Launch, and that's where the ad revenue share starts. The formula: Revenue = sessions × ads per session × eCPM ÷ 1,000 × your share eCPM is what advertisers pay per 1,000 ads. CrazyGames allows at most one midgame ad every 3 minutes. The share isn't public, and reports range from 40% to 60%, so I used 50%. The rest are my assumptions, based on reported ad rates: Low: 1 ad per session, $2 eCPM = $1 per 1,000 plays. You need 15 million plays. Mid: 2 ads, $5 eCPM = $5 per 1,000 plays. You need 3 million plays. High: 3 ads, $10 eCPM = $15 per 1,000 plays. You need 1 million plays. One developer reported about €1.20 per 1,000 CrazyGames plays across eight older games. That's the low case, so I plan around the middle at best.",
+      "published_at": "2026-10-15T09:59:11Z",
+      "acquired_at": "2026-11-16T19:33:22Z"
+    },
+    {
+      "title": "CrazyGames for developers: revenue share and rules",
+      "url": "https://manalens.dev/stores/crazygames",
+      "description": "",
+      "snippet": "CrazyGames pays a monthly share of ad revenue based on traffic and ad performance, but does not publish the percentage. It adds 50% for two months if you opt in to web exclusivity. Payments start once your balance reaches 100 euros. New games run a Basic Launch with no revenue for 7 to 21 days.\nHow CrazyGames pays: ad revenue from a web game.\n## What revenue share does CrazyGames take?\nNot published as a percentage. Compensation is calculated monthly from the game's traffic on the portal and the performance of its in-game ads. Opting in to 2 months of web exclusivity after Full Launch, with CrazyGames hosting the game, raises it by 50% for those months. Source: [CrazyGames: Developer Portal Terms and Conditions (last updated 18 August 2025, read 24 November 2026)](https://files.crazygames.com/documents/developer_terms_20250818.pdf). Last checked 24 Nov 2026.\n\npay?**\nCrazyGames does not publish a percentage. Its terms say compensation is calculated monthly from the game's traffic and ad performance. You can opt in to 2 months of web exclusivity after Full Launch. If you also let",
+      "acquired_at": "2026-12-08T08:04:49Z"
+    },
+    {
+      "title": "CrazyGames Developer Guide: Publish and Earn (2026)",
+      "url": "https://app.cinevva.com/guides/publish-game-crazygames",
+      "description": "",
+      "snippet": "You earn through a revenue share on ads served by the SDK (video and banner), plus in-game purchases for invited games through Xsolla. CrazyGames doesn't publish the exact split, but it pays out monthly through [Tipalti](https://docs.crazygames.com/payouts/) once your balance clears a €100 minimum, and it targets payment by the 10th of the following month. Earnings track higher in English-speaking Tier 1 markets like the US, UK, and Australia, because that's where ad demand is strongest and where most of the platform's audience sits.\n\nCrazyGames doesn't publish a revenue split in its main developer docs, so be wary of guides that quote a hard percentage as official. The closest thing to an official figure is the terms CrazyGames published for its [2026 GameMaker web jam](https://crazygames.indiehero.io/cggmwj-jg/), which list developers keeping 60% of in-game advertising revenue and 70% of in-game purchase revenue. The [developer portal](https://developer.crazygames.com/) lets you track revenue per game. What CrazyGames documents fully is the payout mechanics, and those are concrete.",
+      "published_at": "2026-07-17T00:00:00Z",
+      "acquired_at": "2026-11-26T21:50:29Z"
+    },
+    {
+      "title": "Estimating CrazyGames Revenue with a Web-First Game Launch",
+      "url": "https://contra.com/community/2BRsL3Yo-estimating-crazy-games-revenue-with-a-web-first",
+      "description": "",
+      "snippet": "The formula: Revenue = sessions × ads per session × eCPM ÷ 1,000 × your share\neCPM is what advertisers pay per 1,000 ads. CrazyGames allows at most one midgame ad every 3 minutes. The share isn't public, and reports range from 40% to 60%, so I used 50%. The rest are my assumptions, based on reported ad rates:\nLow: 1 ad per session, $2 eCPM = $1 per 1,000 plays. You need 15 million plays. Mid: 2 ads, $5 eCPM = $5 per 1,000 plays. You need 3 million plays. High: 3 ads, $10 eCPM = $15 per 1,000 plays. You need 1 million plays.\nOne developer reported about €1.20 per 1,000 CrazyGames plays across eight older games. That's the low case, so I plan around the middle at best.",
+      "published_at": "2026-10-16T12:46:54Z",
+      "acquired_at": "2026-12-08T17:37:49Z"
+    },
+    {
+      "title": "How much does a web game earn per 1,000 plays? What developers report",
+      "url": "https://publishers.bitbite.games/guides/web-game-earnings-per-1000-plays",
+      "description": "",
+      "snippet": "- **CrazyGames, tower defence game:** a developer reported 36,477 plays in a month with front-page placement and an average session of 19 minutes 24 seconds, earning about $37 that month. That works out to about $1 per 1,000 plays (self-reported; [r/gamedev comment](https://www.reddit.com/r/gamedev/comments/1od9o7h/how_much_of_revenue_do_moderately_successful_web/)).\n\n- **CrazyGames, incremental roguelite:** about €31 a day six weeks after full release, which the developer put at about $12.9k a year, after three earlier games flopped. They credit a novel core mechanic ([r/gamedev post](https://www.reddit.com/r/gamedev/comments/1uol4p2/six_weeks_on_crazygames_my_incremental_roguelite/)).\n\n- **Your share of the ad money differs by portal.** GameDistribution pays 33 percent of net revenue (revenue after ad-serving, hosting and invalid-traffic costs) ([GameDistribution developer terms](https://static.gamedistribution.com/terms/developer.html)). Yandex Games pays 50 percent of its licence revenue for the period ([Yandex licence agreement](https://yandex.com/legal/licensegames/en/)). Poki",
+      "published_at": "2026-10-26T00:00:00Z",
+      "acquired_at": "2026-12-13T07:26:34Z"
+    },
+    {
+      "title": "How Much Money Do HTML5 Games Actually Make? (Real 2026 Numbers)",
+      "url": "https://pixelgamecraft.com/blog/html5-game-income",
+      "description": "",
+      "snippet": "3. **Portal revenue shares vary 2.5x.** CrazyGames’ officially published terms (2026 GameMaker jam) give developers **60% of ad revenue and 70% of in-game purchase revenue**; GameDistribution is cited at ~33%, Playgama Bridge advertises ~80%. The share you keep matters, but *traffic* matters more — 60% of 10,000 players beats 80% of 100.\n\nWhere:\n- **plays** = monthly game sessions (portal-reported or your analytics)\n- **opt-in rate** = share of sessions where the player actually watches a rewarded ad: 50–65% of *active* users is the 2026 public benchmark\n- **eCPM** = blended rewarded eCPM for your traffic: use $8–$12 global-blend, $15+ if US-heavy\n- **revenue share** = what you keep: 60% (CrazyGames jam terms) to 80% (Playgama Bridge)",
+      "published_at": "2026-09-17T00:00:00Z",
+      "acquired_at": "2026-11-28T03:20:55Z"
+    }
+  ]
+}

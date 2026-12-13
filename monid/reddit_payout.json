@@ -1,0 +1,20 @@
+{
+  "query": "crazygames payout",
+  "posts": [
+    {
+      "id": "1xz8rk5",
+      "url": "https://www.reddit.com/r/PakistaniDevs/comments/1xz8rk5/using_elevate_pay_as_a_pakistani_game_developer/",
+      "author": {
+        "handle": "MainChampionship8568",
+        "displayName": null
+      },
+      "title": "Using Elevate Pay as a Pakistani game developer for CrazyGames (Tipalti) payouts?",
+      "subreddit": "PakistaniDevs",
+      "text": "Hi everyone,\n\nI’m a game developer based in Pakistan earning revenue from CrazyGames. Because my recent international bank wire through Tipalti got delayed for over a week with heavy wire fees (\\~22 EUR), I decided to open an Elevate Pay account.\n\nI submitted all my verification documents—including my CrazyGames developer contract, self-billing invoices, and local bank statements—and my account was officially approved. I’ve now added my Elevate Pay US ACH details as my payout method in CrazyGames (Tipalti), which dropped the payout fee from 22 EUR down to just 1 EUR.\n\nSince this will be my first time receiving money through Elevate Pay:\n\n1. How has your recent experience been using Elevate Pay in Pakistan for speed and local bank withdrawals?\n2. Has anyone else used Elevate Pay to receive Tipalti payouts (like from CrazyGames or similar game platforms) via US ACH without issues?\n\nWould love to hear feedback from fellow Pakistani devs or anyone from the Elevate Pay team. Thanks!",
+      "likes": 8,
+      "comments": 12,
+      "postedAt": "2026-11-18T07:03:57.000Z",
+      "thumbnailUrl": null
+    }
+  ]
+}

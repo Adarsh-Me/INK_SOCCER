@@ -1,0 +1,105 @@
+{
+  "postId": "1ye6olp",
+  "comments": [
+    {
+      "id": "19tplvg6chb8g",
+      "author": "West_Satisfaction299",
+      "text": "From what I understand, Crazy Games really wants your game to get going from the first second. Much like a short video on Instagram and YouTube. It should be easy for 90% of players to understand what your game is about and start to enjoy it quickly. I was also rejected but ended up giving up on Crazy Games due to the lift to change my game to meet their standards.",
+      "likes": 3,
+      "replies": 1,
+      "postedAt": "2026-12-06T11:09:56.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tpp2idpm6g1",
+      "author": "Deepu-L",
+      "text": "Ohh...can you please try it once and let me know if that first level is too tough? What game genre you tried and did you also got the same message?",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-12-06T12:21:36.000Z",
+      "parentId": "19tplvg6chb8g",
+      "depth": 1
+    },
+    {
+      "id": "19tr7i4cmmqsh",
+      "author": "West_Satisfaction299",
+      "text": "So I did an incremental idle game where you collect slimes. So I had a look at the game and I'd say its kind of complex. Not the kind of thing you can pickup and play.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-07T08:42:00.000Z",
+      "parentId": "19tpp2idpm6g1",
+      "depth": 2
+    },
+    {
+      "id": "19tpmczkq05r7",
+      "author": "DMToon",
+      "text": "Two rejections hurt, but GamePix taking it says the core game works. CrazyGames mostly looked at how smooth the first minute felt for me, so maybe watch a stranger play it cold and fix the first confusing spot. Keep going, you're closer than it feels.",
+      "likes": 2,
+      "replies": 1,
+      "postedAt": "2026-12-06T11:20:52.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tpp078u9vs1",
+      "author": "Deepu-L",
+      "text": "Thanks, Is the first level that tough to sell? Can you please have it a go?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T12:20:09.000Z",
+      "parentId": "19tpmczkq05r7",
+      "depth": 1
+    },
+    {
+      "id": "19tpjau16ug4i",
+      "author": "Deepu-L",
+      "text": "Poki and Youtube playables have not even accepted me as a developer to post my game. Please suggest what needs to be done. Will marketing this game to android worth it? And any other suggestions please? Currently dont know what to do I am depressed? 😔",
+      "likes": 0,
+      "replies": 1,
+      "postedAt": "2026-12-06T10:12:15.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tpw8bj5iwpw",
+      "author": "StoneCypher",
+      "text": "being honest, no, this game is too simplistic and you should try again",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2026-12-06T15:02:09.000Z",
+      "parentId": "19tpjau16ug4i",
+      "depth": 1
+    },
+    {
+      "id": "19tpz9p1uxwyo",
+      "author": "Deepu-L",
+      "text": "Ohh... Most of the persons who played told its too difficult to understand and level 1 is tough but you only told otherwise. Surprised. Thanks for the honest review.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T16:10:16.000Z",
+      "parentId": "19tpw8bj5iwpw",
+      "depth": 2
+    },
+    {
+      "id": "19tpjpui1fpd1",
+      "author": "adevelopmentsstudio",
+      "text": "Don't be too hard on yourself — CrazyGames and Poki reject a huge percentage of submissions (even solid puzzles), usually on presentation and desktop fit rather than whether the core mechanic is fun.\n\n Just looking at the screenshot, a few things stand out that web portals tend to flag under \"overall quality\":\n\n Portrait layout on a desktop-first portal: CrazyGames and Poki get most of their traffic on desktop, so a narrow mobile aspect ratio with blurred sidebars feels like a mobile port. Building a responsive landscape layout (putting the board larger on one side and the rules/progress on the other) immediately makes a web build feel native.\n\n Cluttered / tiny constraint HUD: At the top, numbers like 2/3, 1/3, and 3/4 are very small and cramped, and it isn't obvious at a glance what each counter refers to. Showing row/column counts along the edges of the grid (or highlighting satisfied/invalid lines directly on the board) is much easier to read.\n\n Visual cohesion & juice: The dog an…",
+      "likes": -1,
+      "replies": 1,
+      "postedAt": "2026-12-06T10:21:36.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19tplcw138c9s",
+      "author": "Deepu-L",
+      "text": "Thank you so much. Will work on the changes you mentioned.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-12-06T10:58:23.000Z",
+      "parentId": "19tpjpui1fpd1",
+      "depth": 1
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "query": "CrazyGames game submission review process how long acceptance",
+  "mode": "pro",
+  "results": [
+    {
+      "title": "FAQ & Contact - CrazyGames Documentation",
+      "url": "https://docs.crazygames.com/faq",
+      "description": "",
+      "snippet": "To submit your game, you'll need:\n- Your game build for the web\n- SDK integration\n- Game metadata (description, instructions, thumbnails)\n- Design and video for the game cover and game trailer\n#### Step A: Initial Quality Assurance (QA) check\nEvery game goes through an initial review by our QA team. We spend real time playing each submission to check that it runs smoothly, meets our quality standards, and is genuinely fun to play.\nSometimes a game isn't quite ready to move forward at this stage. That can happen for a few reasons, including (but not limited to):\n- Bugs or broken mechanics\n- Missing English-language support\n- Unoriginal content (e.g. clones or asset flips)\n- Inappropriate themes or content\n- Not yet meeting our Developer Requirements, [Terms & Conditions](https://files.crazygames.com/documents/developer_terms_20250818.pdf), or ethical standards\n- Not aligned with PEGI-12 guidelines\n- Content aimed at kids\n\nportal](https://developer.crazygames.com/), integrate the CrazyGames SDK, and provide required metadata such as descriptions, thumbnails, and instructions. The team reviews submissions to ensure quality, technical performance, and compliance before approval.",
+      "acquired_at": "2026-11-28T09:17:28Z"
+    },
+    {
+      "title": "CrazyGames Developer Guide: Publish and Earn (2026)",
+      "url": "https://app.cinevva.com/guides/publish-game-crazygames",
+      "description": "",
+      "snippet": "From there it's a review, not an instant publish. The QA team plays your game, checks it against the requirements, and sends back a round of feedback. Developers report that feedback typically arrives within [1 to 2 days](https://docs.pley.com/docs/crazy-games), often with screenshots pointing at what to fix, and the notes cover both must-fix issues and suggestions for improvement. Once you've addressed the blockers, preparing the game for release takes roughly another two days. Updates to an already-live game move faster, usually [processed within the same working day](https://docs.crazygames.com/faq/).\n\nThe second most common problem is\n\n### How long does CrazyGames take to review a game? ​\nDevelopers typically hear back within 1 to 2 days of submitting, often with screenshots showing what needs fixing. After you address the blockers, preparing the game for release takes roughly another two days. Updates to a game that's already live are faster and usually get processed within the same working day. The bigger time cost is the Basic Launch window, a soft-launch period of about two weeks where CrazyGames measures real engagement before inviting you to Full Launch.",
+      "published_at": "2026-07-17T00:00:00Z",
+      "acquired_at": "2026-11-26T21:50:29Z"
+    },
+    {
+      "title": "CrazyGames for developers: launch stages, SDK, limits and payouts",
+      "url": "https://portalready.world/portals/crazygames",
+      "description": "",
+      "snippet": "Every submission gets a QA review in which the team plays the game. The [FAQ](https://docs.crazygames.com/faq/#step-a-initial-quality-assurance-qa-check) lists rejection reasons including bugs, missing English, clones or asset flips, content aimed at kids and failing PEGI 12. You must finish payment onboarding before you can submit; a “hold payments” option lets you do that without bank details ([payouts FAQ](https://docs.crazygames.com/payouts/#why-am-i-unable-to-submit-my-game-without-completing-the-payment-setup)).\nA game that passes QA enters [Basic Launch](https://docs.crazygames.com/#launching-on-crazygames): a limited audience for 7 to 21 days, no CrazyGames-specific integration required, monetization off. The period ends once the game has been live at least 7 days and reached 500 plays, or after 21 days. CrazyGames then benchmarks average playtime, conversion to gameplay and retention against other games. Depending on the result, you are invited to build the Full Implementation, offered another Basic Launch after improvements, or told the game cannot proceed (a resubmission then counts as a new game).\nFull Launch is the global release. It requires the Full Implementation",
+      "published_at": "2026-10-03T00:00:00Z",
+      "acquired_at": "2026-11-28T07:27:30Z"
+    },
+    {
+      "title": "CrazyGames turned a browser game down on overall quality, the same day — here is every bar their own docs publish",
+      "url": "https://dev.to/bananafestdestiny/crazygames-turned-a-browser-game-down-on-overall-quality-the-same-day-here-is-every-bar-their-f90",
+      "description": "",
+      "snippet": "The upload happened overnight, between **12:17 and 1:38 AM UTC** — the evening of the 27th in the studio's own clock. The account is the owner's, so he did the upload, sending the agent the submission form's questions one at a time (engine, progress saving, game options, the Basic Launch checks, external login, terms and privacy) and pasting back answers the agent wrote from the platform's documentation. The refusal was in the agent's record at **10:40 AM CST** the same day, which is the hour we learned it and not necessarily the hour it was decided. Call it under seventeen hours from upload to refusal.\n\nFrom the same FAQ, under *Step A: Initial Quality Assurance (QA) check*, verbatim and in order:\n> Every game goes through an initial review by our QA team. We spend real time playing each submission to check that it runs smoothly, meets our quality standards, and is genuinely fun to play.\n>\n> Sometimes a game isn't quite ready to move forward at this stage. That can happen for a few reasons, including (but not limited to):\n>\n> - Bugs or broken mechanics\n> - Missing English-language support\n> - Unoriginal content (e.g. clones or asset flips)\n> - Inappropriate themes or content\n> -",
+      "published_at": "2026-12-02T02:01:03Z",
+      "acquired_at": "2026-12-03T10:16:16Z"
+    },
+    {
+      "title": "CrazyGames Documentation",
+      "url": "https://docs.crazygames.com",
+      "description": "",
+      "snippet": "All game submissions are carefully reviewed by our QA team according to our technical and quality requirements. Please take the time to read our [requirements section](https://docs.crazygames.com/requirements/intro) to ensure your game submission is accepted.\nGames follow a two-stage launch process: *Basic Launch* and *Full Launch*. The goal of this process is to **shorten the initial launch timeline** and **evaluate real-world performance** before proceeding to a global release. You can learn more about how we select games for launch on our [FAQ page](https://docs.crazygames.com/faq/#how-do-you-decide-which-games-to-launch). For tips about launching your game in Basic Launch, see the [Basic Launch Guide](https://docs.crazygames.com/resources/basic-launch-metrics/).\n\nLaunch* stage, you'll have the opportunity to **monitor performance and gather user feedback**.\nThe *Basic Launch* period ends once your game has been live for at least **7 days** *and* has reached at least **500 plays**. Both thresholds must be met, so a game that reaches 500 plays sooner still runs for the full 7 days. If your game hasn't reached 500 plays by then, the period ends automatically after **21 days**.",
+      "acquired_at": "2026-12-12T21:01:22Z"
+    },
+    {
+      "title": "Indie Game Devs | # **My game hit 52,000 plays in the 12 days after launch.** | Facebook",
+      "url": "https://facebook.com/groups/132728896890594/posts/3599713213525461",
+      "description": "",
+      "snippet": "## ABOUT CRAZYGAMES - It's a platform where you upload your game and get a share of the in-game ad revenue. - Anyone can create a developer account and submit games. - There are 2 stages: Basic Launch, then Full Launch (once you pass Basic). - To reach Full Launch (where you actually earn money), your game goes through Basic Launch with a limited number of players. It's evaluated for at least 7 days, up to 21 days, or until it reaches 500 plays. CrazyGames shows you a score so you know where you stand (9/15 to 10/15 passes Basic and goes to manual review, 11/15 and up goes straight through). - Once approved for Full Launch, ads are added through the platform SDK and you start earning. You can withdraw once you reach 100 EUR. - Basic Launch goes live as soon as you submit. Full Launch usually takes 1 to 2 days to review. Try to submit on weekdays, since their team is off on Saturday and Sunday. ## ABOUT PLAYERS - When your game first goes live on CrazyGames, the platform pushes traffic to it for the first 1 or 2 days. Make sure you have everything in place to make the most of those 2 days. After that, it's all down to how good the game is.",
+      "acquired_at": "2026-12-13T03:28:21Z"
+    },
+    {
+      "title": "Submitting to CrazyGames and Game Portals",
+      "url": "https://abratabia.com/publishing-web-games/game-portals.php",
+      "description": "",
+      "snippet": "Submitting a game to an ad-supported portal like CrazyGames involves preparing a build that meets the platform's size and content requirements, uploading through their developer portal, passing an engagement review, and then integrating the platform's SDK for ad placements and analytics. The process typically takes two to four weeks from initial submission to full launch, with most of that time spent in the review phase.\n\nAfter submission, your game enters the Basic Launch phase on CrazyGames. During this period, the platform serves your game to a limited audience and measures engagement metrics including average session length, return rate, and gameplay completion. This trial typically lasts about two weeks, though it may be shorter for games that clearly pass or fail the benchmarks.\nThe review team also checks for technical issues like crashes, rendering glitches, input problems, and mobile compatibility failures. You will receive feedback through the developer dashboard if any issues are found, and you can upload updated builds to address them without losing your place in the review queue.\nGames that meet the engagement thresholds are invited to proceed to Full Launch. Games",
+      "published_at": "2026-06-13T00:00:00Z",
+      "acquired_at": "2026-12-03T14:39:18Z"
+    },
+    {
+      "title": "Bounty Board Arcade vs CrazyGames, Poki, and Newgrounds",
+      "url": "https://bountyboard.gg/blog/bounty-board-arcade-vs-crazygames-poki-newgrounds",
+      "description": "",
+      "snippet": "CrazyGames is the friendliest front door of the three portals and the most honest about where the real test happens. The [publishing process runs in two stages](https://docs.crazygames.com/requirements/intro/?utm_source=bountyboard&utm_medium=referral&utm_campaign=blog&utm_content=bounty-board-arcade-vs-crazygames-poki-newgrounds). A Basic Launch can go live \"without needing to customize your game for CrazyGames\": the SDK is optional and monetization is off. A Full Launch requires the SDK, and ads run through the platform. The [technical requirements](https://docs.crazygames.com/requirements/technical/?utm_source=bountyboard&utm_medium=referral&utm_campaign=blog&utm_content=bounty-board-arcade-vs-crazygames-poki-newgrounds) are generous by portal standards: initial download 50MB or less, 250MB total, 1500 files, and 20MB or less for mobile homepage eligibility.\nThe gate is what happens after you are live. [The Basic Launch window](https://docs.crazygames.com/resources/basic-launch-metrics/?utm_source=bountyboard&utm_medium=referral&utm_campaign=blog&utm_content=bounty-board-arcade-vs-crazygames-poki-newgrounds) ends once the game has been live at least 7 days and reached 500",
+      "published_at": "2026-08-19T00:00:00Z",
+      "acquired_at": "2026-11-28T02:38:02Z"
+    },
+    {
+      "title": "How to Publish on CrazyGames: Basic vs Full Launch, SDK, Rejections",
+      "url": "https://publishers.bitbite.games/guides/publish-on-crazygames",
+      "description": "",
+      "snippet": "1. **Submit** your web build, game metadata (description, instructions, thumbnails) and cover art and trailer through the Developer Portal. You can preview your game there first ([FAQ](https://docs.crazygames.com/faq/)).\n2. **Initial QA:** the team plays each submission.\n3. **Basic Launch:** a soft launch to a limited audience. It ends once the game has been live at least 7 days and reached 500 plays, or after 21 days if it hasn't.\n4. **Full Launch:** if the metrics benchmark well (average playtime, conversion to gameplay, retention), you're invited to complete the Full Implementation. It gets another QA review, then a global release with monetization switched on.\n\nCrazyGames lists these ([FAQ](https://docs.crazygames.com/faq/)):\n- Bugs or broken mechanics\n- No English-language support\n- Unoriginal content, such as clones or asset flips\n- Inappropriate themes, or not following PEGI-12 guidelines\n- Content targeted at kids\n- Not meeting the developer requirements or terms\nYou can resubmit a rejected game after making meaningful improvements.\n\n### How long is CrazyGames Basic Launch?\nAt least 7 days and 500 plays. If a game does not reach 500 plays, the period ends after 21 days.",
+      "published_at": "2026-10-15T00:00:00Z",
+      "acquired_at": "2026-11-28T02:21:44Z"
+    },
+    {
+      "title": "Where to Publish HTML5 Games: Portals, Telegram, Cherry",
+      "url": "https://cherry.fun/learn/guides/where-to-publish-html5-games",
+      "description": "",
+      "snippet": "| [CrazyGames](https://docs.crazygames.com/) | Submit for a QA review, then a 7 to 21 day Basic Launch to a small audience | A share of ad income after Full Launch; in-game purchases for selected games only | Initial download of 50 MB or less; ads only through its SDK |\n\n### CrazyGames\nAfter a review, a CrazyGames game gets a [Basic Launch](https://docs.crazygames.com/) of 7 to 21 days with no earnings, and only games selected on average playtime, retention, conversion to gameplay and click-through rate move to Full Launch, where ad income starts. Its [FAQ](https://docs.crazygames.com/faq/) says games already published elsewhere are welcome if you hold the rights, and payouts start once your balance reaches 100 EUR.\n\n**Run the checks and publish.** The automated test opens your game the way a player would, in about a minute. When it passes, you publish and the game is listed at once.",
+      "published_at": "2026-09-21T00:00:00Z",
+      "acquired_at": "2026-12-03T14:12:14Z"
+    }
+  ]
+}

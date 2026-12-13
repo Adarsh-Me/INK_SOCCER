@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "not_found",
+    "message": "Nothing was found for this query in this time window. A post must contain every keyword, so retry with fewer keywords, or with a wider postedWithin (this-year or all-time; omitted means the past month)."
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "postId": "1p76d7l",
+  "comments": [
+    {
+      "id": "nqve9b1",
+      "author": "whiax",
+      "text": "I am trying to understand if pursuing web games as a primary career path is viable today\n\n It has never been, or more precisely it has never been a reliable way to earn enough money. Maybe you will, most probably you won't.",
+      "likes": 12,
+      "replies": 1,
+      "postedAt": "2025-11-26T12:46:16.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvrayk",
+      "author": "ej_Ad8786",
+      "text": "I'm not saying it's easy, but I also don't want to dedicate myself to something that doesn't generate profit. I'm an experienced developer trying something more scalable; I've heard that some indie developers earn over 100k a month with AdSense. Could that be true?",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2025-11-26T14:07:30.000Z",
+      "parentId": "nqve9b1",
+      "depth": 1
+    },
+    {
+      "id": "nqvtmpi",
+      "author": "sebovzeoueb",
+      "text": "where did you hear that? there may be one or two unicorns pulling 100k/month on web games but it seems like a stretch",
+      "likes": 14,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:20:51.000Z",
+      "parentId": "nqvrayk",
+      "depth": 2
+    },
+    {
+      "id": "nqvcay4",
+      "author": "Routine-Lawfulness24",
+      "text": "Just search this sub with “web games” you will find what you are looking for",
+      "likes": 5,
+      "replies": 1,
+      "postedAt": "2025-11-26T12:32:16.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvqtl4",
+      "author": "ej_Ad8786",
+      "text": "tks!",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:04:40.000Z",
+      "parentId": "nqvcay4",
+      "depth": 1
+    },
+    {
+      "id": "nr2b6v1",
+      "author": "superfaff",
+      "text": "I do fulltime web game dev (mostly for Poki\n\n but also IFE, telcos and clients/brands). In answer to your questions:\n\n yes this is currently my full-time income\n\n volume vs hits: A bit of both, in the past I've had 30+ games on a platform where the top 3 games earn 95% of the income. These days, Poki (and other sites) have player testing tools which helps target the audience better and reduces the risk of spending weeks/months on a game that isn’t going to connect with players\n\n I’ve had games with Poki, CG, GameDistribution\n\n and many others in the past but only Poki has performed well enough for me to focus on it 100% (likely the younger audience and algorithm works better for my games, you find might more success with a different platform)\n\n Longevity: launch spike then decent long tail has been my experience. I’ve got 10 year old games still earning various incomes on telco and web distribution.\n\n a few links if it's any help:\n\n https://medium.com/poki/i-quit-my-job-to-make-a-dres…",
+      "likes": 5,
+      "replies": 2,
+      "postedAt": "2025-11-27T15:12:39.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nr2gqbe",
+      "author": "ej_Ad8786",
+      "text": "Thank you! This is great!",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2025-11-27T15:42:02.000Z",
+      "parentId": "nr2b6v1",
+      "depth": 1
+    },
+    {
+      "id": "nvhs3o2",
+      "author": "VeterOk007",
+      "text": "Do Poki even accept games from new developers? CrazyGames, for example, accepted one of my games. Poki replied with something like: Thanks for your interest, but early access is limited because the feature is still in development. It sounds like a polite rejection.",
+      "likes": 4,
+      "replies": 0,
+      "postedAt": "2025-12-23T04:44:11.000Z",
+      "parentId": "nr2b6v1",
+      "depth": 1
+    },
+    {
+      "id": "nqwnagh",
+      "author": "BroHeart",
+      "text": "With sites like Poki and CrazyGames you can often sell a game that meets their quality bar for a flat fee, and you can host their games portal and drive traffic to it for a very measly advertising rate per thousand views. Some will give residuals for your game across their network but less commonly.\n\n If you sign up with a rewarded video ads network like Vungle/Chartboost or you make your own game with a cash shop and stripe integration those can both scale to very significant monthly revenue. I’ve had slots games do very well with this model with largest microtransactions of $80 for coin packs.\n\n The question is how are you going to bring traffic to your site once it hits that quality bar and you have your monetization backend worked out?\n\n  That’s usually where devs choose to partner with Steam or iOS or Android, to get distribution and access to lower friction payment methods for transacting premium in-game currencies.\n\n Edit: Small cosmetics or expansions also work great on Steam.…",
+      "likes": 3,
+      "replies": 1,
+      "postedAt": "2025-11-26T16:52:08.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqwxxu0",
+      "author": "ej_Ad8786",
+      "text": "Initially, I thought about making games with Phaser.io using JavaScript. The idea was to monetize them without too many complications with payment methods, simply making the games available on these platforms and making a living from it in the future.\n\n I'm a Python developer, but I think using Phaser for this might be better at the moment.\n\n What other stacks do you recommend for games with this objective?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2025-11-26T17:44:59.000Z",
+      "parentId": "nqwnagh",
+      "depth": 1
+    },
+    {
+      "id": "nqvf0se",
+      "author": "YABOYLLCOOLJ",
+      "text": "These comment sections crack me up man. Everyone so depressed and defeated.\n\n I don’t have the answers for you but anyone making decent money on Crazy Games / Poki isn’t going to encourage their competition to come join them on these sites",
+      "likes": 7,
+      "replies": 1,
+      "postedAt": "2025-11-26T12:51:31.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvqp5v",
+      "author": "ej_Ad8786",
+      "text": "kkkkk",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:03:58.000Z",
+      "parentId": "nqvf0se",
+      "depth": 1
+    },
+    {
+      "id": "nqvbckv",
+      "author": "ryunocore",
+      "text": "We say this multiple times a day here: assume you won't make any money from this as an indie. Do not pursue it as a career thinking it will work out, do it as a hobby and if it does lead to a success, that's great, but not the norm.\n\n Most indies are not living off it.",
+      "likes": 71,
+      "replies": 0,
+      "postedAt": "2025-11-26T12:25:08.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvwyq7",
+      "author": "sebovzeoueb",
+      "text": "Yo OP, I started taking a bit of an interest in the question as I make web games and I've found this person who earned like 500€ total from 8 games on CrazyGames\n\n from 450k plays: https://donislawdev.com/earnings-and-statistics-from-my-8-games-android-ios-webgl/ so yeah, it's not great...",
+      "likes": 10,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:39:31.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvf5a4",
+      "author": "[deleted]",
+      "text": "[deleted]",
+      "likes": 5,
+      "replies": 0,
+      "postedAt": "2025-11-26T12:52:21.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvrkla",
+      "author": "TheCatOfWar",
+      "text": "What counts as a full time living? It's gonna be a vastly different number in London vs rural Indonesia",
+      "likes": 4,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:09:05.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvk7ns",
+      "author": "Jackoberto01",
+      "text": "I'd recommend releasing on mobile and web. Then implement uploading to whichever web platform into you CI/CD and only make web specific updates if there are bugs or specific web features.\n\n Crazy games generally has fewer paying users than mobile so you will have to make most of the money from ads.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2025-11-26T13:25:17.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvsrf8",
+      "author": "ej_Ad8786",
+      "text": "My goal would be to generate income through ads. It seems to me to be the best long-term approach since someone can pay through their browser. Do you think it's a viable path?",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:15:53.000Z",
+      "parentId": "nqvk7ns",
+      "depth": 1
+    },
+    {
+      "id": "nqvi4tn",
+      "author": "AncientAdamo",
+      "text": "Is it realistically possible? Yes.\n\n Is it extremely difficult?. Also Yes.\n\n It doesn't mean you shouldn't try. Do your research, set realistic goals. Release alpha's, gather player feedback and validate your ideas early. If something has potential you'll realise it soon. You can also use this as calculations for financial projections to cover server and hosting costs, marketing, etc.\n\n Look into government funding available in your country for maybe setting up an indie studio.\n\n If you focus on a niche,and create games with enough identity and uniqueness to stand out, you can certainly make money of off web games. The gaming industry is booming right now, but also there more games being released than ever before.",
+      "likes": 1,
+      "replies": 1,
+      "postedAt": "2025-11-26T13:12:16.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvrue7",
+      "author": "ej_Ad8786",
+      "text": "thanks! Great!",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:10:39.000Z",
+      "parentId": "nqvi4tn",
+      "depth": 1
+    },
+    {
+      "id": "nqvr8kh",
+      "author": "parkway_parkway",
+      "text": "I went round and emailed 27 we games arcades with my (admittedly pretty mid) game last year. 25 didn't respond, one put it up for free and one payed me a couple of hundred for it.\n\n I don't think it's possible. The market is just so saturated and the revenue so low.\n\n I asked the site how to make money and the said the only people who are have in game transactions / persistence / whale fracking and the frontend is on multiple arcades and phones and it leads to a bigger backend game with a lot of content.",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:07:07.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvwk4v",
+      "author": "NioZero",
+      "text": "\"solely\" absolutely no...\n\n each project will give you at most a very little income. You'll need multiples sources of income if you want to survive or have a full-time living. Each source doesn't need to be games though...",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2025-11-26T14:37:17.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqw1hsa",
+      "author": "Odd_Butterscotch7430",
+      "text": "Unless you have a reason i'm not aware off, I don't see any good reason to make web game instead of publishing them on steam, incremental/clicker/idle games do amazingly well on steam. The web game profitability died when mobile game exploded.\n\n The web games that earned a lot in the past would do even better if they released on steam today, for example, desktop defender (just the most recent game that come to mind...) proto was made in 2 week and 4 weeks for the full game and has already made +100k$... and honestly it's as deep has many great flash games I played.\n\n but yeah web games is really hard to make an income from (from what i've heard and seen)",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2025-11-26T15:04:08.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqyc5ul",
+      "author": "The_Jare",
+      "text": "It's possible but not realistic.",
+      "likes": 2,
+      "replies": 0,
+      "postedAt": "2025-11-26T21:54:44.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "nqvdcvf",
+      "author": "eroyrotciv",
+      "text": "Do you know anybody that plays web games?  I guess maybe middle schoolers? Idk.  If it was me I’d try to make a phone game instead.",
+      "likes": 6,
+      "replies": 0,
+      "postedAt": "2025-11-26T12:39:52.000Z",
+      "parentId": null,
+      "depth": 0
+    }
+  ]
+}

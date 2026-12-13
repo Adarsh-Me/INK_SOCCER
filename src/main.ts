@@ -24,8 +24,13 @@ import { createPlayerMesh, loadCharacterTemplate } from './players/playerMesh';
 import type { PlayerRig } from './players/playerMesh';
 import { CameraRig } from './camera/cameraRig';
 import { Hud, type AbilityAction } from './ui/hud';
+import {
+  happytime, initPlatform, loadingFinish, loadingStart,
+  gameplayStart, gameplayStop, requestAd, setMuted as setPlatformMuted,
+  isCrazyGames, loadValue, saveValue,
+} from './platform/crazy';
 import { AudioSynth } from './audio/audioSynth';
-import { bindTouchControls } from './ui/touch';
+import { applyTouchClass, bindTouchControls } from './ui/touch';
 
 const app = document.getElementById('app')!;
 const gl = document.getElementById('gl') as HTMLCanvasElement;
@@ -255,6 +260,15 @@ const hud = new Hud(hudCanvas);
 input.onFirstGesture = ()=> audio.unlock();
 input.onCameraToggle = ()=> rig2.toggleMode();
 input.onRolePick = (role)=>{ chooseRole(role); if(match.phase==='menu') startMatch(); };
+// Any input skips the first-run hint (it also fades itself after 7 s).
+window.addEventListener('keydown', ()=>{ hideOnboarding(); }, { capture: true });
+window.addEventListener('pointerdown', ()=>{ hideOnboarding(); }, { capture: true });
+// Mute: the portal keeps its own mute state, so tell it whenever ours changes.
+window.addEventListener('keydown', (e)=>{
+  if(e.code !== 'KeyM' || e.repeat) return;
+  const next = !audio.isMuted();
+  audio.setMuted(next); setPlatformMuted(next); saveValue('ink.muted', next ? '1' : '0');
+});
 
 /** Fire one action from an on-screen ability chip (click/tap on the HUD). */
 function fireAbility(a: AbilityAction): void {
@@ -353,6 +367,23 @@ function startMatch(){
   if(match.phase!=='menu' && match.phase!=='finished') return;
   match.score = [0,0]; match.time = CONFIG.match.duration; match.stats = { shots:0, passes:0, tacklesWon:0, saves:0 };
   startCountdown(0);
+  showOnboardingOnce();
+}
+
+// ---- first-run onboarding (inside gameplay, one tap to skip) --------------
+let onboardTimer: number | undefined;
+function hideOnboarding(): void {
+  const el = document.getElementById('onboard');
+  if(el) el.classList.add('hidden');
+  if(onboardTimer !== undefined){ clearTimeout(onboardTimer); onboardTimer = undefined; }
+}
+function showOnboardingOnce(): void {
+  if(loadValue('ink.onboarded', '0') === '1') return;
+  saveValue('ink.onboarded', '1');
+  const el = document.getElementById('onboard');
+  if(!el) return;
+  el.classList.remove('hidden');
+  onboardTimer = window.setTimeout(hideOnboarding, 7000);
 }
 function startCountdown(kickoff: TeamId){
   resetKickoff(players, ball, kickoff);
@@ -730,6 +761,23 @@ const _vAxis = new THREE.Vector3(); const _q = new THREE.Quaternion();
 
 // ---------- main loop (fixed 120Hz + interpolation, BMX pattern) ----------
 let lastNow = performance.now(); let acc = 0; let elapsed = 0; let fpsEst = 60; let firstFrame = true;
+
+// Portal bookkeeping: one gameplayStart/Stop per transition, and an ad only on a
+// natural break (every third goal, or full time) so it never eats a live run.
+let lastPhase: typeof match.phase = match.phase;
+let goalsSinceAd = 0;
+const isCrazyGamesDebug = (): boolean =>
+  new URLSearchParams(location.search).get('environment') === 'local';
+async function playAdBreak(): Promise<void> {
+  const wasPaused = match.paused;
+  match.paused = true;
+  const wasMuted = audio.isMuted();
+  await requestAd('midgame', {
+    onStart: () => { audio.setMuted(true); },
+    onEnd: () => { audio.setMuted(wasMuted); match.paused = wasPaused; },
+  });
+}
+
 function frame(now:number){
   requestAnimationFrame(frame);
   if(scripted) return;
@@ -746,6 +794,21 @@ function frame(now:number){
     while(acc >= fdt && steps < CONFIG.physics.maxStepsPerFrame){ fixedStep(fdt); acc -= fdt; steps++; }
     if(steps >= CONFIG.physics.maxStepsPerFrame) acc = 0;
   } else { acc = 0; }
+
+  // ---- portal signals: one call per transition, never per frame -------------
+  if(match.phase !== lastPhase){
+    const was = lastPhase; lastPhase = match.phase;
+    if(match.phase === 'play') gameplayStart();
+    else if(was === 'play') gameplayStop();
+    if(match.phase === 'goal'){
+      happytime();
+      // An ad only ever sits on a natural break, and only every third goal so
+      // it never interrupts the flow of a match.
+      goalsSinceAd++;
+      if(goalsSinceAd >= 3 && !isCrazyGamesDebug()){ goalsSinceAd = 0; void playAdBreak(); }
+    }
+    if(match.phase === 'finished' && !isCrazyGamesDebug()) void playAdBreak();
+  }
   const alpha = match.paused? 1: clamp01(acc/CONFIG.physics.dt);
   renderFrame(Math.min(dt,0.05), alpha, elapsed);
   if(firstFrame){ firstFrame=false; document.getElementById('boot')?.classList.add('gone'); }
@@ -820,7 +883,25 @@ if(phaseParam==='play'){ startMatch(); match.phase='play'; match.countdownT=0; }
 else if(phaseParam==='countdown'){ startMatch(); }
 else if(presetParam){ startMatch(); match.phase='play'; }
 requestAnimationFrame(frame);
+
+// ---- platform boot (CrazyGames SDK when present, no-op everywhere else) ----
+loadingStart();
+const initialMuted = loadValue('ink.muted', '0') === '1';
+audio.setMuted(initialMuted);
+setPlatformMuted(initialMuted);
+// The portal's mute switch wins over ours whenever it changes.
+void initPlatform(initialMuted, (portalMute)=>{ audio.setMuted(portalMute); })
+  .then(()=>{ applyTouchClass(); });   // portal device class wins once init lands
+
 setTimeout(()=>{ (window as any).__STRIKER__.ready = true; }, 600);
+
+// Loading ends when the first frame has actually been presented, not on a timer:
+// the portal shows its own loading cover until loadingFinish().
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const boot = document.getElementById('boot');
+  if(boot) boot.classList.add('gone');
+  loadingFinish();
+}));
 
 // PAL unused guard (palette consumers in world/players use it; keep import meaningful)
 void PAL;

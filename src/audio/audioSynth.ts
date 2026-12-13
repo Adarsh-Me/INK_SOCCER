@@ -293,11 +293,16 @@ export class AudioSynth {
     this.tone({ type: 'triangle', freq: 880, freqEnd: 640, dur: 0.06, gain: 0.08, attack: 0.002 });
   }
 
-  setMuted(m: boolean): void {
-    this.muted = m;
-    if (this.ctx && this.master) {
-      this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.03);
-    }
+ setMuted(m: boolean): void {
+   this.muted = m;
+   if (this.ctx && this.master) {
+     this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.03);
+   }
+ }
+
+  /** Current mute state (the M key and the portal both read this). */
+  isMuted(): boolean {
+    return this.muted;
   }
 
   update(dt: number, ballSpeed: number, playerSpeed: number, airborne: boolean): void {

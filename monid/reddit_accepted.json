@@ -1,0 +1,65 @@
+{
+  "query": "crazygames accepted",
+  "posts": [
+    {
+      "id": "1ydut8u",
+      "url": "https://www.reddit.com/r/vibecoding/comments/1ydut8u/my_game_just_got_accepted_on_crazygamecom_fully/",
+      "author": {
+        "handle": "LostRequirement4828",
+        "displayName": null
+      },
+      "title": "My game just got accepted on crazygame.com, fully done with sonnet 5.6 next",
+      "subreddit": "vibecoding",
+      "text": "If anyone has any questions about crazygames you can ask me, It's a great way to test your games before publishing to steam in my opinion. Link: [https://www.crazygames.com/game/ridgewatch?bypassCache=ihvbw&utm\\_source=copy\\_link&utm\\_medium=share\\_game](https://www.crazygames.com/game/ridgewatch?bypassCache=ihvbw&utm_source=copy_link&utm_medium=share_game)",
+      "likes": 0,
+      "comments": 62,
+      "postedAt": "2026-12-05T23:07:07.000Z",
+      "thumbnailUrl": "https://external-preview.redd.it/ZDJpZGE0bWdvdDVpMfQL9ynefdV0MaoV5mB1-fAJw_yAq_pvoRoR-gJzYF9C.png?width=140&height=78&format=jpg&auto=webp&s=b11d7396bd50163a2af5a1b5e6125f723b2cc2c5"
+    },
+    {
+      "id": "1ydurzz",
+      "url": "https://www.reddit.com/r/aigamedev/comments/1ydurzz/my_game_just_got_accepted_on_crazygamecom_fully/",
+      "author": {
+        "handle": "LostRequirement4828",
+        "displayName": null
+      },
+      "title": "My game just got accepted on crazygame.com, fully done with sonnet 5.6 next",
+      "subreddit": "aigamedev",
+      "text": "If anyone has any questions about crazygames you can ask me, It's a great way to test your games before publishing to steam in my opinion. Link: [https://www.crazygames.com/game/ridgewatch?bypassCache=ihvbw&utm\\_source=copy\\_link&utm\\_medium=share\\_game](https://www.crazygames.com/game/ridgewatch?bypassCache=ihvbw&utm_source=copy_link&utm_medium=share_game)",
+      "likes": 0,
+      "comments": 31,
+      "postedAt": "2026-12-05T23:05:26.000Z",
+      "thumbnailUrl": "https://external-preview.redd.it/bW9ucjN2MDlvdDVpMfQL9ynefdV0MaoV5mB1-fAJw_yAq_pvoRoR-gJzYF9C.png?width=140&height=78&format=jpg&auto=webp&s=404f68c7867cfee6ee3abec60f01fd7b56d38d0b"
+    },
+    {
+      "id": "1ydv9bt",
+      "url": "https://www.reddit.com/r/TowerDefense/comments/1ydv9bt/my_game_just_got_accepted_on_crazygamecom/",
+      "author": {
+        "handle": "LostRequirement4828",
+        "displayName": null
+      },
+      "title": "My game just got accepted on crazygame.com",
+      "subreddit": "TowerDefense",
+      "text": "* 6 lands: green valley, red canyon, desert, frozen north, a base on the moon and a rock adrift in deep space, each with creatures of its own\n* 35 kinds of creature and 5 great bosses that grow stronger and change their looks as the waves pass, late ones leading the march as champions with auras\n* 5 towers with 15 final forms, each rising to level 9, and 5 mythic gems, plus an aura shrine that turns into a Power, Speed or Crit Aura and lifts the towers around it\n* A war council deck you build yourself: 30 cards out of more than 100, with new ones from card chests\n* Win at wave 60 on Easy, Normal or Hard, then fight on to wave 90 and the Demon King for a Master Star, with endless waves after that, or try an Unlimited run with no last wave\n* A new daily battle, daily errands and gifts, medals, ranks, a gem forge, an armoury of lasting upgrades and a shop with over 40 looks for your castle, lands and menu\n\n  \nLink: [https://www.crazygames.com/game/ridgewatch?bypassCache=ihvbw&utm\\_source…",
+      "likes": 2,
+      "comments": 5,
+      "postedAt": "2026-12-05T23:28:49.000Z",
+      "thumbnailUrl": "https://external-preview.redd.it/amZhZDgwNGFzdDVpMfQL9ynefdV0MaoV5mB1-fAJw_yAq_pvoRoR-gJzYF9C.png?width=140&height=78&format=jpg&auto=webp&s=d03133a472cd1d23e37fbe13b65ae791c1284a78"
+    },
+    {
+      "id": "1y7quin",
+      "url": "https://www.reddit.com/r/IndieDev/comments/1y7quin/crazygame_submission_first_version_of_my_game_got/",
+      "author": {
+        "handle": "Code_Dreamer_666",
+        "displayName": null
+      },
+      "title": "Crazygame submission: first version of my game got accepted into basic launch and get rejected due to poor performance. Second version with significantly improvement cannot even get into basic launch. Why?",
+      "subreddit": "IndieDev",
+      "text": "I had built this game called apexra, where it is a browser based, single player racing game with AI components. \n\nFor the V1 of the game, it has features like battery management (something like a boost and can be recharged), weather dynamics (weather can change during a race, which affect the track condition, car grip and handling), different tyres (different tyre provide different levels of grip and performance depending on track conditions). There is also a career mode that contains 8 circuits and some car with different stats. \n\n  \nHowever, the graphic, UI and UX of V1 is not that smooth. For example, u need multiple click to get into one race. At that time, it supports both desktop and mobile. And after the basic launch period ends, it get rejected due to poor performance, I remembered my game got around 64K impression, 3.4% CTR, 3m30s average playing and around 1% of Day 1 retention.\n\n  \nNow, the V2 version, which simplify the UI and UX, make it such that you only needs 2 clicks …",
+      "likes": 0,
+      "comments": 2,
+      "postedAt": "2026-11-28T17:01:15.000Z",
+      "thumbnailUrl": null
+    }
+  ]
+}

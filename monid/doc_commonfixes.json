@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "markdown": "[Skip to content](https://docs.crazygames.com/resources/html5/common-fixes/#common-fixes)\n\n[CrazyGames Documentation](https://docs.crazygames.com/ 'CrazyGames Documentation')\n\nCrazyGames Documentation\n\nCommon fixes\n\nType to start searching\n\n  [Submit a game](https://developer.crazygames.com/games)\n\n [CrazyGames Documentation](https://docs.crazygames.com/ 'CrazyGames Documentation')CrazyGames Documentation\n\n- [Introduction](https://docs.crazygames.com/)\n- [ ] Requirements\n\n Requirements\n\n - [Introduction](https://docs.crazygames.com/requirements/intro/)\n - [Technical](https://docs.crazygames.com/requirements/technical/)\n - [Gameplay](https://docs.crazygames.com/requirements/gameplay/)\n - [Advertisement](https://docs.crazygames.com/requirements/ads/)\n - [Account integration](https://docs.crazygames.com/requirements/account-integration/)\n - [Multiplayer](https://docs.crazygames.com/requirements/multiplayer/)\n - [Game covers](https://docs.crazygames.com/requirements/game-covers/)\n - [Quality guidelines](https://docs.crazygames.com/requirements/quality/)\n\n- [ ] SDK\n\n SDK\n\n - [Introduction](https://docs.crazygames.com/sdk/intro/)\n - [Video ads](https://docs.crazygames.com/sdk/video-ads/)\n - [Banners](https://docs.crazygames.com/sdk/banners/)\n - [Game](https://docs.crazygames.com/sdk/game/)\n - [User](https://docs.crazygames.com/sdk/user/)\n - [Data](https://docs.crazygames.com/sdk/data/)\n - [In-game purchases](https://docs.crazygames.com/sdk/in-game-purchases/)\n - [ ] Leaderboards\n\n Leaderboards\n\n - [Introduction](https://docs.crazygames.com/sdk/leaderboards/)\n - [Leaderboards SDK](https://docs.crazygames.com/sdk/leaderboards-client/)\n - [Leaderboards API](https://docs.crazygames.com/sdk/leaderboards-api/)\n\n - [ ] Other engines\n\n Other engines\n\n - [GDevelop ↗](https://wiki.gdevelop.io/gdevelop5/extensions/crazy-games-ad-api/details/)\n - [Defold ↗](https://defold.com/extension-crazygames/)\n - [Wonderland ↗](https://wonderlandengine.com/tutorials/upsdk-crazygames/)\n\n- [x] \n\n [Resources](https://docs.crazygames.com/resources/)\n\n Resources\n\n - [ ] General\n\n General\n\n - [Mouse control](https://docs.crazygames.com/resources/mouse-control/)\n - [CrazyGames App](https://docs.crazygames.com/resources/crazygames-app/)\n - [Basic Launch Guide](https://docs.crazygames.com/resources/basic-launch-metrics/)\n - [Game Loading Tips](https://docs.crazygames.com/resources/getting-to-the-first-frame/)\n - [A/B Testing Your Covers](https://docs.crazygames.com/resources/artwork-experiments/)\n - [Data Dictionary](https://docs.crazygames.com/resources/data-dictionary/)\n\n - [ ] Monetization\n\n Monetization\n\n - [Ad Monetization Guide](https://docs.crazygames.com/resources/ad-monetization-guide/)\n - [Mastering Rewarded Ads](https://docs.crazygames.com/resources/rewarded-ads-deep-dive/)\n - [Optimizing Midgame Ads](https://docs.crazygames.com/resources/midgame-ads-pacing/)\n - [Banner Ad Best Practices](https://docs.crazygames.com/resources/banner-ads-best-practices/)\n - [Hypercasual & IO](https://docs.crazygames.com/resources/monetizing-hypercasual-io/)\n - [Midcore, RPG & Idle](https://docs.crazygames.com/resources/monetizing-midcore-idle/)\n - [Puzzle](https://docs.crazygames.com/resources/monetizing-puzzle/)\n - [Action](https://docs.crazygames.com/resources/monetizing-action/)\n - [Clicker](https://docs.crazygames.com/resources/monetizing-clicker/)\n - [Word](https://docs.crazygames.com/resources/monetizing-word/)\n - [Driving](https://docs.crazygames.com/resources/monetizing-driving/)\n\n - [x] HTML5\n\n HTML5\n\n - [Sitelock](https://docs.crazygames.com/resources/html5/sitelock/)\n - [ ] [Common fixes](https://docs.crazygames.com/resources/html5/common-fixes/)\n\n - [ ] Unity\n\n Unity\n\n - [Custom build](https://docs.crazygames.com/resources/unity-custom-build/)\n - [Optimization tips](https://docs.crazygames.com/resources/optimization-tips/)\n - [Optimizer package](https://docs.crazygames.com/resources/optimizer-package/)\n - [Common Issues](https://docs.crazygames.com/resources/issues/)\n - [Addressables guide](https://docs.crazygames.com/resources/unity-addressables-guide/)\n - [Progressive loading guide](https://docs.crazygames.com/resources/unity-progressive-asset-loading/)\n\n - [ ] References\n\n References\n\n - [External resources](https://docs.crazygames.com/resources/external/)\n\n- [Partners](https://docs.crazygames.com/resources/partners/)\n- [FAQ & Contact](https://docs.crazygames.com/faq/)\n- [Payouts](https://docs.crazygames.com/payouts/)\n\n# Common fixes\n\nThe snippet below addresses common UX issues caused by default browser behavior:\n\n- Unwanted page scroll\n- Unwanted key events\n- Visibility changes on Samsung App\n- Context menu appearing outside the Unity canvas\n\n```\n// Disable unwanted page scroll.\nwindow.addEventListener(\"wheel\", (event) => event.preventDefault(), {\n    passive: false,\n});\n\n// Disable unwanted key events and spacebar scrolling.\nwindow.addEventListener(\"keydown\", (event) => {\n    if ([\"ArrowUp\", \"ArrowDown\", \"\"].includes(event.key)) {\n        event.preventDefault();\n    }\n});\n\n// Fix visibility change handling on webview (reported on Samsung App).\ndocument.addEventListener(\"visibilitychange\", () => {\n    if (document.visibilityState) {\n        if (document.visibilityState === \"hidden\") {\n            application.publishEvent(\"OnWebDocumentPause\", \"True\");\n        } else if (document.visibilityState === \"visible\") {\n            application.publishEvent(\"OnWebDocumentPause\", \"False\");\n        }\n    }\n});\n\n// Disable context menu after right click outside the canvas.\ndocument.addEventListener(\"contextmenu\", (event) => event.preventDefault());\n```\n\nMade with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)\n\n Ask AI",
+  "contentLength": 5712,
+  "url": "https://docs.crazygames.com/resources/html5/common-fixes/",
+  "metadata": {
+    "sourceUrl": "https://docs.crazygames.com/resources/html5/common-fixes/",
+    "finalUrl": "https://docs.crazygames.com/resources/html5/common-fixes/",
+    "title": "Common fixes - CrazyGames Documentation",
+    "language": "en",
+    "canonicalUrl": "https://docs.crazygames.com/resources/html5/common-fixes/",
+    "favicon": "https://docs.crazygames.com/img/favicon.png",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Common fixes"
+      }
+    ],
+    "additionalMeta": {
+      "charset": "utf-8",
+      "viewport": "width=device-width,initial-scale=1",
+      "generator": "mkdocs-1.6.1, mkdocs-material-9.5.31",
+      "theme-color": "#13141e",
+      "color-scheme": "light"
+    }
+  },
+  "cache_metadata": {
+    "status": "miss",
+    "age_ms": 0
+  },
+  "finalDOMState": "loaded",
+  "request_id": "8a2141c9-1f50-407b-877f-58f6701c62c0",
+  "content_status": "ok",
+  "content_chars": 2007
+}

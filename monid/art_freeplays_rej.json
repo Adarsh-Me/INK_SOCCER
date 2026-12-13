@@ -1,0 +1,257 @@
+{
+  "success": true,
+  "markdown": "[Freeplay](https://freeplays.site/)\n\n[How to play](https://freeplays.site/guides) [News](https://freeplays.site/news) [For developersDevs](https://freeplays.site/create) [Sign in](https://freeplays.site/me)\n\n[Home](https://freeplays.site/)/[Portal guides](https://freeplays.site/guides/portals)/CrazyGames rejections\n\nOur own record · 12 games · Sep to Dec 2026\n\n# Why CrazyGames rejects games: what happened to our 12\n\nCrazyGames turns a game down at one of two points: at QA, where a person judges its overall quality before any player sees it, or after Basic Launch, when its numbers fall short of other games in its category. We are a small studio that has sent 12 HTML5 games to CrazyGames, 15 sends in all. 6 were refused at the first check, 9 went to Basic Launch and none has reached Full Launch yet. One refused game was approved when we fixed two faults and sent it again; two others were refused a second time after reworks. Here is every result, the mails word for word, and what we found when we looked again.\n\n## Two ways to be turned down\n\n- **At QA, before any player sees the game.** CrazyGames says every game is first reviewed by hand by its QA team. Our refusals named no bug and no rule.\n- **After Basic Launch.** The game goes live for real players without adverts. CrazyGames compares its numbers with other games in its category and either upgrades it to Full Launch or stops there.\n\n## Every game we sent, and what happened\n\nPlays are CrazyGames' count at the end of Basic Launch, where we read it. The score is the one in CrazyGames' developer portal. For games launched before November 23 it scores three numbers (start rate, play time, next-day return) out of 15, and 9 is the line. From November 23 it adds a fourth, cover click-through, and scores out of 20 per device; on desktop the line is 14. We never reached the line at the end.\n\n| Game | Sent | Stopped at | Plays | Score of 15 | What happened |\n| --- | --- | --- | --- | --- | --- |\n| WhaleWars | Sep 2026 | Basic Launch | | 4 desktop | Basic Launch Sep 4 to 12; not upgraded. |\n| WOBBLE LEAGUE | Sep 2026 | QA | | | Refused at QA on Sep 30: \"overall quality\". |\n| WARPAINT | Sep 2026 | Basic Launch | | 6 desktop, 4 phone | Basic Launch Sep 28 to Oct 6; not upgraded. |\n| TOTALLY NORMAL TOWN | Oct 2026 | Basic Launch | 923 | 3 desktop, 3 phone | Basic Launch Oct 7 to 14; refused. |\n| SKIP KING | Oct 2026 | Basic Launch | 734 | 4 desktop, 5 phone | Arcade. Cover click-through 1.1 %. Refused Oct 17. |\n| LASTBOLT | Oct 2026 | Basic Launch | 530 | 4 desktop | Action. Cover click-through 0.7 to 1.0 %. Refused Oct 29. |\n| BALLOON RISE | Oct 2026 | QA | | | Refused at QA on Oct 26: \"overall quality\". |\n| BALLOON RISE, sent again | Dec 2026 | QA | | | A reworked build, sent Dec 1. Refused about 40 minutes later with the same mail; no written note in the developer portal. |\n| SPEARFALL | Oct 2026 | Basic Launch | 1,232 | 7 desktop | Action. Our best final score. Refused Nov 3. |\n| REEF BY NUMBERS | Nov 2026 | Basic Launch | | 6 (9 on day 2) | Puzzle. Refused: \"did not reach the performance benchmarks\". |\n| WARPTHREAD | Nov 2026 | QA | | | Refused at QA on Nov 9: \"overall quality\". |\n| WARPTHREAD, sent again | Dec 2026 | QA | | | New landmarks, covers and clips, sent Dec 1. Refused Dec 3 with the same mail; no written note in the developer portal. |\n| GALEBORN | Nov 2026 | Basic Launch | 359 | | 56.4 % of visitors started playing, 0.6 % came back the next day, 3 min 27 s average play. Refused Nov 19: \"did not reach the performance benchmarks\". |\n| RAILMEND | Nov 2026 | QA | | | Refused at QA on Nov 25, about six hours after sending: \"overall quality\". |\n| RAILMEND, sent again | Nov 2026 | Basic Launch | | 7 of 20 desktop, 9 of 20 phone | The same game with its two faults fixed, sent as a new game on Nov 28. Approved for Basic Launch 26 hours later. Basic Launch Nov 30 to Dec 4; its desktop score ended 7 short of the line of 14. No verdict mail yet. |\n\n## What the mails say\n\nThe QA refusal, word for word, the same in all 6 cases:\n\n> “for now it won't be moving forward to release on our platform. ... Games most often don't make it through for reasons like low gameplay quality, broken builds, copyright issues, or not meeting our integration requirements.”\n> \n> “The overall quality of the game does not yet meet the expectations of our platform” and “Check out our New games for examples that meet our quality guidelines.”\n\nThe Basic Launch refusals: “Basic launch games are evaluated based on a comparison to other games in your games' category” (October) and “The game did not reach the performance benchmarks during Basic Launch” (November).\n\n## What we found when we looked again\n\nThe mail did not name a fault, so after the RAILMEND refusal we replayed the exact build we sent. It had two faults a tester can hit, and either one is a “broken build”:\n\n- **Saved progress was lost on reload.** We told the form the game saves with the CrazyGames Data Module, and CrazyGames asks testers to check that saves last. The game read its save once, before the SDK had started, so after a reload it began again at level 1 and then wrote over the real save. Fix: read the save again once the SDK is ready, and never write before that first read.\n- **The screen could freeze for good.** One drawing call with a negative radius (`createRadialGradient`) threw an error that stopped the game loop. It happened in 2 of the 6 sessions that ran on CrazyGames' own host before we sent it, within 39 to 47 seconds. Fix: guard every value a drawing call gets, and keep the loop running if one frame fails.\n\nNeither showed up in our own quick plays. Both show up when someone reloads, or plays for a minute on a different screen size.\n\n**Then we sent it again.** With both faults fixed, the game itself on the first screen and new covers, we sent RAILMEND as a new game on November 28. CrazyGames approved it for Basic Launch 26 hours later. The same “overall quality” sentence had stood for faults its tester met, not only for the idea of the game.\n\n**Approval is not the finish.** RAILMEND's Basic Launch ran November 30 to December 4 and its desktop score ended at 7 of 20, against a line of 14. Passing QA only lets real players judge it.\n\n**A rework without a named fault did not pass.** We reworked BALLOON RISE and WARPTHREAD (new look, covers and clips) and sent both again on December 1. Both came back with the same mail and no note; BALLOON RISE in about 40 minutes.\n\n## Check your game before you send it\n\nThe free check plays your game on a phone and a desktop, as a tester would, and lists the top problems to fix: errors, loading time, touch controls, phone layout and the first ten seconds. CrazyGames makes its own decision.\n\n[Check your game free](https://freeplays.site/create/check?ref=guide_cg_verdicts)\n\n## What the Basic Launch numbers taught us\n\n- **Plays were not the problem.** Our games reached 359 to 1,232 plays in a week. The numbers that failed were how long people played and how many came back.\n- **Play time and next-day return decide it.** GALEBORN: 3 min 27 s average play and 0.6 % next-day return. CrazyGames says successful titles often see 10+ minutes and strong games 10 to 15 % next-day return.\n- **The cover is the first test.** Our covers drew 0.7 to 1.1 % click-through. Fewer clicks means fewer players to judge the game on.\n- **The score fell after day 2.** REEF BY NUMBERS scored 9 on its second day and ended at 6: early numbers from the first players are not the verdict.\n\nThe rules themselves, with a source for each, are in the [CrazyGames guide](https://freeplays.site/guides/portals/crazygames). To check size and file count before you send, use the free [build size checker](https://freeplays.site/guides/build-size).\n\n## Questions\n\n### Why did CrazyGames reject my game without a reason?\n\nA QA refusal usually comes with one general sentence. All six of our QA refusals said the same thing, including the two second sends: \"The overall quality of the game does not yet meet the expectations of our platform\", with a link to CrazyGames' New games page. The mail lists the usual reasons as low gameplay quality, broken builds, copyright issues and not meeting the integration requirements, but does not say which one applied.\n\n### Can a game CrazyGames refused be approved later?\n\nIt happened to us once. RAILMEND was refused at QA on November 25 with the \"overall quality\" sentence. We replayed the build, found a lost save on reload and a drawing error that could freeze the screen, fixed both, made the first screen the game itself and sent it again as a new game on November 28. It was approved for Basic Launch 26 hours later. Two other games, BALLOON RISE and WARPTHREAD, were reworked and sent again on December 1 and refused a second time, with the same mail and no written note: approval came only when we found and fixed faults a tester could hit.\n\n### What does \"did not reach the performance benchmarks\" mean?\n\nIt is the Basic Launch refusal. During Basic Launch CrazyGames shows the game to real players and compares its numbers with other games in the same category: how many visitors start playing, how long they play and how many come back the next day. A game that falls short is not upgraded to Full Launch.\n\n### How long does CrazyGames Basic Launch last?\n\nCrazyGames says Basic Launch ends once the game has been live for at least 7 days and has reached at least 500 plays, or after 21 days if it has not reached 500 plays. Our Basic Launches ran about 7 days each.\n\n### Can I earn money during Basic Launch?\n\nNo. CrazyGames says monetization is not available in Basic Launch; adverts start with Full Launch.\n\n### What numbers does CrazyGames look for?\n\nCrazyGames' own guidance: successful titles often see 10+ minutes of average play time, strong games often reach 10 to 15 % day-1 retention, and top titles convert 80 %+ of players, load in under 10 seconds and have a build below 20 MB.\n\nFreeplay is not affiliated with CrazyGames. Published 2026-11-28, updated 2026-12-05; quotes from CrazyGames' mails and its pages at docs.crazygames.com, read November and December 2026.\n\nFreeplay\n\nThe arcade set to free play. Fast browser games you play with a friend — open a link, share six letters, play.\n\n#### Freeplay\n\n[How to play](https://freeplays.site/guides) [News](https://freeplays.site/news) [Help](https://freeplays.site/help) [About](https://freeplays.site/about) [Jacquard Games](https://freeplays.site/studio) [Play in Discord](https://freeplays.site/discord)\n\n#### Find a game\n\n[Play with friends](https://freeplays.site/games/multiplayer) [.io games](https://freeplays.site/games/io) [Chromebook games](https://freeplays.site/games/chromebook) [Relaxing games](https://freeplays.site/games/relaxing)\n\n#### Follow\n\n[TikTok](https://www.tiktok.com/@josemarquez3077) [Instagram](https://www.instagram.com/freeplays.site/) [YouTube](https://www.youtube.com/@freeplaysite) [Discord](https://discord.gg/KfyvxU9BAs)\n\n#### Game makers\n\n[Freeplay Launch](https://freeplays.site/create) [Portal guides](https://freeplays.site/guides/portals) [Your reports](https://freeplays.site/me/launch)\n\n#### Legal\n\n[Terms](https://freeplays.site/terms) [Privacy](https://freeplays.site/privacy) [Contact](https://freeplays.site/contact) [Privacy choices](https://freeplays.site/guides/crazygames-rejections#privacy-choices) [hello@freeplays.site](mailto:hello@freeplays.site)",
+  "contentLength": 11470,
+  "url": "https://freeplays.site/guides/crazygames-rejections",
+  "metadata": {
+    "sourceUrl": "https://freeplays.site/guides/crazygames-rejections",
+    "finalUrl": "https://freeplays.site/guides/crazygames-rejections",
+    "title": "Why CrazyGames rejects games: what happened to our 12 games",
+    "description": "Our real CrazyGames record: 12 games, 15 sends, 6 refused at QA with the same one-line reason, two refused a second time after fixes, one approved after we fixed two faults, none upgraded to Full Launch yet, and why.",
+    "language": "en",
+    "canonicalUrl": "https://freeplays.site/guides/crazygames-rejections",
+    "image": "https://freeplays.site/brand/og-default.png",
+    "favicon": "https://freeplays.site/brand/favicon-32.png",
+    "publishedTime": "2026-11-28",
+    "modifiedTime": "2026-12-05",
+    "openGraph": {
+      "title": "Why CrazyGames rejects games: what happened to our 12 games",
+      "description": "Our real CrazyGames record: 12 games, 15 sends, 6 refused at QA with the same one-line reason, two refused a second time after fixes, one approved after we fixed two faults, none upgraded to Full Launch yet, and why.",
+      "url": "https://freeplays.site/guides/crazygames-rejections",
+      "type": "article"
+    },
+    "twitter": {
+      "card": "summary_large_image",
+      "title": "Why CrazyGames rejects games: what happened to our 12 games",
+      "description": "Our real CrazyGames record: 12 games, 15 sends, 6 refused at QA with the same one-line reason, two refused a second time after fixes, one approved after we fixed two faults, none upgraded to Full Launch yet, and why.",
+      "image": "https://freeplays.site/brand/og-default.png"
+    },
+    "headings": [
+      {
+        "level": 1,
+        "text": "Why CrazyGames rejects games: what happened to our 12"
+      },
+      {
+        "level": 2,
+        "text": "Two ways to be turned down"
+      },
+      {
+        "level": 2,
+        "text": "Every game we sent, and what happened"
+      },
+      {
+        "level": 2,
+        "text": "What the mails say"
+      },
+      {
+        "level": 2,
+        "text": "What we found when we looked again"
+      },
+      {
+        "level": 2,
+        "text": "Check your game before you send it"
+      },
+      {
+        "level": 2,
+        "text": "What the Basic Launch numbers taught us"
+      },
+      {
+        "level": 2,
+        "text": "Questions"
+      },
+      {
+        "level": 3,
+        "text": "Why did CrazyGames reject my game without a reason?"
+      },
+      {
+        "level": 3,
+        "text": "Can a game CrazyGames refused be approved later?"
+      },
+      {
+        "level": 3,
+        "text": "What does \"did not reach the performance benchmarks\" mean?"
+      },
+      {
+        "level": 3,
+        "text": "How long does CrazyGames Basic Launch last?"
+      },
+      {
+        "level": 3,
+        "text": "Can I earn money during Basic Launch?"
+      },
+      {
+        "level": 3,
+        "text": "What numbers does CrazyGames look for?"
+      },
+      {
+        "level": 4,
+        "text": "Freeplay"
+      },
+      {
+        "level": 4,
+        "text": "Find a game"
+      },
+      {
+        "level": 4,
+        "text": "Follow"
+      },
+      {
+        "level": 4,
+        "text": "Game makers"
+      },
+      {
+        "level": 4,
+        "text": "Legal"
+      }
+    ],
+    "additionalMeta": {
+      "charset": "utf-8",
+      "viewport": "width=device-width, initial-scale=1, viewport-fit=cover",
+      "google-adsense-account": "ca-pub-3557770186084930",
+      "theme-color": "#9E1155",
+      "color-scheme": "dark"
+    },
+    "jsonLd": [
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Freeplay",
+        "alternateName": [
+          "freeplays.site",
+          "Freeplays"
+        ],
+        "url": "https://freeplays.site/",
+        "email": "hello@freeplays.site",
+        "logo": "https://freeplays.site/brand/icon-512.png",
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "Jacquard Games",
+          "url": "https://freeplays.site/studio"
+        },
+        "sameAs": [
+          "https://www.tiktok.com/@josemarquez3077",
+          "https://www.instagram.com/freeplays.site/",
+          "https://www.youtube.com/@freeplaysite",
+          "https://discord.gg/KfyvxU9BAs"
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Why CrazyGames rejects games: what happened to our 12 games",
+        "description": "Our real CrazyGames record: 12 games, 15 sends, 6 refused at QA with the same one-line reason, two refused a second time after fixes, one approved after we fixed two faults, none upgraded to Full Launch yet, and why.",
+        "url": "https://freeplays.site/guides/crazygames-rejections",
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": "https://freeplays.site/guides/crazygames-rejections"
+        },
+        "datePublished": "2026-11-28",
+        "dateModified": "2026-12-05",
+        "inLanguage": "en",
+        "author": {
+          "@type": "Organization",
+          "name": "Freeplay",
+          "url": "https://freeplays.site/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Freeplay",
+          "url": "https://freeplays.site/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://freeplays.site/brand/icon-512.png"
+          }
+        },
+        "image": [
+          "https://freeplays.site/brand/og-default.png"
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://freeplays.site/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Portal guides",
+            "item": "https://freeplays.site/guides/portals"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "CrazyGames rejections",
+            "item": "https://freeplays.site/guides/crazygames-rejections"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why did CrazyGames reject my game without a reason?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A QA refusal usually comes with one general sentence. All six of our QA refusals said the same thing, including the two second sends: \"The overall quality of the game does not yet meet the expectations of our platform\", with a link to CrazyGames' New games page. The mail lists the usual reasons as low gameplay quality, broken builds, copyright issues and not meeting the integration requirements, but does not say which one applied."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a game CrazyGames refused be approved later?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It happened to us once. RAILMEND was refused at QA on November 25 with the \"overall quality\" sentence. We replayed the build, found a lost save on reload and a drawing error that could freeze the screen, fixed both, made the first screen the game itself and sent it again as a new game on November 28. It was approved for Basic Launch 26 hours later. Two other games, BALLOON RISE and WARPTHREAD, were reworked and sent again on December 1 and refused a second time, with the same mail and no written note: approval came only when we found and fixed faults a tester could hit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does \"did not reach the performance benchmarks\" mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is the Basic Launch refusal. During Basic Launch CrazyGames shows the game to real players and compares its numbers with other games in the same category: how many visitors start playing, how long they play and how many come back the next day. A game that falls short is not upgraded to Full Launch."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does CrazyGames Basic Launch last?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CrazyGames says Basic Launch ends once the game has been live for at least 7 days and has reached at least 500 plays, or after 21 days if it has not reached 500 plays. Our Basic Launches ran about 7 days each."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I earn money during Basic Launch?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. CrazyGames says monetization is not available in Basic Launch; adverts start with Full Launch."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What numbers does CrazyGames look for?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "CrazyGames' own guidance: successful titles often see 10+ minutes of average play time, strong games often reach 10 to 15 % day-1 retention, and top titles convert 80 %+ of players, load in under 10 seconds and have a build below 20 MB."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cache_metadata": {
+    "status": "miss",
+    "age_ms": 0
+  },
+  "finalDOMState": "loaded",
+  "request_id": "96b3990b-dc5d-4cfe-947a-c0dd8acd8a26",
+  "content_status": "ok",
+  "content_chars": 9473
+}

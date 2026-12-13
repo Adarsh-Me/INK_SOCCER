@@ -1,0 +1,129 @@
+{
+  "success": true,
+  "markdown": "[Skip to content](https://docs.crazygames.com/payouts/#payouts)\n\n[CrazyGames Documentation](https://docs.crazygames.com/ 'CrazyGames Documentation')\n\nCrazyGames Documentation\n\nPayouts\n\nInitializing search\n\n  [Submit a game](https://developer.crazygames.com/games)\n\n [CrazyGames Documentation](https://docs.crazygames.com/ 'CrazyGames Documentation')CrazyGames Documentation\n\n- [Introduction](https://docs.crazygames.com/)\n- [ ] Requirements\n\n Requirements\n\n - [Introduction](https://docs.crazygames.com/requirements/intro/)\n - [Technical](https://docs.crazygames.com/requirements/technical/)\n - [Gameplay](https://docs.crazygames.com/requirements/gameplay/)\n - [Advertisement](https://docs.crazygames.com/requirements/ads/)\n - [Account integration](https://docs.crazygames.com/requirements/account-integration/)\n - [Multiplayer](https://docs.crazygames.com/requirements/multiplayer/)\n - [Game covers](https://docs.crazygames.com/requirements/game-covers/)\n - [Quality guidelines](https://docs.crazygames.com/requirements/quality/)\n\n- [ ] SDK\n\n SDK\n\n - [Introduction](https://docs.crazygames.com/sdk/intro/)\n - [Video ads](https://docs.crazygames.com/sdk/video-ads/)\n - [Banners](https://docs.crazygames.com/sdk/banners/)\n - [Game](https://docs.crazygames.com/sdk/game/)\n - [User](https://docs.crazygames.com/sdk/user/)\n - [Data](https://docs.crazygames.com/sdk/data/)\n - [In-game purchases](https://docs.crazygames.com/sdk/in-game-purchases/)\n - [ ] Leaderboards\n\n Leaderboards\n\n - [Introduction](https://docs.crazygames.com/sdk/leaderboards/)\n - [Leaderboards SDK](https://docs.crazygames.com/sdk/leaderboards-client/)\n - [Leaderboards API](https://docs.crazygames.com/sdk/leaderboards-api/)\n\n - [ ] Other engines\n\n Other engines\n\n - [GDevelop ↗](https://wiki.gdevelop.io/gdevelop5/extensions/crazy-games-ad-api/details/)\n - [Defold ↗](https://defold.com/extension-crazygames/)\n - [Wonderland ↗](https://wonderlandengine.com/tutorials/upsdk-crazygames/)\n\n- [ ] \n\n [Resources](https://docs.crazygames.com/resources/)\n\n Resources\n\n - [ ] General\n\n General\n\n - [Mouse control](https://docs.crazygames.com/resources/mouse-control/)\n - [CrazyGames App](https://docs.crazygames.com/resources/crazygames-app/)\n - [Basic Launch Guide](https://docs.crazygames.com/resources/basic-launch-metrics/)\n - [Game Loading Tips](https://docs.crazygames.com/resources/getting-to-the-first-frame/)\n - [A/B Testing Your Covers](https://docs.crazygames.com/resources/artwork-experiments/)\n - [Data Dictionary](https://docs.crazygames.com/resources/data-dictionary/)\n\n - [ ] Monetization\n\n Monetization\n\n - [Ad Monetization Guide](https://docs.crazygames.com/resources/ad-monetization-guide/)\n - [Mastering Rewarded Ads](https://docs.crazygames.com/resources/rewarded-ads-deep-dive/)\n - [Optimizing Midgame Ads](https://docs.crazygames.com/resources/midgame-ads-pacing/)\n - [Banner Ad Best Practices](https://docs.crazygames.com/resources/banner-ads-best-practices/)\n - [Hypercasual & IO](https://docs.crazygames.com/resources/monetizing-hypercasual-io/)\n - [Midcore, RPG & Idle](https://docs.crazygames.com/resources/monetizing-midcore-idle/)\n - [Puzzle](https://docs.crazygames.com/resources/monetizing-puzzle/)\n - [Action](https://docs.crazygames.com/resources/monetizing-action/)\n - [Clicker](https://docs.crazygames.com/resources/monetizing-clicker/)\n - [Word](https://docs.crazygames.com/resources/monetizing-word/)\n - [Driving](https://docs.crazygames.com/resources/monetizing-driving/)\n\n - [ ] HTML5\n\n HTML5\n\n - [Sitelock](https://docs.crazygames.com/resources/html5/sitelock/)\n - [Common fixes](https://docs.crazygames.com/resources/html5/common-fixes/)\n\n - [ ] Unity\n\n Unity\n\n - [Custom build](https://docs.crazygames.com/resources/unity-custom-build/)\n - [Optimization tips](https://docs.crazygames.com/resources/optimization-tips/)\n - [Optimizer package](https://docs.crazygames.com/resources/optimizer-package/)\n - [Common Issues](https://docs.crazygames.com/resources/issues/)\n - [Addressables guide](https://docs.crazygames.com/resources/unity-addressables-guide/)\n - [Progressive loading guide](https://docs.crazygames.com/resources/unity-progressive-asset-loading/)\n\n - [ ] References\n\n References\n\n - [External resources](https://docs.crazygames.com/resources/external/)\n\n- [Partners](https://docs.crazygames.com/resources/partners/)\n- [FAQ & Contact](https://docs.crazygames.com/faq/)\n- [ ] Payouts [Payouts](https://docs.crazygames.com/payouts/)\n\n Table of contents\n\n - [Getting started with payment setup](https://docs.crazygames.com/payouts/#getting-started-with-payment-setup)\n - [Payment Methods](https://docs.crazygames.com/payouts/#payment-methods)\n - [Payment Timeline & Thresholds](https://docs.crazygames.com/payouts/#payment-timeline-thresholds)\n\n - [Example 1](https://docs.crazygames.com/payouts/#example-1)\n - [Example 2](https://docs.crazygames.com/payouts/#example-2)\n\n - [Tracking Payouts & Invoices](https://docs.crazygames.com/payouts/#tracking-payouts-invoices)\n - [Frequently Asked Questions](https://docs.crazygames.com/payouts/#frequently-asked-questions)\n\n - [Why am I unable to submit my game without completing the payment setup?](https://docs.crazygames.com/payouts/#why-am-i-unable-to-submit-my-game-without-completing-the-payment-setup)\n - [Who do I contact if I get stuck during the payment setup?](https://docs.crazygames.com/payouts/#who-do-i-contact-if-i-get-stuck-during-the-payment-setup)\n - [What is Tipalti and why is CrazyGames using it?](https://docs.crazygames.com/payouts/#what-is-tipalti-and-why-is-crazygames-using-it)\n - [How do I complete my registration?](https://docs.crazygames.com/payouts/#how-do-i-complete-my-registration)\n - [My address won’t validate. What should I do?](https://docs.crazygames.com/payouts/#my-address-wont-validate-what-should-i-do)\n - [Can I choose a different currency?](https://docs.crazygames.com/payouts/#can-i-choose-a-different-currency)\n - [My business is registered in one country, but my bank account is in another. What now?](https://docs.crazygames.com/payouts/#my-business-is-registered-in-one-country-but-my-bank-account-is-in-another-what-now)\n - [Which tax form should I fill out?](https://docs.crazygames.com/payouts/#which-tax-form-should-i-fill-out)\n - [Why is PayPal not shown as an option in my country?](https://docs.crazygames.com/payouts/#why-is-paypal-not-shown-as-an-option-in-my-country)\n - [Tipalti doesn’t process payments to my country. What should I do?](https://docs.crazygames.com/payouts/#tipalti-doesnt-process-payments-to-my-country-what-should-i-do)\n - [How can I update my address or bank info after registration?](https://docs.crazygames.com/payouts/#how-can-i-update-my-address-or-bank-info-after-registration)\n - [How do I pause payments?](https://docs.crazygames.com/payouts/#how-do-i-pause-payments)\n - [Why did I receive less than expected?](https://docs.crazygames.com/payouts/#why-did-i-receive-less-than-expected)\n - [Can I bundle payments to lower the transaction costs and how?](https://docs.crazygames.com/payouts/#can-i-bundle-payments-to-lower-the-transaction-costs-and-how)\n - [I made revenue last month but no invoice is visible - why?](https://docs.crazygames.com/payouts/#i-made-revenue-last-month-but-no-invoice-is-visible-why)\n - [My payment has been “in process” for a long time.](https://docs.crazygames.com/payouts/#my-payment-has-been-in-process-for-a-long-time)\n - [My payment was rejected - what should I do?](https://docs.crazygames.com/payouts/#my-payment-was-rejected-what-should-i-do)\n\nTable of contents\n\n- [Getting started with payment setup](https://docs.crazygames.com/payouts/#getting-started-with-payment-setup)\n- [Payment Methods](https://docs.crazygames.com/payouts/#payment-methods)\n- [Payment Timeline & Thresholds](https://docs.crazygames.com/payouts/#payment-timeline-thresholds)\n\n - [Example 1](https://docs.crazygames.com/payouts/#example-1)\n - [Example 2](https://docs.crazygames.com/payouts/#example-2)\n\n- [Tracking Payouts & Invoices](https://docs.crazygames.com/payouts/#tracking-payouts-invoices)\n- [Frequently Asked Questions](https://docs.crazygames.com/payouts/#frequently-asked-questions)\n\n - [Why am I unable to submit my game without completing the payment setup?](https://docs.crazygames.com/payouts/#why-am-i-unable-to-submit-my-game-without-completing-the-payment-setup)\n - [Who do I contact if I get stuck during the payment setup?](https://docs.crazygames.com/payouts/#who-do-i-contact-if-i-get-stuck-during-the-payment-setup)\n - [What is Tipalti and why is CrazyGames using it?](https://docs.crazygames.com/payouts/#what-is-tipalti-and-why-is-crazygames-using-it)\n - [How do I complete my registration?](https://docs.crazygames.com/payouts/#how-do-i-complete-my-registration)\n - [My address won’t validate. What should I do?](https://docs.crazygames.com/payouts/#my-address-wont-validate-what-should-i-do)\n - [Can I choose a different currency?](https://docs.crazygames.com/payouts/#can-i-choose-a-different-currency)\n - [My business is registered in one country, but my bank account is in another. What now?](https://docs.crazygames.com/payouts/#my-business-is-registered-in-one-country-but-my-bank-account-is-in-another-what-now)\n - [Which tax form should I fill out?](https://docs.crazygames.com/payouts/#which-tax-form-should-i-fill-out)\n - [Why is PayPal not shown as an option in my country?](https://docs.crazygames.com/payouts/#why-is-paypal-not-shown-as-an-option-in-my-country)\n - [Tipalti doesn’t process payments to my country. What should I do?](https://docs.crazygames.com/payouts/#tipalti-doesnt-process-payments-to-my-country-what-should-i-do)\n - [How can I update my address or bank info after registration?](https://docs.crazygames.com/payouts/#how-can-i-update-my-address-or-bank-info-after-registration)\n - [How do I pause payments?](https://docs.crazygames.com/payouts/#how-do-i-pause-payments)\n - [Why did I receive less than expected?](https://docs.crazygames.com/payouts/#why-did-i-receive-less-than-expected)\n - [Can I bundle payments to lower the transaction costs and how?](https://docs.crazygames.com/payouts/#can-i-bundle-payments-to-lower-the-transaction-costs-and-how)\n - [I made revenue last month but no invoice is visible - why?](https://docs.crazygames.com/payouts/#i-made-revenue-last-month-but-no-invoice-is-visible-why)\n - [My payment has been “in process” for a long time.](https://docs.crazygames.com/payouts/#my-payment-has-been-in-process-for-a-long-time)\n - [My payment was rejected - what should I do?](https://docs.crazygames.com/payouts/#my-payment-was-rejected-what-should-i-do)\n\n# Payouts\n\nCrazyGames uses **Tipalti**, a global payment automation platform, to handle monthly developer payouts securely and efficiently.\n\nBefore receiving any payments, you’ll need to complete a short onboarding via our [Developer Portal](https://developer.crazygames.com/profile/billing). We highly recommend finishing this step early to prevent delays.\n\nNote\n\nWhile we provide guidance here, CrazyGames does not offer legal, tax, or financial advice. If in doubt, consult a licensed professional.\n\nQuestions? Reach out to finance@crazygames.com\n\n## Getting started with payment setup\n\nTo begin receiving revenue from CrazyGames:\n\n1. Log into the [Developer Portal](https://developer.crazygames.com/).\n2. Navigate to **Account → Billing**.\n3. Complete all required fields in **Steps 1–4**.\n4. Double-check all entries for accuracy.\n\nNote\n\nAny errors or incomplete details can delay your payouts. Some fields may require additional verification.\n\n## Payment Methods\n\nWe offer multiple payout options through Tipalti\n\n- Wire Transfer\n- Direct Deposit / ACH\n- eCheck\n- PayPal\n\nThe availability of each method depends on your country and local financial regulations. Each method may include processing fees and minimum thresholds.\n\nYou can also choose to temporarily hold your payments. These funds will be released once you update your payment method to an eligible option again.\n\nNote\n\nRegardless of payment method selected, CrazyGames requires a minimum of €100 in earnings before issuing a payout.\n\n## Payment Timeline & Thresholds\n\nPayments are made monthly, or once your total unpaid earnings reach €100.\n\nWhile CrazyGames operates with NET 60 payment terms, we currently aim to process payments sooner, typically by the 10th of the following month (so NET 10 in practice).\n\n### Example 1\n\nYou earn **€100** in January → An invoice is generated in early February → Payment is processed mid-February.\n\n### Example 2\n\nYou earn **€30** in January and **€70** in February → An invoice for **€30** is generated in early February, and an invoice for **€70** is generated early March → Both invoices are paid out together mid-March.\n\nNote\n\nActual receipt dates depend on your selected method, local bank processing, and country-specific factors.\n\n## Tracking Payouts & Invoices\n\nTo view past or pending payments:\n\n- Go to Account → Billing → Payment & Invoice History\n- You can download PDF receipts and review payment status updates there.\n\nTo estimate your monthly payout:\n\n- Visit the Developer Portal, open the reporting view and set the timeframe to Previous Month.\n\nNote\n\nThe amounts on the self-billing invoice are leading. Minor discrepancies with reporting can exist due to timezone & cut-off differences\n\n## Frequently Asked Questions\n\n### Why am I unable to submit my game without completing the payment setup?\n\nTo create your self-billing invoices based on your monthly earnings, we need a few details from you. Please provide your personal or company information, including your address and country. You can complete the onboarding process without adding payment details by selecting the “hold payments” option in step 2.\n\n### Who do I contact if I get stuck during the payment setup?\n\nTipalti provides in-portal help and standard FAQs. If you're still having trouble, email finance@crazygames.com for assistance.\n\n### What is Tipalti and why is CrazyGames using it?\n\nTipalti automates payments and supports a wide range of international payout methods. It ensures partners like you receive funds quickly and securely.\n\n### How do I complete my registration?\n\nLogin to the [Developer Portal](https://developer.crazygames.com/) → Go to **Account > Billing** → Complete all sections (Address, Tax Details, Payment Info).\n\nTip: Each section auto-saves after clicking Next, so you don’t need to complete it all in one go.\n\n### My address won’t validate. What should I do?\n\nAfter entering your address, click **Next**. If the system detects issues, you may need to scroll to the top and accept a suggested format before continuing.\n\n### Can I choose a different currency?\n\nYes, certain payment methods allow selection of a different payout currency. Be aware that **foreign exchange (FX) fees** apply when converting from USD/EUR to another currency.\n\n### My business is registered in one country, but my bank account is in another. What now?\n\nIn the first step of registration, click on ‘if you want to be paid in a country different than the above, select a country below’ at the bottom of the address form: \n\n### Which tax form should I fill out?\n\nTipalti’s built-in wizard will guide you through selecting the correct form based on your location and entity type.\n\n### Why is PayPal not shown as an option in my country?\n\nIn the first step of registration, choose your Payment Country at the bottom of the address form and set this to ‘United States’. PayPal transactions are processed in USD, so we strongly encourage you to select USD as currency, otherwise FX fees will be charged.\n\n### Tipalti doesn’t process payments to my country. What should I do?\n\nPlease contact finance@crazygames.com so we can investigate your specific situation. You can still receive monthly invoices by putting your payment method on ‘Hold Payments’.\n\n### How can I update my address or bank info after registration?\n\nSimply log in and update your profile under **Account > Billing**. Some changes may invalidate previously submitted tax/bank info. You’ll be prompted if updates are needed.\n\n### How do I pause payments?\n\nSelect “Hold Payments” under **Account > Billing > Info (Step 2)**. This takes effect immediately. Once you’re ready to receive payouts again, update your payment method and we’ll include any held payments in the next cycle.\n\n### Why did I receive less than expected?\n\nYour bank may deduct **intermediary fees** or **FX conversion charges**. CrazyGames has no control over these charges. Please contact your bank for full fee breakdowns and ask if there’s a preferred intermediary bank that could reduce costs.\n\n### Can I bundle payments to lower the transaction costs and how?\n\nIf you put your payment method on ‘Hold Payments’ you will receive a monthly self-billing invoice, but no payout. When, after a few months, you decide the amount is high enough to be paid out, you can update your payment method and all self-billing invoices will be paid out in 1 transaction, so you save on transaction costs.\n\n### I made revenue last month but no invoice is visible - why?\n\nIn general we advise you to wait a few business days after month-end. Invoices appear under **Payment & Invoice History** once they're generated. We have an invoicing threshold of 10 EUR, amounts below the threshold are transferred to next month’s earnings.\n\n### My payment has been “in process” for a long time.\n\nThis often means missing or invalid info. You should have received an email with required updates. If not, double-check your billing info. If it’s locked, contact finance@crazygames.com.\n\n### My payment was rejected - what should I do?\n\nCheck the rejection notes under **Billing > History**. Confirm all entered info is accurate, including currency-specific account details. Once updated, the system will automatically reprocess the payment in the next cycle.\n\nMade with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)\n\n Ask AI",
+  "contentLength": 18046,
+  "url": "https://docs.crazygames.com/payouts/",
+  "metadata": {
+    "sourceUrl": "https://docs.crazygames.com/payouts/",
+    "finalUrl": "https://docs.crazygames.com/payouts/",
+    "title": "Payouts - CrazyGames Documentation",
+    "language": "en",
+    "canonicalUrl": "https://docs.crazygames.com/payouts/",
+    "favicon": "https://docs.crazygames.com/img/favicon.png",
+    "headings": [
+      {
+        "level": 1,
+        "text": "Payouts"
+      },
+      {
+        "level": 2,
+        "text": "Getting started with payment setup"
+      },
+      {
+        "level": 2,
+        "text": "Payment Methods"
+      },
+      {
+        "level": 2,
+        "text": "Payment Timeline & Thresholds"
+      },
+      {
+        "level": 3,
+        "text": "Example 1"
+      },
+      {
+        "level": 3,
+        "text": "Example 2"
+      },
+      {
+        "level": 2,
+        "text": "Tracking Payouts & Invoices"
+      },
+      {
+        "level": 2,
+        "text": "Frequently Asked Questions"
+      },
+      {
+        "level": 3,
+        "text": "Why am I unable to submit my game without completing the payment setup?"
+      },
+      {
+        "level": 3,
+        "text": "Who do I contact if I get stuck during the payment setup?"
+      },
+      {
+        "level": 3,
+        "text": "What is Tipalti and why is CrazyGames using it?"
+      },
+      {
+        "level": 3,
+        "text": "How do I complete my registration?"
+      },
+      {
+        "level": 3,
+        "text": "My address won’t validate. What should I do?"
+      },
+      {
+        "level": 3,
+        "text": "Can I choose a different currency?"
+      },
+      {
+        "level": 3,
+        "text": "My business is registered in one country, but my bank account is in another. What now?"
+      },
+      {
+        "level": 3,
+        "text": "Which tax form should I fill out?"
+      },
+      {
+        "level": 3,
+        "text": "Why is PayPal not shown as an option in my country?"
+      },
+      {
+        "level": 3,
+        "text": "Tipalti doesn’t process payments to my country. What should I do?"
+      },
+      {
+        "level": 3,
+        "text": "How can I update my address or bank info after registration?"
+      },
+      {
+        "level": 3,
+        "text": "How do I pause payments?"
+      },
+      {
+        "level": 3,
+        "text": "Why did I receive less than expected?"
+      },
+      {
+        "level": 3,
+        "text": "Can I bundle payments to lower the transaction costs and how?"
+      },
+      {
+        "level": 3,
+        "text": "I made revenue last month but no invoice is visible - why?"
+      },
+      {
+        "level": 3,
+        "text": "My payment has been “in process” for a long time."
+      },
+      {
+        "level": 3,
+        "text": "My payment was rejected - what should I do?"
+      }
+    ],
+    "additionalMeta": {
+      "charset": "utf-8",
+      "viewport": "width=device-width,initial-scale=1",
+      "generator": "mkdocs-1.6.1, mkdocs-material-9.5.31"
+    }
+  },
+  "cache_metadata": {
+    "status": "miss",
+    "age_ms": 0
+  },
+  "finalDOMState": "loaded",
+  "request_id": "9ab3f839-4e76-44f0-b247-94c85caed304",
+  "content_status": "ok",
+  "content_chars": 9809
+}

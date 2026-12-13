@@ -1,0 +1,25 @@
+{
+  "postId": "1xlco7n",
+  "comments": [
+    {
+      "id": "19rzybd52h4ki",
+      "author": "Specific-Act3558",
+      "text": "I'd guess it's mostly the first minute plus feel, since a one-line rejection like that usually means the reviewer bounced early. You already fixed the right things (clear goal, less text, closer camera). Before resubmitting, record a cold playthrough of a friend who has never seen it and watch where they get confused or quit. Portals tend to care a lot about whether a player understands the game in about 30 seconds, and whether it loads fast on a mid-range laptop. If you can show a visibly different first minute and mention what changed, resubmitting is reasonable, but I wouldn't wait on it. Put it on itch.io and GameDistribution in the meantime so you get real player data, and use that to see where people drop off.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-01T21:47:05.000Z",
+      "parentId": null,
+      "depth": 0
+    },
+    {
+      "id": "19skh3hp4w4ma",
+      "author": "Trick_Candy9796",
+      "text": "Not a portal answer, but from building a browser game myself, the things I'd audit before resubmitting: (1) time from click to actual gameplay, including load size on a slow connection; (2) whether a cold player understands what to do in the first 30 seconds without reading anything; (3) mobile/touch and small-window behavior, since portals get tons of that traffic; (4) no console errors or audio autoplay issues on first load. Get 3–4 people who've never seen it to play while you watch silently. The spots where they hesitate are usually exactly what a reviewer bounced on.",
+      "likes": 1,
+      "replies": 0,
+      "postedAt": "2026-11-13T09:50:41.000Z",
+      "parentId": null,
+      "depth": 0
+    }
+  ]
+}
