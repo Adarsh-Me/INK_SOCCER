@@ -95,6 +95,11 @@ export interface HudState {
   cameraMode: string;
   touch: boolean;
   goalFlash: number;                  // 0..1 celebration energy
+  /** Meta progression, shown on the menu footer: season run + daily + kit. */
+  meta?: {
+    seasonMatch: number; seasonLength: number; wins: number;
+    dailyReady: boolean; kitName: string;
+  };
 }
 
 export interface CameraCtx {

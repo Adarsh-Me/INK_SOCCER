@@ -24,6 +24,13 @@ import { createPlayerMesh, loadCharacterTemplate } from './players/playerMesh';
 import type { PlayerRig } from './players/playerMesh';
 import { CameraRig } from './camera/cameraRig';
 import { Hud, type AbilityAction } from './ui/hud';
+import { setDifficulty } from './ai/SkillProfile';
+import {
+  DAILY_TARGET, KITS, SEASON_DIFFICULTY, SEASON_LENGTH,
+  cycleKit, currentKit, dailyAvailable, loadProgress, markDailyDone,
+  recordSeasonResult, resetSeason, seasonComplete,
+  type Kit, type Result,
+} from './game/progress';
 import {
   happytime, initPlatform, loadingFinish, loadingStart,
   gameplayStart, gameplayStop, requestAd, setMuted as setPlatformMuted,
@@ -365,6 +372,7 @@ function chooseRole(role: 'striker' | 'keeper'){
 }
 function startMatch(){
   if(match.phase!=='menu' && match.phase!=='finished') return;
+  hideRunCard();
   match.score = [0,0]; match.time = CONFIG.match.duration; match.stats = { shots:0, passes:0, tacklesWon:0, saves:0 };
   startCountdown(0);
   showOnboardingOnce();
@@ -399,14 +407,100 @@ function onGoal(team: TeamId, scorerId:number){
   match.score[team]++; match.scorerId = scorerId; match.scorerTeam = team;
   match.scorerName = scorerId>=0? players[scorerId].name : (team===0?'BLUE':'RED');
   match.phase = 'goal'; match.goalT = CONFIG.match.goalPause; match.lastEvent = 'goal';
+  if(team===0 && dailyRun) dailyGoals++;
   goalFlash = 1;
   const gx = team===0? HALF_L : -HALF_L;
   fx.goalBurst(gx, clamp(ball.pos.z,-3,3), team);
   audio.goal();
 }
 window.addEventListener('keydown', (e: KeyboardEvent)=>{
-  if((e.code==='Enter' || e.code==='Space') && (match.phase==='menu' || match.phase==='finished')){ audio.unlock(); startMatch(); }
+  if((e.code==='Enter' || e.code==='Space') && (match.phase==='menu' || match.phase==='finished')){
+    audio.unlock();
+    // After a season match the run is still open: continue it instead of
+    // dropping the player into a friendly.
+    if(awaitingSeasonNext){ awaitingSeasonNext = false; startSeason(); }
+    else startMatch();
+  }
+  // ---- meta progression: season / daily / kit -------------------------------
+  if(e.code==='KeyS' && match.phase==='menu'){ audio.unlock(); startSeason(); }
+  if(e.code==='KeyD' && match.phase==='menu' && !match.paused){ audio.unlock(); startDaily(); }
+  if(e.code==='KeyK' && match.phase==='menu'){ applyEquippedKit(cycleKit(progress)); audio.uiClick(); }
 });
+
+// ---- season / daily / kit state -------------------------------------------
+const progress = loadProgress();
+let blueKit: Kit = currentKit(progress);
+let seasonRun = false;
+let dailyRun = false;
+let dailyGoals = 0;
+let awaitingSeasonNext = false;
+
+function applyEquippedKit(kit: Kit): void {
+  blueKit = kit;
+  // ids 0, 2, 3 are the blue outfield players; the keeper (1) keeps his kit
+  for(const id of [0, 2, 3]){
+    const rig = rigs[id];
+    if(rig) rig.setKitColor(kit.jersey, kit.shorts, kit.socks);
+  }
+}
+
+/** End-of-run overlay (season result / daily summary). */
+function showRunCard(title: string, body: string, hint: string): void {
+  const card = document.getElementById('runcard');
+  if(!card) return;
+  const t = document.getElementById('rc-title');
+  const b = document.getElementById('rc-body');
+  const h = document.getElementById('rc-hint');
+  if(t) t.textContent = title;
+  if(b) b.textContent = body;
+  if(h) h.textContent = hint;
+  card.classList.add('show');
+}
+
+function hideRunCard(): void {
+  document.getElementById('runcard')?.classList.remove('show');
+}
+
+function startSeason(): void {
+  if(seasonComplete(progress)) { resetSeason(progress); }
+  seasonRun = true; dailyRun = false;
+  setDifficulty(SEASON_DIFFICULTY[progress.seasonMatch] ?? 1);
+  startMatch();
+}
+
+function startDaily(): void {
+  if(!dailyAvailable(progress)) return;
+  dailyRun = true; seasonRun = false; dailyGoals = 0;
+  setDifficulty(1.05);
+  startMatch();
+}
+
+/** Called once when a match reaches 'finished'. */
+function resolveRunEnd(): void {
+  const blue = match.score[0];
+  const red = match.score[1];
+  const result: Result = blue > red ? 'W' : blue < red ? 'L' : 'D';
+  if(seasonRun){
+    seasonRun = false;
+    const gained = recordSeasonResult(progress, result);
+    const done = seasonComplete(progress);
+    showRunCard(
+      done ? 'SEASON COMPLETE' : `MATCH ${progress.seasonMatch} OF ${SEASON_LENGTH}`,
+      done
+        ? `${progress.results.filter(r=>r==='W').length} wins of ${SEASON_LENGTH}  ·  run it again for more kits`
+        : result === 'W' ? 'WON — next match is harder' : result === 'L' ? 'LOST — the run continues' : 'DRAW',
+      gained ? `KIT UNLOCKED: ${gained.name}` : done ? '' : 'PRESS ENTER FOR THE NEXT MATCH',
+    );
+    // The next match is still part of this run; Enter continues it.
+    awaitingSeasonNext = !done;
+    setDifficulty(1);
+  } else if(dailyRun){
+    dailyRun = false;
+    markDailyDone(progress);
+    showRunCard('DAILY CHALLENGE', `${dailyGoals} GOALS — target was ${DAILY_TARGET}`, 'COME BACK TOMORROW FOR A NEW ONE');
+    setDifficulty(1);
+  }
+}
 
 let bounceAudioT = 0, wallAudioT = 0, tickT = 0, sprayT = 0, slideSprayT = 0;
 function handleEvents(evs: GameEvent[]){
@@ -755,6 +849,13 @@ function renderFrame(dt:number, alpha:number, t:number){
     players: players.map((p,i)=>({ x:renderPosX[i], z:renderPosZ[i], team:p.team, isYou:i===HUMAN.id, hasBall:p.hasBall })),
     cameraMode: presetOverride ?? rig2.mode, touch: document.body.classList.contains('touch'),
     goalFlash: phase==='goal'? clamp01(match.goalT/CONFIG.match.goalPause+0.25) : goalFlash,
+    meta: {
+      seasonMatch: progress.seasonMatch,
+      seasonLength: SEASON_LENGTH,
+      wins: progress.wins,
+      dailyReady: dailyAvailable(progress),
+      kitName: blueKit.name,
+    },
   };
   // fix minimap positions to render positions (x above approximate for i>0 uses phys pos, fine at 120hz)
   for(let mi=1; mi<markers.length; mi++){ for(let mj=0; mj<mi; mj++){ if(Math.abs(markers[mi].x-markers[mj].x)<58 && Math.abs(markers[mi].y-markers[mj].y)<26) markers[mi].y = markers[mj].y-26; } }
@@ -808,10 +909,14 @@ function frame(now:number){
       happytime();
       // An ad only ever sits on a natural break, and only every third goal so
       // it never interrupts the flow of a match.
+      // An ad only ever sits on a natural break, only every third goal, and
+      // never before the player has had a real stretch of gameplay (the portal
+      // also throttles midgame ads to one per three minutes).
       goalsSinceAd++;
-      if(goalsSinceAd >= 3 && !isCrazyGamesDebug()){ goalsSinceAd = 0; void playAdBreak(); }
+      const playedFor = CONFIG.match.duration - match.time;
+      if(goalsSinceAd >= 3 && playedFor >= 90 && !isCrazyGamesDebug()){ goalsSinceAd = 0; void playAdBreak(); }
     }
-    if(match.phase === 'finished' && !isCrazyGamesDebug()) void playAdBreak();
+    if(match.phase === 'finished'){ resolveRunEnd(); if(!isCrazyGamesDebug()) void playAdBreak(); }
   }
   const alpha = match.paused? 1: clamp01(acc/CONFIG.physics.dt);
   renderFrame(Math.min(dt,0.05), alpha, elapsed);
@@ -875,6 +980,8 @@ function stats(){
     shieldPlayer(id:number, sec=1.2){ players[id].shieldT = sec; },
     abilityRects: ()=> hud.debugAbilityRects(),
     audioState: ()=> audio.debugState(),
+    /** Test hook: force a match score (season/daily flow tests). */
+    setScore: (home:number, away:number)=>{ match.score = [home, away]; },
   teleportPlayer(id:number,x:number,z:number,heading:number){ const p=players[id]; p.pos.set(x,0,z); p.prevPos.copy(p.pos); p.vel.set(0,0,0); p.speed=0; p.heading=heading; },
   giveBall(id:number){ ball.ownerId=id; ball.lastTouchId=id; const p=players[id]; ball.pos.set(p.pos.x + Math.sin(p.heading)*0.9, CONFIG.ball.radius, p.pos.z + Math.cos(p.heading)*0.9); },
 };
@@ -889,6 +996,9 @@ if(phaseParam==='play'){ startMatch(); match.phase='play'; match.countdownT=0; }
 else if(phaseParam==='countdown'){ startMatch(); }
 else if(presetParam){ startMatch(); match.phase='play'; }
 requestAnimationFrame(frame);
+
+// Kick-off kit from the save file (unlocks are earned in the season).
+applyEquippedKit(blueKit);
 
 // ---- platform boot (CrazyGames SDK when present, no-op everywhere else) ----
 loadingStart();

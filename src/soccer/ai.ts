@@ -4,7 +4,7 @@ import { HUMAN } from '../core/session';
 import { Rng } from '../core/rng';
 import type { BallState, BotStateKind, Intent, PlayerState } from '../core/types';
 import { emptyIntent } from '../core/types';
-import { getSkill } from '../ai/SkillProfile';
+import { getSkillFor } from '../ai/SkillProfile';
 import type { SkillProfile } from '../ai/SkillProfile';
 import { goalPlanePrediction, interceptPoint, laneClearance, laneClearanceMoving, leadSpot, passLaunch, predictShot } from '../ai/BallPrediction';
 import { TeamAI } from '../ai/TeamAI';
@@ -241,7 +241,7 @@ export class AiController {
   }
 
   private moveToward(it: Intent, p: PlayerState, tx: number, tz: number, arriveDist: number, sprintDesired: boolean, sprintExempt = false) {
-    const skill = getSkill(p.id);
+    const skill = getSkillFor(p.id);
     const dx = tx - p.pos.x, dz = tz - p.pos.z;
     const d = Math.hypot(dx, dz);
     let mag = d < 0.01 ? 0 : clamp01(d / Math.max(arriveDist, 0.01)) * skill.paceMul;
@@ -720,7 +720,7 @@ export class AiController {
     // that used to BE the human. The main loop now skips HUMAN.id by id, so a
     // 'player'-role bot (the human is in goal) must be driven like any other.
     if (!canPlay) return it;
-    const skill = getSkill(p.id);
+    const skill = getSkillFor(p.id);
     const s = ATTACK_SIGN[p.team];
     const atkX = s * HALF_L, defX = -s * HALF_L;
     const A = CONFIG.ai;

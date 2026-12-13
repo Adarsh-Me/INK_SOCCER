@@ -17,7 +17,7 @@
  */
 import { CONFIG } from '../core/config';
 import { goalPlanePrediction, laneClearance } from './BallPrediction';
-import { getSkill } from './SkillProfile';
+import { getSkillFor } from './SkillProfile';
 import type { BallState, PlayerState } from '../core/types';
 
 export type SaveAction = 'none' | 'dive' | 'jump';
@@ -68,7 +68,7 @@ export class GoalkeeperAI {
     }
 
     if (!st || !st.pending) {
-      st = { pending: true, timer: getSkill(p.id).gkReaction, latched: false, latchClock: 0 };
+      st = { pending: true, timer: getSkillFor(p.id).gkReaction, latched: false, latchClock: 0 };
       this.states.set(p.id, st);
     }
     st.timer -= dt;

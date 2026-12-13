@@ -194,7 +194,6 @@ Must do:
    at 907×510, 1216×684 and 1366×768 before submitting.
 
 ### Visual QA pass (done, 2026-12-14)
-
 Checked menu + gameplay + keeper + goal + touch at 800×450, 821×462, 907×510, 1080×607, 1280×720 and
 1920×1080, plus a 60 s simulated match sampling for NaN positions, out-of-pitch players and a dead ball.
 Three real bugs were found and fixed:
@@ -214,6 +213,41 @@ Strongly recommended (selection odds):
 7. **AZERTY check** — docs ask key bindings to adapt; at minimum document WASD as the layout.
 
 ---
+
+## 7b. Compliance scan (2026-12-14)
+
+Every disqualifier on the published list, checked against the current build.
+
+| # | Rule | Status | Evidence |
+|---|---|---|---|
+| 1 | Bugs or broken mechanics | PASS | probe 19/19, keeper-check 13/13, 60 s soak: no NaN, no out-of-pitch player, no dead ball |
+| 2 | Missing English | PASS | every string is English; a stale "SPACE Dribble" label was corrected to "SPACE Dodge" after Space became the dodge |
+| 3 | Unoriginal / clone / asset flip | PASS | hand-built cel-shaded ink art, original roster and kit system, no bought assets |
+| 4 | PEGI-12 / inappropriate themes | PASS | a football match, no violence, no text chat |
+| 5 | Ads interrupting play | PASS | midgame ad only on a goal break (never during play), at most every 3rd goal, never before 90 s of play, and portal-throttled to 1/3 min |
+| 6 | Rewarded ad with no effect | PASS (n/a) | there is no rewarded button and no ad UI at all in the game |
+| 7 | Ad on a navigation button | PASS | the ad is never wired to PLAY / menus |
+| 8 | Custom fullscreen button | PASS | no Fullscreen API call anywhere (grep: 0 hits) |
+| 9 | External links / cross-promo / store links | PASS | grep for http(s) in game code: 0 hits (only the SDK script tag) |
+| 10 | Absolute paths | PASS | `base: './'`; dist index.html loads `./assets/...` |
+| 11 | Build size / file count | PASS | 8.2 MB total, 12 files (limits: 250 MB, 1500, 20 MB mobile) |
+| 12 | Basic Launch metrics | shipped | playtime: 4-match season at escalating difficulty, unlocks, saved progress, daily challenge |
+| 13 | Repeat-offender risk | mitigated | one clean submission; no placeholder builds |
+
+### Playtime and retention work (the Basic Launch levers)
+
+| Lever | What shipped |
+|---|---|
+| Season run | 4 matches, difficulty 0.88 → 1.0 → 1.12 → 1.28 (opponent skill only: reaction, aim, decision noise, aggression, tackle range). A session is now ~20 minutes instead of one 5-minute match. |
+| Saved progress | season index, results, wins, daily state and equipped kit persist through `SDK.data` with localStorage fallback |
+| Unlocks | four kits unlocked by season wins (0 / 1 / 3 / 4), [K] cycles the owned ones and retints the blue team |
+| Daily challenge | one seeded match per calendar day with a 3-goal target; locks until tomorrow after it is played |
+
+### Known gaps (not disqualifiers)
+
+- A real 144 Hz / 165 Hz display has not been tested (the fixed 120 Hz timestep should hold).
+- AZERTY layouts are not remapped; the docs call this "preferable", not required.
+- The portal preview (`crazygames.com/preview`) has not been run — it needs the portal upload.
 
 ## 8. Sources
 

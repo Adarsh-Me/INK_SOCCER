@@ -520,7 +520,7 @@ export class Hud {
       ]
       : [
         'W/S Run · A/D Turn · SHIFT Sprint',
-        'SPACE Dribble · LMB Kick (hold)',
+        'SPACE Dodge · LMB Kick (hold)',
         'RMB Pass · Q Flick · F Lob',
         'E Tackle · R Request · Mouse: look/zoom',
       ];
@@ -1034,7 +1034,7 @@ export class Hud {
 
     this.rule(cx - pw * 0.3, py + titleSize + 84 * s, pw * 0.6, s, GOLD_DARK);
 
-    const left = ['W Run · S Back', 'A/D Turn', 'SHIFT Sprint', 'SPACE Dribble', 'LMB Kick (hold)'];
+    const left = ['W Run · S Back', 'A/D Turn', 'SHIFT Sprint', 'SPACE Dodge (shield)', 'LMB Kick (hold)'];
     const right = ['RMB Pass', 'Q Flick · F Lob', 'E Tackle (slide)', 'R Request Ball', 'Mouse Look · C Cam'];
     const colW = pw * 0.4;
     const colXs = [cx - colW - 10 * s, cx + 10 * s];
@@ -1064,8 +1064,20 @@ export class Hud {
       size: 19 * s, weight: 900, fill: INK, align: 'center', tracking: 3 * s,
     });
     if ((t * 1.3) % 1 < 0.65) {
-      this.text('PRESS ENTER OR CLICK TO PLAY', cx, py + ph - 20 * s, {
+      this.text('PRESS ENTER OR CLICK TO PLAY', cx, py + ph - 40 * s, {
         size: 12 * s, weight: 800, fill: PAPER, align: 'center', tracking: 2 * s,
+      });
+    }
+    // Meta progression footer: the season run, the daily challenge and the kit
+    // in use. Selecting them is main.ts's job (S / D / K).
+    const meta = st.meta;
+    if (meta) {
+      const season = meta.seasonMatch >= meta.seasonLength
+        ? `SEASON DONE ${meta.wins}W`
+        : `SEASON ${meta.seasonMatch}/${meta.seasonLength}`;
+      const daily = meta.dailyReady ? 'DAILY READY' : 'DAILY DONE';
+      this.text(`[S] ${season}   ·   [D] ${daily}   ·   [K] ${meta.kitName}`, cx, py + ph - 18 * s, {
+        size: 11 * s, weight: 700, fill: GOLD, align: 'center', tracking: 1.2 * s,
       });
     }
   }

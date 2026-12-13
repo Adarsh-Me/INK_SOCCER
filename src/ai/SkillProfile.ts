@@ -35,3 +35,35 @@ export const SKILL_PROFILES: Record<number, SkillProfile> = {
 export function getSkill(id: number): SkillProfile {
   return SKILL_PROFILES[id] ?? SKILL_PROFILES[2];
 }
+
+/**
+ * Season difficulty. The four red-team ids (4-7) are the opponents, so only
+ * they are scaled: a higher multiplier means a shorter decision tick, a
+ * tighter aim error, less score jitter and more aggression. Blue teammates
+ * (0-3) keep their tuned profiles whatever the season is doing.
+ */
+let difficultyMul = 1;
+
+export function setDifficulty(mul: number): void {
+  difficultyMul = Math.max(0.6, Math.min(1.6, mul));
+}
+
+export function getDifficulty(): number {
+  return difficultyMul;
+}
+
+export function getSkillFor(id: number): SkillProfile {
+  const base = getSkill(id);
+  if (difficultyMul === 1 || id < 4) return base;
+  const m = difficultyMul;
+  return {
+    reaction: base.reaction / m,
+    paceMul: Math.min(1.1, base.paceMul * (1 + (m - 1) * 0.35)),
+    aimError: base.aimError / m,
+    aggression: base.aggression * (1 + (m - 1) * 0.6),
+    tackleRangeMul: base.tackleRangeMul * (1 + (m - 1) * 0.25),
+    gkReaction: base.gkReaction / m,
+    decisionNoise: base.decisionNoise / m,
+    passLeadErr: base.passLeadErr / m,
+  };
+}

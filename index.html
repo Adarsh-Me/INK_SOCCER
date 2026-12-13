@@ -24,6 +24,16 @@
       #onboard.hidden { opacity:0; }
       #onboard b { color:#ffd43b; }
       #onboard small { display:block; margin-top:4px; font-size:10px; letter-spacing:.22em; color:#b9aed6; }
+      /* End-of-run card: season result / daily challenge summary. */
+      #runcard { position:absolute; inset:0; display:none; place-items:center; z-index:26;
+                 background:rgba(12,8,26,.55); }
+      #runcard.show { display:grid; }
+      #runcard .card { min-width:320px; max-width:min(560px,86vw); padding:26px 34px; text-align:center;
+                       background:rgba(26,18,52,.96); color:#f6ecd7; border:2px solid #ffd43b;
+                       box-shadow:0 18px 50px rgba(0,0,0,.45); }
+      #runcard h2 { font-size:20px; letter-spacing:.22em; color:#ffd43b; text-transform:uppercase; }
+      #runcard p { margin-top:10px; font-size:13px; letter-spacing:.08em; line-height:1.7; color:#efe3c8; }
+      #runcard .hint { margin-top:14px; font-size:10px; letter-spacing:.22em; color:#b9aed6; }
       #app { position:fixed; inset:0; }
       #gl { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; }
       #hud { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
@@ -88,6 +98,7 @@
           <b>W A S D</b> move &nbsp;·&nbsp; <b>MOUSE</b> aim &nbsp;·&nbsp; <b>LMB</b> shoot &nbsp;·&nbsp; <b>RMB</b> pass &nbsp;·&nbsp; <b>SHIFT</b> sprint
           <small>TAP OR PRESS ANY KEY TO START</small>
         </div>
+        <div id="runcard"><div class="card"><h2 id="rc-title"></h2><p id="rc-body"></p><div class="hint" id="rc-hint"></div></div></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
