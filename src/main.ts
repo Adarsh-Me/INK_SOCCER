@@ -12,6 +12,8 @@ import type { GameEvent } from './soccer/gameplay';
 import { AiController } from './soccer/ai';
 import { fwdOf, headingTo } from './soccer/physics';
 import { Fx } from './fx/fx';
+import { HUMAN, setHuman } from './core/session';
+import { ShieldAura } from './fx/aura';
 import { HEX, SUN_DIR, PAL } from './render/palette';
 import { applyCel, createCelMaterial, updateCelGlobals } from './render/celMaterial';
 import { createSky } from './render/sky';
@@ -21,7 +23,7 @@ import { buildWorld } from './world/world';
 import { createPlayerMesh, loadCharacterTemplate } from './players/playerMesh';
 import type { PlayerRig } from './players/playerMesh';
 import { CameraRig } from './camera/cameraRig';
-import { Hud } from './ui/hud';
+import { Hud, type AbilityAction } from './ui/hud';
 import { AudioSynth } from './audio/audioSynth';
 import { bindTouchControls } from './ui/touch';
 
@@ -59,12 +61,18 @@ const kits = [
   { kit: HEX.teamBlue, shorts: HEX.teamBlueDark, socks: HEX.teamBlue, skin: 0xf5c39c, hair: 0x3a2a1a },
   { kit: HEX.gkYellow, shorts: 0x241a2e, socks: 0x241a2e, skin: 0x8a5a3c, hair: 0x14100c, gk: true },
   { kit: HEX.teamBlue, shorts: HEX.teamBlueDark, socks: HEX.teamBlue, skin: 0xffdcb0, hair: 0xd94f3d },
+  { kit: HEX.teamBlue, shorts: HEX.teamBlueDark, socks: HEX.teamBlue, skin: 0xc98a5e, hair: 0x241a2e },
   { kit: HEX.gkYellow, shorts: 0x241a2e, socks: 0x241a2e, skin: 0xe8b088, hair: 0x14100c, gk: true },
   { kit: HEX.teamRed, shorts: HEX.teamRedDark, socks: HEX.teamRed, skin: 0xf5c39c, hair: 0x241a2e },
   { kit: HEX.teamRed, shorts: HEX.teamRedDark, socks: HEX.teamRed, skin: 0x6e4530, hair: 0x0e0a08 },
+  { kit: HEX.teamRed, shorts: HEX.teamRedDark, socks: HEX.teamRed, skin: 0xd9a173, hair: 0x4a2c18 },
 ];
-const characterTemplate = await loadCharacterTemplate(new URL('./players/assets/ual-mannequin.glb', import.meta.url).href, new URL('./players/assets/mixamo-runner.glb', import.meta.url).href).catch(() => null);
-const rigs: PlayerRig[] = players.map((p,i)=>{ const r = createPlayerMesh({ ...kits[i], style: [0,5,3,1,4,2][i] }, characterTemplate); scene.add(r.group); return r; });
+const playerStyles = [0, 5, 3, 1, 4, 2, 0, 5];
+const characterTemplate = await loadCharacterTemplate(
+  new URL('./players/assets/ual-mannequin.glb', import.meta.url).href,
+  new URL('./players/assets/ual-locomotion.glb', import.meta.url).href,
+).catch(() => null);
+const rigs: PlayerRig[] = players.map((p,i)=>{ const r = createPlayerMesh({ ...kits[i], style: playerStyles[i] }, characterTemplate); scene.add(r.group); return r; });
 
 const blobTex = makeBlobTexture();
 function makeBlob(scale:number, opacity:number){
@@ -76,10 +84,28 @@ const ballBlob = makeBlob(0.95, 0.55);
 
 const ballRing = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.5, 32), new THREE.MeshBasicMaterial({ color: 0xffd23c, transparent:true, opacity:0.9, depthWrite:false, side:THREE.DoubleSide }));
 ballRing.rotation.x = -Math.PI/2; ballRing.position.y = 0.035; ballRing.renderOrder = 3; scene.add(ballRing);
-const ringMats = [0x35c8ff, 0x35c8ff, 0x35c8ff, 0xff5fa8, 0xff5fa8, 0xff5fa8];
+const ringMats = [0x35c8ff, 0x35c8ff, 0x35c8ff, 0x35c8ff, 0xff5fa8, 0xff5fa8, 0xff5fa8, 0xff5fa8];
+// Space-dodge aura: gold ground ring + chest halo + activation shockwave, all
+// fading with the 1.2 s timer so the invincibility window is readable in-world.
+const shieldAura = new ShieldAura(players.length);
+scene.add(shieldAura.group);
+
+// Pass-target highlight rings: lime = an option, gold = the one right-click hits.
+// Shown only while the human has the ball, and only over their own team-mates.
+const passHi = players.map(()=>{
+  const m = new THREE.Mesh(
+    new THREE.RingGeometry(0.46, 0.6, 36),
+    // Solid, not additive: on white snow an additive lime ring washes out to
+    // white and stops reading. Ink wants a hard edge anyway.
+    new THREE.MeshBasicMaterial({ color: 0x2ecc40, transparent:true, opacity:0, depthWrite:false,
+      side:THREE.DoubleSide, toneMapped:false }));
+  m.rotation.x = -Math.PI/2; m.position.y = 0.055; m.renderOrder = 4; m.visible = false;
+  scene.add(m); return m;
+});
+
 const rings = players.map((p,i)=>{
-  const colHex = i===0? 0xffd23c : ringMats[i];
-  const m = new THREE.Mesh(new THREE.RingGeometry(0.5, i===0?0.62:0.59, 36), new THREE.MeshBasicMaterial({ color: colHex, transparent:true, opacity:0.85, depthWrite:false, side:THREE.DoubleSide }));
+  const colHex = i===HUMAN.id? 0xffd23c : ringMats[i];
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.5, i===HUMAN.id?0.62:0.59, 36), new THREE.MeshBasicMaterial({ color: colHex, transparent:true, opacity:0.85, depthWrite:false, side:THREE.DoubleSide }));
   m.rotation.x = -Math.PI/2; m.position.y=0.03; m.renderOrder=3; scene.add(m); return m;
 });
 const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(CONFIG.ball.radius, 30, 22),
@@ -104,11 +130,161 @@ const _tm = new THREE.Matrix4(), _tq = new THREE.Quaternion(), _ts = new THREE.V
 const _tp = new THREE.Vector3(), _tx = new THREE.Vector3(), _ty = new THREE.Vector3(), _tz = new THREE.Vector3();
 const _tcol = new THREE.Color(), _trajFade = new THREE.Color(0xb9a9dc);
 
+// ---------- flight-path ink trail (SPEC §2) — every kick, human or bot ----------
+// The dotted preview above is the human's aim assist. This is the other half: the
+// ball's ACTUAL flight, restarted by the kick event and drawn as an ink ribbon while
+// the ball is in the air. ONE code path for all 8 players: the kicker id only picks
+// the ink (gold for YOU, the team ring accent for everybody else) — bots and the
+// human are sampled, faded and drawn exactly the same way.
+const TRAIL_MAX = 48;                              // flight samples per kick; oldest is dropped
+const TRAIL_FADE = 0.15;                           // s of ink fade once the ball touches down
+const TRAIL_GROUND_Y = CONFIG.ball.radius + 0.05;  // SPEC §2 visibility rule: ball.pos.y > radius + 5 cm
+const TRAIL_W = 0.14, TRAIL_W_BACK = 0.26;         // ribbon width (m); the dark underlay is wider
+const TRAIL_COL = [0x35c8ff, 0xff5fa8];            // team ink = the ground-ring accents (blue / red-pink)
+const TRAIL_COL_YOU = 0xffd23c;                    // the human's own gold ring accent
+const trailMat = new THREE.MeshBasicMaterial({ color: TRAIL_COL_YOU, transparent:true, opacity:0.95, depthWrite:false, side:THREE.DoubleSide });
+const trailBackMat = new THREE.MeshBasicMaterial({ color: HEX.ink, transparent:true, opacity:0.9, depthWrite:false, side:THREE.DoubleSide });
+const trailGeo = new THREE.PlaneGeometry(1, 1);    // one unit quad, sized per segment in the instance matrix
+// depthWrite stays off (transparent ink that must not occlude the player running
+// through it) but depth TEST stays on; renderOrder puts it above snow/blobs/rings
+// and below the aim preview, so it reads as ink lying on the pitch.
+const trailMesh = new THREE.InstancedMesh(trailGeo, trailMat, TRAIL_MAX);
+trailMesh.frustumCulled = false; trailMesh.renderOrder = 5; trailMesh.count = 0; trailMesh.visible = false;
+scene.add(trailMesh);
+const trailBack = new THREE.InstancedMesh(trailGeo, trailBackMat, TRAIL_MAX);
+trailBack.frustumCulled = false; trailBack.renderOrder = 4; trailBack.count = 0; trailBack.visible = false;
+scene.add(trailBack);
+// ring buffer of samples + all scratch, allocated once: sampling and drawing must not
+// allocate per frame (this runs inside the 120 Hz step and the render loop)
+const trailPts = Array.from({ length: TRAIL_MAX }, () => new THREE.Vector3());
+let trailN = 0;         // live samples
+let trailHead = 0;      // next write slot
+let trailAir = false;   // the ball has left the ground since this kick
+let trailFadeT = 0;     // ink fade left after touchdown (s)
+let trailGroundT = 0;   // grounded time before the first lift (a flat pass never lifts)
+const _tlA = new THREE.Vector3(), _tlB = new THREE.Vector3();     // segment endpoints
+const _tlMid = new THREE.Vector3(), _tlDir = new THREE.Vector3();
+const _tlCam = new THREE.Vector3(), _tlSide = new THREE.Vector3(), _tlNormal = new THREE.Vector3();
+const _tlScale = new THREE.Vector3();
+const _tlM4 = new THREE.Matrix4(), _tlQ = new THREE.Quaternion(), _tlCol = new THREE.Color();
+
+function pushTrailPoint(p: THREE.Vector3){
+  if(trailN > 0){
+    const last = trailPts[(trailHead - 1 + TRAIL_MAX) % TRAIL_MAX];
+    if(last.distanceToSquared(p) < 0.0009) return; // < 3 cm moved: no new vertex, keeps the cap for real travel
+  }
+  trailPts[trailHead].copy(p);
+  trailHead = (trailHead + 1) % TRAIL_MAX;
+  if(trailN < TRAIL_MAX) trailN++;
+}
+/** Kick-event hook (shoot/pass/flick/lob, GK throw included): restart the recording in the kicker's ink. */
+function startFlightTrail(playerId: number){
+  trailMat.color.setHex(playerId === HUMAN.id ? TRAIL_COL_YOU : TRAIL_COL[players[playerId].team]);
+  trailN = 0; trailHead = 0; trailAir = false; trailGroundT = 0; trailFadeT = TRAIL_FADE;
+  pushTrailPoint(ball.pos);
+}
+/** New kickoff / replay: drop any ink still fading from the previous play. */
+function clearFlightTrail(){
+  trailN = 0; trailHead = 0; trailAir = false; trailGroundT = 0; trailFadeT = 0;
+  trailMesh.count = 0; trailBack.count = 0;
+  trailMesh.visible = false; trailBack.visible = false;
+}
+/** Per physics step: append the real path, run the airborne test and the landing fade.
+ *  Sampled here (120 Hz, physics positions) rather than in the render loop so the line is
+ *  the true flight rather than the interpolated ball — and so harness `simulate()` (which
+ *  renders a single frame at the end) still records the whole arc. */
+function sampleFlightTrail(dt: number){
+  if(trailN === 0) return;
+  if(ball.pos.y > TRAIL_GROUND_Y){                    // SPEC §2: airborne -> keep recording
+    trailAir = true; trailGroundT = 0; trailFadeT = TRAIL_FADE;
+    pushTrailPoint(ball.pos);
+    return;
+  }
+  if(trailAir){ trailFadeT -= dt; if(trailFadeT <= 0) trailN = 0; return; } // landed: fade, then clear
+  trailGroundT += dt; if(trailGroundT > TRAIL_FADE) trailN = 0;             // flat pass never lifted: nothing to draw
+}
+/** Draw the recorded path. Visible ONLY while the ball is airborne, plus the short
+ *  landing fade — a ball rolling on the ground leaves no ink on screen. */
+function updateFlightTrail(){
+  const airborne = ball.pos.y > TRAIL_GROUND_Y;
+  if(trailN < 2 || !(airborne || (trailAir && trailFadeT > 0))){
+    trailMesh.count = 0; trailBack.count = 0;
+    trailMesh.visible = false; trailBack.visible = false;
+    return;
+  }
+  const fade = airborne ? 1 : clamp01(trailFadeT / TRAIL_FADE);
+  trailMat.opacity = 0.95 * fade; trailBackMat.opacity = 0.9 * fade;
+  let placed = 0;
+  for(let i = 0; i < trailN - 1; i++){
+    _tlA.copy(trailPts[(trailHead - trailN + i + TRAIL_MAX) % TRAIL_MAX]);
+    _tlB.copy(trailPts[(trailHead - trailN + i + 1 + TRAIL_MAX) % TRAIL_MAX]);
+    _tlDir.subVectors(_tlB, _tlA);
+    const len = _tlDir.length();
+    if(len < 1e-3) continue;                          // duplicate sample
+    _tlDir.multiplyScalar(1/len);
+    _tlMid.addVectors(_tlA, _tlB).multiplyScalar(0.5);
+    // Billboard each segment around its own axis (side = dir x toCamera) so the ribbon
+    // always shows its face and never thins out edge-on when a shot flies along the view.
+    _tlCam.subVectors(camera.position, _tlMid).normalize();
+    _tlSide.crossVectors(_tlDir, _tlCam);
+    if(_tlSide.lengthSq() < 1e-6) _tlSide.set(0, 1, 0).cross(_tlDir);   // shot straight down the view axis
+    if(_tlSide.lengthSq() < 1e-6) _tlSide.set(1, 0, 0);                 // vertical shot, camera on the same axis
+    _tlSide.normalize();
+    _tlNormal.crossVectors(_tlSide, _tlDir).normalize();                // quad normal = +X x +Y for makeBasis
+    _tlM4.makeBasis(_tlSide, _tlDir, _tlNormal);
+    _tlQ.setFromRotationMatrix(_tlM4);
+    _tlScale.set(TRAIL_W, len, 1);
+    _tlM4.compose(_tlMid, _tlQ, _tlScale);
+    trailMesh.setMatrixAt(placed, _tlM4);
+    _tlScale.set(TRAIL_W_BACK, len, 1);
+    _tlM4.compose(_tlMid, _tlQ, _tlScale);
+    trailBack.setMatrixAt(placed, _tlM4);
+    _tlCol.setScalar(0.45 + 0.55*(i/(trailN - 1)));    // tail dims into the snow, head is full ink
+    trailMesh.setColorAt(placed, _tlCol);
+    placed++;
+  }
+  trailMesh.count = placed; trailBack.count = placed;
+  trailMesh.instanceMatrix.needsUpdate = true; trailBack.instanceMatrix.needsUpdate = true;
+  if(trailMesh.instanceColor) trailMesh.instanceColor.needsUpdate = true;
+  trailMesh.visible = placed > 0; trailBack.visible = placed > 0;
+}
+
 const rig2 = new CameraRig(camera);
 const input = new InputManager(gl);
 const hud = new Hud(hudCanvas);
 input.onFirstGesture = ()=> audio.unlock();
 input.onCameraToggle = ()=> rig2.toggleMode();
+input.onRolePick = (role)=>{ chooseRole(role); if(match.phase==='menu') startMatch(); };
+
+/** Fire one action from an on-screen ability chip (click/tap on the HUD). */
+function fireAbility(a: AbilityAction): void {
+  const it = input.intent;
+  switch (a) {
+    case 'shoot': case 'punch': it.kickHeld = true; it.kickReleased = true; break;
+    case 'pass': case 'throw': it.pass = true; break;
+    case 'lob': it.lob = true; break;
+    case 'flick': it.flick = true; break;
+    case 'tackle': it.tackle = true; break;
+    // the dive is A/D facing + a click, so the chip feeds the same two channels
+    case 'diveL': input.queueTouchDive(-1); break;
+    case 'diveR': input.queueTouchDive(1); break;
+    case 'jump': it.jump = true; break;
+    case 'dodge': it.dribble = true; break;
+    case 'sprint': break; // sprint is a hold, not a press
+  }
+}
+
+// Clicking/tapping a chip fires it. Guarded by pointer lock: while the mouse is
+// captured the cursor is hidden, so there is nothing to aim at.
+window.addEventListener('pointerdown', (e)=>{
+  if(match.phase!=='play' && match.phase!=='countdown') return;
+  if(document.pointerLockElement) return;
+  const r = hudCanvas.getBoundingClientRect();
+  const act = hud.hitAbility(e.clientX - r.left, e.clientY - r.top);
+  if(!act) return;
+  e.preventDefault(); e.stopPropagation();
+  fireAbility(act);
+}, true);
 input.onPauseToggle = ()=>{ if(match.phase==='play' || match.phase==='countdown'){ match.paused = !match.paused; } };
 bindTouchControls(input, { onCamera: ()=>rig2.toggleMode(), onPause: ()=>{ if(match.phase==='play'||match.phase==='countdown') match.paused=!match.paused; } });
 // SINGLE pointer-lock mouse listener: delta -> yaw/pitch only. No dt scaling, no accumulation elsewhere.
@@ -148,7 +324,14 @@ gl.addEventListener('mousedown', (e: MouseEvent)=>{
 document.addEventListener('pointerlockchange', ()=>{
   rig2.mouseLook = document.pointerLockElement===gl; // yaw/pitch untouched: no jump on lock/unlock
 });
-// (no wheel zoom: chase distance is constant per spec)
+// Wheel zoom (cameraRig owns the range + easing). Listened on window so it also
+// works while the pointer is locked and when the cursor sits over the HUD.
+window.addEventListener('wheel', (e)=>{
+  if(match.phase!=='play' && match.phase!=='countdown') return;
+  // wheel UP (deltaY < 0) = zoom IN = closer: the rig grows its distance with
+  // the zoom factor, so the step follows deltaY, not its negation.
+  rig2.zoomBy(e.deltaY / (e.deltaMode === 1 ? 3 : 100));
+}, { passive: true });
 gl.addEventListener('mousedown', (e: MouseEvent)=>{ audio.unlock(); if(match.phase==='menu' && e.button===0) startMatch(); });
 
 // ---------- flow ----------
@@ -160,6 +343,12 @@ let presetOverride: string | null = null;
 let hotTrailT = 0;
 const urlParams = new URLSearchParams(location.search);
 
+/** Human role pick: striker drives player 0, keeper drives the goalie (1). */
+function chooseRole(role: 'striker' | 'keeper'){
+  setHuman(role === 'keeper' ? 1 : 0, role);
+  // the keeper needs to see the whole approach: wider base distance + range
+  rig2.setKeeperMode(role === 'keeper');
+}
 function startMatch(){
   if(match.phase!=='menu' && match.phase!=='finished') return;
   match.score = [0,0]; match.time = CONFIG.match.duration; match.stats = { shots:0, passes:0, tacklesWon:0, saves:0 };
@@ -169,6 +358,7 @@ function startCountdown(kickoff: TeamId){
   resetKickoff(players, ball, kickoff);
   match.kickoffTeam = kickoff; match.phase = 'countdown'; match.countdownT = CONFIG.match.countdown; match.paused=false;
   lastCountdownBeep = 99; ai.reset(); gameplay.reset(); rig2.snap();
+  clearFlightTrail(); // a fresh kickoff must not draw last play's ink
 }
 function onGoal(team: TeamId, scorerId:number){
   match.score[team]++; match.scorerId = scorerId; match.scorerTeam = team;
@@ -187,11 +377,13 @@ let bounceAudioT = 0, wallAudioT = 0, tickT = 0, sprayT = 0, slideSprayT = 0;
 function handleEvents(evs: GameEvent[]){
   for(const e of evs){
     switch(e.type){
-      case 'shoot': if(e.playerId===0) match.stats.shots++; audio.kick(e.power); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0, e.power); if(e.power>0.5) hotTrailT=0.7; break;
-      case 'pass': if(e.playerId===0) match.stats.passes++; audio.pass(); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0, 0.35); break;
-      case 'flick': case 'lob': audio.kick(0.55); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0,0.6); break;
+      // every kick event restarts the flight-path recording — same call for all 8 ids, so
+      // bots get the trajectory line exactly like the human (SPEC §2)
+      case 'shoot': if(e.playerId===HUMAN.id) match.stats.shots++; audio.kick(e.power); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0, e.power); if(e.power>0.5) hotTrailT=0.7; startFlightTrail(e.playerId); break;
+      case 'pass': if(e.playerId===HUMAN.id) match.stats.passes++; audio.pass(); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0, 0.35); startFlightTrail(e.playerId); break;
+      case 'flick': case 'lob': audio.kick(0.55); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0,0.6); startFlightTrail(e.playerId); break;
       case 'tackleStart': break;
-      case 'tackleWin': if(e.playerId===0) match.stats.tacklesWon++; audio.tackle(); fx.tackleBurst(ball.pos.x, ball.pos.z); break;
+      case 'tackleWin': if(e.playerId===HUMAN.id) match.stats.tacklesWon++; audio.tackle(); fx.tackleBurst(ball.pos.x, ball.pos.z); break;
       case 'save': if(players[e.playerId].team===0) match.stats.saves++; audio.bounce(0.7); break;
       case 'tackleBlocked': audio.tackle(); fx.burst(ball.pos.x,0.6,ball.pos.z,12,2.5,0.35,0.28,0xffd23c,5,0.6); break;
       case 'steal': audio.dribbleTick(); break;
@@ -211,7 +403,7 @@ const prevHeading = players.map(p=>p.heading);
 
 function aimForPlayer(p: (typeof players)[number]){
   const s = ATTACK_SIGN[p.team];
-  if(p.id===0){
+  if(p.id===HUMAN.id){
     const cy = rig2.yawValue();
     return Math.atan2(-Math.sin(cy), -Math.cos(cy)); // kick where the bracket/camera points
   }
@@ -234,10 +426,13 @@ function fixedStep(dt:number){
     const fi: Intent = Object.assign(emptyIntent(), humanIntent, forcedIntent);
     if (forcedIntent.throttle === undefined) { fi.throttle = undefined; fi.turn = undefined; }
     if (forcedIntent.aimYaw === undefined) fi.aimYaw = undefined;
-    intents[0] = fi;
-  } else intents[0] = humanIntent;
+    intents[HUMAN.id] = fi;
+  } else intents[HUMAN.id] = humanIntent;
   const isFirst = true; void isFirst;
-  for(let i=1;i<players.length;i++){
+  // Every non-human player is AI driven — index 0 is NOT special any more, the
+  // human may be player 0 (striker) or 1 (keeper).
+  for(let i=0;i<players.length;i++){
+    if(i === HUMAN.id) continue;
     const canPlayAi = match.phase==='play';
     intents[i] = ai.compute(players[i], players, ball, canPlayAi, dt, (id)=>gameplay.requestTime(id));
     aiIntents[i]=intents[i];
@@ -267,8 +462,8 @@ function fixedStep(dt:number){
     match.time -= dt;
     // dribble ticks
     if(ball.ownerId>=0){ tickT-=dt; const ow=players[ball.ownerId]; if(ow.speed>1.2 && tickT<=0){ audio.dribbleTick(); tickT = clamp(2.2/ow.speed,0.14,0.4); } }
-    sprayT-=dt; const p0speed = players[0].speed;
-    if(p0speed>6.5 && sprayT<=0){ sprayT=0.07; fx.snowKick(players[0].pos.x, 0.1, players[0].pos.z, 0,0, 0.4); }
+    sprayT-=dt; const p0speed = players[HUMAN.id].speed;
+    if(p0speed>6.5 && sprayT<=0){ sprayT=0.07; fx.snowKick(players[HUMAN.id].pos.x, 0.1, players[HUMAN.id].pos.z, 0,0, 0.4); }
     slideSprayT-=dt;
     if(slideSprayT<=0){ slideSprayT=0.035; for(const sp of players){ if(sp.slideTimer>0) fx.snowKick(sp.pos.x, 0.12, sp.pos.z, sp.slideDirX, sp.slideDirZ, 0.9); } }
     if(match.time<=0){
@@ -281,6 +476,7 @@ function fixedStep(dt:number){
     simTime += dt;
     for(let i=0;i<players.length;i++){
       const p = players[i];
+      locoDist[i] += p.speed*dt;   // sim-driven ground distance: the skinned rig turns this into clip phase
       if(p.speed>0.4 && p.stunTimer<=0 && p.slideTimer<=0){
         const amp = 0.62*clamp01(p.speed/2.5)*(1+0.25*(p.sprintBlend??0));
         const stride = 2*0.82*Math.sin(Math.min(amp,1.35));
@@ -289,11 +485,12 @@ function fixedStep(dt:number){
     }
   }
   if(evs.length) handleEvents(evs);
+  sampleFlightTrail(dt); // AFTER the kick events: this step's kick + its first flight sample
   if(forcedIntent===null && !scripted){ input.clearEdges(); const hi=humanIntent as Intent; hi.kickReleased=false; hi.pass=false; hi.flick=false; hi.lob=false; hi.tackle=false; hi.requestBall=false; }
 }
 function aimsAdapter(p: (typeof players)[number]){
   let h = aimForPlayer(p);
-  if (p.id !== 0) h += p.aimErrorOffset; // per-shot sampled error (BotBrain), AI only
+  if (p.id !== HUMAN.id) h += p.aimErrorOffset; // per-shot sampled error (BotBrain), AI only
   const f = fwdOf(h); aims[p.id].x=f.x; aims[p.id].z=f.z;
 }
 
@@ -330,6 +527,8 @@ function projectToScreen(pos: THREE.Vector3, yOff:number){
   return { x: (_proj.x*0.5+0.5)*window.innerWidth, y: (-_proj.y*0.5+0.5)*window.innerHeight };
 }
 let runPhases = players.map(()=>0);
+let locoDist = players.map(()=>0);          // sim-driven ground distance per player
+const locoShown = players.map(()=>0);        // distance already handed to the rig
 let simTime = 0; // physics-clock seconds; drives pose clocks deterministically under simulate()
 const sprintPuffs = new SprintPuffs();
 scene.add(sprintPuffs.mesh);
@@ -338,7 +537,7 @@ const renderPosX = players.map(p=>p.pos.x); const renderPosZ = players.map(p=>p.
 function renderFrame(dt:number, alpha:number, t:number){
   const phase = match.phase;
   // camera
-  const p0 = players[0];
+  const p0 = players[HUMAN.id];
   const ctx = { playerPos: _rp.set(0,0,0).copy(p0.pos), playerVel: p0.vel, playerHeading: p0.heading, ballPos: ball.pos, ballVel: ball.vel, attackDirX: 1 };
   if(presetOverride==='topdown'){
     camera.up.set(0,0,-1);
@@ -358,6 +557,12 @@ function renderFrame(dt:number, alpha:number, t:number){
 
   const winner: TeamId | -1 = phase==='finished'? (match.score[0]>match.score[1]?0:(match.score[1]>match.score[0]?1:-1)) : -1;
   markers.length = 0;
+  // Pass options: only the carrier sees their own team-mates, and the one gold
+  // ring is exactly the player a right-click would hit right now.
+  const carrierIsHuman = ball.ownerId === HUMAN.id;
+  const passTargetId = carrierIsHuman
+    ? (gameplay.previewPassTarget(players, aims[0].x, aims[0].z)?.id ?? -1)
+    : -1;
   for(let i=0;i<players.length;i++){
     const p = players[i];
     _rp.lerpVectors(p.prevPos, p.pos, alpha); renderPosX[i]=_rp.x; renderPosZ[i]=_rp.z;
@@ -368,12 +573,23 @@ function renderFrame(dt:number, alpha:number, t:number){
     rig.group.position.copy(_rp); rig.group.rotation.y = hd;
     // runPhase advances in fixedStep (sim-time), not here (render dt lied under simulate()).
     const celebrate = (phase==='goal' && p.team===match.scorerTeam) || (phase==='finished' && p.team===winner);
+    const adv = Math.max(0, locoDist[i] - locoShown[i]);
+    locoShown[i] = locoDist[i];
     rig.setPose({
       dt: Math.min(dt,0.05),
       speed01: clamp01(p.speed/CONFIG.player.sprintSpeed), runPhase: runPhases[i], simTime,
       sprint: p.speed>8.8, charging: p.charge>0.04, kickT: p.kickAnim,
       sliding: p.slideTimer>0, stunned: p.stunTimer>0, celebrate,
       hasBall: p.hasBall, idleT: t + i*1.7, jumpT: p.jumpT, sprintBlend: p.sprintBlend, diveT: p.diveT, diveDir: p.diveDir, heldBall: ball.inHands && ball.ownerId===i, ready: p.role==='gk' && phase==='play' && !p.hasBall && p.speed<2.5,
+      // --- UAL2 rig channel -------------------------------------------------
+      speedMps: p.speed,
+      advance: adv,
+      slideElapsed: p.slideTimer>0 ? Math.max(0, CONFIG.player.slideTime - p.slideTimer) : -1,
+      stunElapsed: p.stunTimer>0 ? Math.max(0, CONFIG.player.stunTime - p.stunTimer) : -1,
+      throwT: p.throwT,
+      throwDur: p.throwDur,
+      passKick: p.passKick,
+      dodge: p.shieldT > 0,
     });
     sprintPuffs.updatePlayer(i, dt, _rp.x, _rp.z, hd, p.speed, p.sprintBlend ?? 0, runPhases[i], p.slideTimer > 0);
     // blob + ring
@@ -381,15 +597,32 @@ function renderFrame(dt:number, alpha:number, t:number){
     bl.position.set(_rp.x + shadowOff.x*0.35, 0.02, _rp.z + shadowOff.z*0.35);
     const rg = rings[i];
     rg.position.set(_rp.x, 0.03, _rp.z);
-    (rg.material as THREE.MeshBasicMaterial).color.setHex(p.shieldT>0 ? 0xffd23c : (i===0 ? 0xffd23c : ringMats[i]));
+    (rg.material as THREE.MeshBasicMaterial).color.setHex(p.shieldT>0 ? 0xffd23c : (i===HUMAN.id ? 0xffd23c : ringMats[i]));
     (rg.material as THREE.MeshBasicMaterial).opacity = p.hasBall? 1: 0.55;
     const sc = (p.hasBall? 1.3: 1.0) * clamp(camera.position.distanceTo(_rp)/16, 1, 2.3); rg.scale.setScalar(sc);
     fx.chargeRing(i, _rp.x, _rp.z, p.charge>0.04, p.charge, t);
+    // invincibility aura (fades with the 1.2 s dodge timer)
+    shieldAura.update(i, _rp.x, _rp.z, hd, p.shieldT, dt);
+    // pass-target highlight
+    const hi = passHi[i];
+    const showHi = carrierIsHuman && i !== HUMAN.id && p.team === 0 && !p.hasBall;
+    hi.visible = showHi;
+    if(showHi){
+      const isTarget = i === passTargetId;
+      const pulse = 0.5 + 0.5*Math.sin(t*7 + i*1.3);
+      hi.position.set(_rp.x, 0.055, _rp.z);
+      hi.scale.setScalar((isTarget ? 1.42 : 1.12) * (1 + 0.07*pulse));
+      const hm = hi.material as THREE.MeshBasicMaterial;
+      // solid green reads on snow; the pass target turns gold and swells
+      hm.color.setHex(isTarget ? 0xffb200 : 0x2ecc40);
+      hm.opacity = (isTarget ? 0.95 : 0.85) * (0.72 + 0.28*pulse);
+    }
     // name marker
     if(phase!=='menu'){
       const s = projectToScreen(_rp, 1.88);
       if(s && s.y > 118 && Math.hypot(s.x-window.innerWidth/2, s.y-window.innerHeight/2) < window.innerWidth*0.75){
-        markers.push({ x:s.x, y:s.y, label: p.name, you: i===0, ball: p.hasBall, tone: p.team===0?'blue':'red' });
+    // The player you control is always "YOU", whichever shirt that is.
+    markers.push({ x:s.x, y:s.y, label: i===HUMAN.id ? 'YOU' : p.name, you: i===HUMAN.id, ball: p.hasBall, tone: p.team===0?'blue':'red' });
       }
     }
   }
@@ -412,14 +645,14 @@ function renderFrame(dt:number, alpha:number, t:number){
   (ballRing.material as THREE.MeshBasicMaterial).opacity = clamp(0.9 - hgt*0.1, 0.35, 0.9);
   // dotted trajectory: simulate the charged shot arc, dash per sample
   {
-    const p0 = players[0];
-    const showTraj = p0.charge > 0.03 && ball.ownerId === 0 && phase === 'play';
+    const p0 = players[HUMAN.id];
+    const showTraj = p0.charge > 0.03 && ball.ownerId === HUMAN.id && phase === 'play';
     if (showTraj) {
       const power = Math.max(p0.charge, 0.22);
       const KC = CONFIG.kick;
       const spd = KC.shootMin + (KC.shootMax - KC.shootMin) * power;
       const elev = KC.shootElevMin + (KC.shootElevMax - KC.shootElevMin) * power;
-      const aim = aims[0]; const al = Math.hypot(aim.x, aim.z) || 1;
+      const aim = aims[HUMAN.id] ?? aims[0]; const al = Math.hypot(aim.x, aim.z) || 1;
       const ax = aim.x/al, az = aim.z/al;
       let px = _bp.x + ax*0.3, py = Math.max(_bp.y, CONFIG.ball.radius), pz = _bp.z + az*0.3;
       let vx = ax*spd*Math.cos(elev), vy = spd*Math.sin(elev), vz = az*spd*Math.cos(elev);
@@ -455,15 +688,36 @@ function renderFrame(dt:number, alpha:number, t:number){
       trajMesh.visible = placed > 1; trajBack.visible = placed > 1;
     } else { trajMesh.visible = false; trajBack.visible = false; }
   }
+  // flight-path ink: the recorded kick path, drawn only while the ball is airborne
+  updateFlightTrail();
   // HUD state
   goalFlash = Math.max(0, goalFlash - dt*0.28);
   const hs: HudState = {
     phase, time: match.time, countdownT: match.countdownT, score: match.score,
     scorerName: match.scorerName, lastEvent: match.lastEvent, paused: match.paused,
     alpha: phase==='menu'? 0.92: 1,
-    player: { stamina: p0.stamina, charge: p0.charge, charging: input.intent.kickHeld || forcedIntent?.kickHeld === true, speedKmh: p0.speed*3.6, hasBall: p0.hasBall, slideReady: p0.slideCooldown<=0 },
+    player: {
+      stamina: p0.stamina, charge: p0.charge, charging: input.intent.kickHeld || forcedIntent?.kickHeld === true,
+      speedKmh: p0.speed*3.6, hasBall: p0.hasBall, slideReady: p0.slideCooldown<=0,
+      // ready = 0..1 for the HUD reload sweep; 1 means usable right now
+      // SPRINT shows the stamina pool itself, so the chip drains as you run.
+      sprintReady: clamp01(p0.stamina / 100),
+      dodgeReady: p0.shieldT > 0 ? 1
+        : p0.shieldCd > 0 ? clamp01(1 - p0.shieldCd / CONFIG.player.dribbleShieldCd)
+        : clamp01(p0.stamina / CONFIG.player.staminaCost),
+      dodgeActive: p0.shieldT>0 ? clamp01(p0.shieldT / CONFIG.player.dribbleShieldTime) : 0,
+      tackleReady: clamp01(1 - p0.slideCooldown / CONFIG.player.slideCooldown),
+      jumpReady: clamp01(1 - p0.jumpCd / (CONFIG.player.jumpAir + CONFIG.player.jumpCd)),
+      // keeper chips: a punch shares kickCooldown but on its own 0.7 s beat, and
+      // the throw only exists while the ball is actually in the keeper's hands
+      punchReady: clamp01(1 - p0.kickCooldown / Math.max(0.05,
+        HUMAN.role === 'keeper' ? CONFIG.player.gkPunchCd : CONFIG.player.kickCooldown)),
+      throwReady: (ball.inHands && ball.ownerId === HUMAN.id)
+        ? (p0.throwT >= 0 ? clamp01(1 - p0.throwT / Math.max(0.01, p0.throwDur)) : 1)
+        : 0,
+    },
     ball: { x: ball.pos.x, z: ball.pos.z, ownerTeam: ball.ownerId>=0? players[ball.ownerId].team : -1 },
-    players: players.map((p,i)=>({ x:renderPosX[i], z:renderPosZ[i], team:p.team, isYou:i===0, hasBall:p.hasBall })),
+    players: players.map((p,i)=>({ x:renderPosX[i], z:renderPosZ[i], team:p.team, isYou:i===HUMAN.id, hasBall:p.hasBall })),
     cameraMode: presetOverride ?? rig2.mode, touch: document.body.classList.contains('touch'),
     goalFlash: phase==='goal'? clamp01(match.goalT/CONFIG.match.goalPause+0.25) : goalFlash,
   };
@@ -503,10 +757,13 @@ function stats(){
     ready: !firstFrame, fps: Math.round(fpsEst), dpr: pixelRatio,
     draws: renderer.info.render.calls, tris: renderer.info.render.triangles,
     phase: match.phase, score: match.score, time: Math.round(match.time*10)/10, paused: match.paused,
+    aim: { x:+(aims[HUMAN.id] ?? aims[0]).x.toFixed(3), z:+(aims[HUMAN.id] ?? aims[0]).z.toFixed(3) },   // camera forward: what RMB will target
     ball: { x:+ball.pos.x.toFixed(2), y:+ball.pos.y.toFixed(2), z:+ball.pos.z.toFixed(2), vx:+ball.vel.x.toFixed(2), vy:+ball.vel.y.toFixed(2), vz:+ball.vel.z.toFixed(2), owner: ball.ownerId, inHands: ball.inHands },
-    players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), blend:+p.sprintBlend.toFixed(2), lockout:p.sprintLockout, charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), shieldT:+p.shieldT.toFixed(2), boostT:+p.boostT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
+    players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), blend:+p.sprintBlend.toFixed(2), lockout:p.sprintLockout, charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), shieldT:+p.shieldT.toFixed(2), slideCd:+p.slideCooldown.toFixed(2), boostT:+p.boostT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
     cameraMode: presetOverride ?? rig2.mode, clock: formatClock(match.time),
     camera: { x:+camera.position.x.toFixed(2), y:+camera.position.y.toFixed(2), z:+camera.position.z.toFixed(2), fov:+camera.fov.toFixed(1) },
+    // flight-path ink (SPEC §2): readable from the harness so the rule is checkable
+    trail: { points: trailN, air: trailAir, visible: trailMesh.visible, segs: trailMesh.count, hex: trailMat.color.getHexString(), fade: +trailFadeT.toFixed(2) },
   };
 }
 (window as any).__STRIKER__ = {
@@ -520,7 +777,9 @@ function stats(){
     else if(ph==='finished' || ph==='results'){ match.phase='finished'; }
     else if(ph==='goal'){ match.phase='goal'; match.goalT=CONFIG.match.goalPause; }
   },
-  setControls(partial: Partial<Intent>){ forcedIntent = partial; Object.assign(humanIntent, partial); },
+    setControls(partial: Partial<Intent>){ forcedIntent = partial; Object.assign(humanIntent, partial); },
+    /** Read-only view of what the human is currently driving (harness/debug). */
+    humanIntentState(){ return { ...humanIntent, strafe: humanIntent.strafe ?? 0 }; },
   clearControls(){ forcedIntent=null; Object.assign(humanIntent, emptyIntent()); },
   rotateCamera(dx:number, dy:number){ rig2.applyDelta(dx, dy); },
   setCameraPreset(name:string){
@@ -539,10 +798,14 @@ function stats(){
     renderFrame(0.016, alpha, elapsed);
   },
   release(){ scripted=false; lastNow=performance.now(); },
+  /** Freeze the sim so a screenshot lands on an exact pose (harness use). */
+  setPaused(v:boolean){ match.paused = v; },
   stats, probe: stats,
   ballState(){ return stats().ball; },
   teleportBall(x:number,y:number,z:number,vx:number,vy:number,vz:number){ ball.pos.set(x,y,z); ball.prevPos.copy(ball.pos); ball.vel.set(vx,vy,vz); ball.ownerId=-1; },
   stunPlayer(id:number){ players[id].stunTimer = 2; },
+    /** Test hook: give a player the dodge shield for sec seconds. */
+    shieldPlayer(id:number, sec=1.2){ players[id].shieldT = sec; },
   teleportPlayer(id:number,x:number,z:number,heading:number){ const p=players[id]; p.pos.set(x,0,z); p.prevPos.copy(p.pos); p.vel.set(0,0,0); p.speed=0; p.heading=heading; },
   giveBall(id:number){ ball.ownerId=id; ball.lastTouchId=id; const p=players[id]; ball.pos.set(p.pos.x + Math.sin(p.heading)*0.9, CONFIG.ball.radius, p.pos.z + Math.cos(p.heading)*0.9); },
 };
@@ -550,6 +813,9 @@ function stats(){
 applySize();
 const presetParam = urlParams.get('preset'); if(presetParam) (window as any).__STRIKER__.setCameraPreset(presetParam);
 const phaseParam = urlParams.get('phase');
+// ?role=keeper drops you straight into the gloves (menu picker does the same)
+if(urlParams.get('role')==='keeper'){ chooseRole('keeper'); }
+else if(urlParams.get('role')==='striker'){ chooseRole('striker'); }
 if(phaseParam==='play'){ startMatch(); match.phase='play'; match.countdownT=0; }
 else if(phaseParam==='countdown'){ startMatch(); }
 else if(presetParam){ startMatch(); match.phase='play'; }

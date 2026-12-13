@@ -2,3 +2,10 @@ node_modules/
 dist/
 shots/
 *.log
+
+# extracted UAL2 zip + pipeline renders (regenerate with harness/ual/*.py)
+harness/ual2-extract/
+harness/ual/out/
+
+# Blender build outputs (regenerate with harness/character/*.py)
+harness/character/out/

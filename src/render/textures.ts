@@ -280,12 +280,10 @@ export function makePitchTexture(): THREE.CanvasTexture {
   ctx.strokeRect(X(61), Y(-11), 9 * sx, 22 * sz);
   ctx.strokeRect(X(-70), Y(-11), 9 * sx, 22 * sz);
 
-  // Penalty spots (11m from each goal line) and arcs (r=9.15, outside box).
+  // Penalty spots (11m from each goal line). The D-arcs that used to sit outside
+  // the box are gone by request — the goal area reads cleaner without them.
   spot(52, 0, 0.22);
   spot(-52, 0, 0.22);
-  const arcCut = Math.acos(4 / 9.15); // box edge is 4m from the spot
-  circle(52, 0, 9.15, arcCut, Math.PI * 2 - arcCut);
-  circle(-52, 0, 9.15, -arcCut, arcCut);
 
   // Corner arcs (r=1m), quarter inside each corner.
   circle(70, -40, 1, Math.PI / 2, Math.PI);

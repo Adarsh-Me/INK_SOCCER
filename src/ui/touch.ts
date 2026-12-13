@@ -8,6 +8,7 @@
  * (multi-touch). Returns a dispose() that removes every listener it added.
  */
 import type { InputManager } from '../core/input';
+import { HUMAN } from '../core/session';
 
 /** Structural subset of InputManager written by this layer. */
 export interface TouchInputLike {
@@ -19,6 +20,9 @@ export interface TouchInputLike {
   queueTouchPass(): void;
   queueTouchFlick(): void;
   queueTouchTackle(): void;
+  /** A/D equivalent for the keeper's dive buttons: -1 left, +1 right. */
+  queueTouchDive(dir: number): void;
+  queueTouchJump(): void;
 }
 
 export interface TouchCallbacks {
@@ -29,6 +33,13 @@ export interface TouchCallbacks {
 const STICK_RADIUS = 42;
 
 type Handler = (e: PointerEvent) => void;
+
+/** Mirror the chosen role onto <body> so CSS can swap the whole touch cluster.
+ *  The pick itself belongs to main.ts (HUMAN.role) — this layer only reflects
+ *  it, on init and again if the pick changes while the match is running. */
+export function applyTouchRoleClass(): void {
+  document.body.classList.toggle('keeper', HUMAN.role === 'keeper');
+}
 
 export function bindTouchControls(
   input: InputManager,
@@ -44,6 +55,14 @@ export function bindTouchControls(
   }
 
   const disposers: Array<() => void> = [];
+
+  // Role swap: striker set is the markup default; body.keeper shows the keeper
+  // set instead (see index.html). A cheap 250 ms sync keeps it honest without
+  // main.ts having to know this layer exists.
+  applyTouchRoleClass();
+  const roleTimer = window.setInterval(applyTouchRoleClass, 250);
+  disposers.push(() => window.clearInterval(roleTimer));
+
   const on = <T extends EventTarget>(
     target: T,
     type: string,
@@ -183,12 +202,25 @@ export function bindTouchControls(
   bindButton('t-pass', () => { touchLike.queueTouchPass(); });
   bindButton('t-tackle', () => { touchLike.queueTouchTackle(); });
   bindButton('t-flick', () => { touchLike.queueTouchFlick(); });
+  // Jump: tap to hop, then PASS becomes a volley while you are in the air.
+  bindButton('t-jump', () => { touchLike.queueTouchJump(); });
   bindButton('t-sprint',
     () => { touchLike.touchSprint = true; },
     () => { touchLike.touchSprint = false; });
   bindButton('t-dribble',
     () => { touchLike.touchDribble = true; },
     () => { touchLike.touchDribble = false; });
+  // Keeper set (visible only under body.keeper): same input paths as their
+  // striker counterparts — PUNCH drives the held kick pointer, THROW the pass,
+  // DIVE L the flick, DIVE R the tackle, JUMP the hop.
+  bindButton('k-punch',
+    () => { touchLike.touchKickHeld = true; },
+    () => { touchLike.touchKickHeld = false; });
+  bindButton('k-throw', () => { touchLike.queueTouchPass(); });
+  bindButton('k-jump', () => { touchLike.queueTouchJump(); });
+  // the dive reads A/D, so the on-screen buttons feed the same strafe value
+  bindButton('k-dive-l', () => { touchLike.queueTouchDive(-1); });
+  bindButton('k-dive-r', () => { touchLike.queueTouchDive(1); });
   bindButton('t-cam', () => { cbs.onCamera(); });
   bindButton('t-pause', () => { cbs.onPause(); });
 

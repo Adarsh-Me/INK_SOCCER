@@ -1,0 +1,27 @@
+﻿import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+const base = 'http://127.0.0.1:5173';
+const out = 'shots/char';
+mkdirSync(out, { recursive: true });
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 2 });
+p.on('pageerror', e => console.log('PAGEERROR', String(e).slice(0, 300)));
+p.on('console', m => { if (m.type() === 'error') console.log('[err]', m.text().slice(0, 200)); });
+await p.goto(base + '/?seed=2247', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 40000 });
+await p.waitForTimeout(700);
+await p.evaluate(() => {
+  const S = window.__STRIKER__;
+  S.setPhase('play'); S.clearControls();
+  S.teleportPlayer(0, -6, 0, Math.PI / 2); S.giveBall(0);
+  S.teleportPlayer(2, 2, 4, Math.PI / 2); S.teleportPlayer(3, -14, -6, 0);
+  S.teleportPlayer(1, -60, 0, 0);
+  S.teleportPlayer(4, 30, 14, 0); S.teleportPlayer(5, 30, -14, 0); S.teleportPlayer(6, 20, 22, 0); S.teleportPlayer(7, 20, -22, 0);
+  S.simulate(0.6);
+  S.setCameraPreset('chase');
+  S.setPaused(true);
+});
+await p.waitForTimeout(200);
+await p.screenshot({ path: out + '/ingame-chase.png' });
+console.log('ok');
+await b.close();

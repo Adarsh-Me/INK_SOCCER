@@ -15,7 +15,8 @@
  * gate rejects a commit, the decision can re-fire for a rebound instead
  * of being swallowed forever.
  */
-import { goalPlanePrediction } from './BallPrediction';
+import { CONFIG } from '../core/config';
+import { goalPlanePrediction, laneClearance } from './BallPrediction';
 import { getSkill } from './SkillProfile';
 import type { BallState, PlayerState } from '../core/types';
 
@@ -23,6 +24,8 @@ export type SaveAction = 'none' | 'dive' | 'jump';
 export interface GKDecision { action: SaveAction; diveDir: number; targetZ: number }
 
 const DIVE_WINDOW = 0.5;
+// share of the remaining flight time the keeper may spend reacting (see decide)
+const REFLEX_FRACTION = 0.55;
 const JUMP_WINDOW = 0.55;
 const LATCH_TIME = 0.65;
 
@@ -69,12 +72,21 @@ export class GoalkeeperAI {
       this.states.set(p.id, st);
     }
     st.timer -= dt;
+    // Reflex cap: a 27 m/s volley crosses 12 m in 0.44 s, so waiting a full
+    // human reaction meant the keeper never moved at all. The keeper may never
+    // spend more than this fraction of the remaining flight time thinking.
+    const reflexBudget = hit.t * REFLEX_FRACTION;
+    if (st.timer > reflexBudget) st.timer = reflexBudget;
     if (st.timer > 0) return none;
 
     // Reaction elapsed: select save from the CURRENT forecast, but commit
     // only when arrival is inside the catch window.
     const lateral = Math.abs(hit.z - p.pos.z);
     let action: SaveAction = 'none';
+    // Dive for anything crossing the line off to the side and below the bar;
+    // leap for anything high. Low+central is left to the keeper's standing
+    // catch in gameplay.ts (arms, not a jump) — the keeper holds its line now,
+    // so a waist-high ball down the middle is simply gathered.
     if (lateral > 0.85 && hit.y < 2.3) action = 'dive';
     else if (hit.y > 1.4 || ball.pos.y > 1.05) action = 'jump';
     if (action === 'none') return none; // central low ball: standing capture handles it; stay pending
@@ -93,10 +105,32 @@ export class GoalkeeperAI {
     return { action: 'jump', diveDir: 0, targetZ: hit.z };
   }
 }
-/** Best throw receiver for a GK holding the ball: openness (nearest opponent
- *  distance to the receiver's predicted spot), forwardness toward the rival
- *  goal, distance cost, and a penalty for landing next to an opponent.
- *  charge = windup seconds by distance (longer hold = farther throw). */
+/** Best throw receiver for a GK holding the ball.
+ *
+ *  Candidate score (higher = better), all distances in metres:
+ *      score = OPEN_W   * min(openness, OPEN_CAP)      // free man after the lead
+ *            + FWD_W    * forwardness(0..1)            // toward the rival goal
+ *            - DIST_W   * distance                     // cheap, short throws
+ *            + LANE_W   * min(laneClear, LANE_CAP)     // clear throwing lane
+ *            - LANE_BLOCK_PENALTY when laneClear < LANE_MIN
+ *            - LAND_PENALTY when the ball would land next to an opponent
+ *  where openness is measured at the receiver's lead spot (flight-time lead),
+ *  and laneClear is the body-to-segment distance of the nearest opponent to
+ *  the throw line (shared helper with the outfield passing score).
+ *  charge = windup seconds by distance (longer hold = farther throw).
+ *  The > 2.5 gate in gameplay.ts still means "a so-so option is not worth it". */
+const THROW_OPEN_W = 2.2;
+const THROW_OPEN_CAP = 10;
+const THROW_FWD_W = 3;
+const THROW_DIST_W = 0.02;
+const THROW_LANE_W = 0.6;
+const THROW_LANE_CAP = 6;
+const THROW_LANE_MIN = 1.0;
+const THROW_LANE_BLOCK_PENALTY = 3;
+const THROW_LAND_PENALTY = 4;
+const THROW_LAND_DANGER_D = 2;
+const THROW_LEAD_FRAC = 0.8;
+
 export function chooseThrowTarget(
   gk: PlayerState, players: PlayerState[], ball: BallState,
 ): { targetId: number; x: number; z: number; dist: number; charge: number; score: number } | null {
@@ -106,7 +140,7 @@ export function chooseThrowTarget(
     if (q.team !== gk.team || q.id === gk.id || q.role === 'gk') continue;
     const dist = Math.hypot(q.pos.x - ball.pos.x, q.pos.z - ball.pos.z);
     if (dist > 62) continue;
-    const lead = (dist / 19) * 0.8;
+    const lead = (dist / CONFIG.kick.passSpeed) * THROW_LEAD_FRAC;
     const px = q.pos.x + q.vel.x * lead, pz = q.pos.z + q.vel.z * lead;
     let oppNearest = Infinity;
     for (const o of players) {
@@ -114,9 +148,13 @@ export function chooseThrowTarget(
       const d = Math.hypot(o.pos.x - px, o.pos.z - pz);
       if (d < oppNearest) oppNearest = d;
     }
-    const openness = Math.min(oppNearest, 10);
+    const lane = laneClearance(ball.pos.x, ball.pos.z, px, pz, players, gk.team);
+    const openness = Math.min(oppNearest, THROW_OPEN_CAP);
     const forwardness = clamp01(((q.pos.x - gk.pos.x) * s) / 70 + 0.5);
-    const score = openness * 2.2 - dist * 0.02 + forwardness * 3 - (oppNearest < 2 ? 4 : 0);
+    let score = openness * THROW_OPEN_W - dist * THROW_DIST_W + forwardness * THROW_FWD_W
+      + Math.min(Math.max(lane, 0), THROW_LANE_CAP) * THROW_LANE_W;
+    if (lane < THROW_LANE_MIN) score -= THROW_LANE_BLOCK_PENALTY;
+    if (oppNearest < THROW_LAND_DANGER_D) score -= THROW_LAND_PENALTY;
     if (!best || score > best.score) {
       best = { targetId: q.id, x: px, z: pz, dist, charge: Math.min(0.9, Math.max(0.25, dist / 55)), score };
     }

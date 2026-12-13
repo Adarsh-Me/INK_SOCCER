@@ -1,0 +1,23 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 600 } });
+await p.goto('http://127.0.0.1:5173/?seed=2247&role=keeper', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 60000 });
+await p.evaluate(() => window.__STRIKER__.setPhase('play'));
+await p.waitForTimeout(400);
+const run = async (key) => {
+  await p.waitForFunction(() => { const s = window.__STRIKER__.stats().players[1]; return s.jumpT > 1.2 && s.diveT > 1.2; }, null, { timeout: 8000 });
+  await p.evaluate(() => window.__STRIKER__.teleportPlayer(1, -67.5, 0, Math.PI / 2));
+  await p.waitForTimeout(150);
+  await p.keyboard.press('Space');
+  await p.waitForFunction(() => window.__STRIKER__.stats().players[1].jumpT < 0.5, null, { timeout: 3000 });
+  await p.keyboard.down(key);
+  await p.waitForTimeout(260);
+  const mid = await p.evaluate(() => { const s = window.__STRIKER__.stats().players[1]; return { strafe: window.__STRIKER__.humanIntentState().strafe, diveT: +s.diveT.toFixed(2), z: +s.z.toFixed(2) }; });
+  await p.keyboard.up(key);
+  await p.waitForTimeout(450);
+  const end = await p.evaluate(() => ({ z: +window.__STRIKER__.stats().players[1].z.toFixed(2) }));
+  return { key, mid, end };
+};
+console.log(JSON.stringify({ A: await run('KeyA'), D: await run('KeyD'), goalHalfWidth: 6 }));
+await b.close();

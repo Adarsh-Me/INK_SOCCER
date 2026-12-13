@@ -11,6 +11,7 @@
  */
 import { CONFIG } from '../core/config';
 import { clamp, clamp01, damp, formatClock } from '../core/mathx';
+import { HUMAN } from '../core/session';
 import type { HudState, MatchPhase } from '../core/types';
 
 export interface HudStats {
@@ -48,6 +49,15 @@ const PINK_EKG = '#ff5da2';
 const MAP_W = 190;
 const MAP_H = 130;
 
+/** Everything the on-screen ability chips can fire. */
+export type AbilityAction =
+  | 'shoot' | 'pass' | 'lob' | 'flick' | 'jump' | 'tackle' | 'dodge' | 'sprint'
+  | 'punch' | 'throw' | 'diveL' | 'diveR';
+
+interface AbilityItem {
+  label: string; key: string; ready: number; active: number; charge: boolean; action: AbilityAction;
+}
+
 function phaseLabel(phase: MatchPhase, cameraMode: string): string {
   switch (phase) {
     case 'menu': return 'MAIN MENU';
@@ -62,6 +72,13 @@ function phaseLabel(phase: MatchPhase, cameraMode: string): string {
 function staminaFrac(raw: number): number {
   // Match code stores 0..100; accept a 0..1 value too, so the HUD is robust.
   return clamp01(raw / 100); // stamina is always stored 0..100; a <1 value is near-empty, not 70%
+}
+
+/** Ability-column readiness from a HudState field: 0..1, or fully ready when
+ *  the field is missing/non-finite (so the keeper chips still draw before
+ *  main.ts starts feeding punchReady / throwReady). */
+function readyOrOne(v: number | undefined): number {
+  return typeof v === 'number' && Number.isFinite(v) ? clamp01(v) : 1;
 }
 
 /** Heartbeat offset (-1..1, screen units) at period position u in 0..1. */
@@ -97,6 +114,8 @@ export class Hud {
   private w = 1;
   private h = 1;
   private goalAnim = 0;
+  /** Layout scale of the last frame, so pointer hit tests agree with the paint. */
+  private scale = 1;
 
   constructor(canvas: HTMLCanvasElement) {
     const c = canvas.getContext('2d');
@@ -154,6 +173,7 @@ export class Hud {
     if (alpha <= 0.003) return;
 
     const s = clamp(this.h / 810, 0.62, 1.6);
+    this.scale = s;
 
     g.save();
     g.globalAlpha = alpha;
@@ -164,6 +184,7 @@ export class Hud {
     if (st.phase === 'play' || st.phase === 'countdown' || st.phase === 'goal') {
       this.drawBottomLeft(st, s);
       this.drawStaminaCharge(st, s, tEff);
+      this.drawAbilityColumn(st, s, tEff);
       this.drawMinimap(st, s, tEff);
       if (marks && marks.length > 0) this.drawMarkers(marks, s, tEff);
       if ((st.phase === 'play' || st.phase === 'countdown') && !st.touch) this.drawReticle(st, s, tEff);
@@ -487,12 +508,20 @@ export class Hud {
     } else {
       return;
     }
-    const lines = [
-      'W/S Run · A/D Turn · SHIFT Sprint',
-      'SPACE Dribble · LMB Kick (hold)',
-      'RMB Pass · Q Flick · F Lob',
-      'E Tackle · R Request · Mouse: look/zoom',
-    ];
+    // Same transient help window, but the keeper's kit is not the striker's.
+    const lines = HUMAN.role === 'keeper'
+      ? [
+        'W/S Run · A/D Turn · SHIFT Sprint',
+        'SPACE Jump · A/D Face · Mouse Dive',
+        'LMB Punch · RMB Throw',
+        'C Cam · ESC Pause · Mouse: look/aim',
+      ]
+      : [
+        'W/S Run · A/D Turn · SHIFT Sprint',
+        'SPACE Dribble · LMB Kick (hold)',
+        'RMB Pass · Q Flick · F Lob',
+        'E Tackle · R Request · Mouse: look/zoom',
+      ];
     const pw = 256 * s;
     const ph = (36 + lines.length * 18) * s;
     const x = this.w - pw - 16 * s;
@@ -506,6 +535,145 @@ export class Hud {
         size: 12 * s, weight: 600, fill: PAPER, align: 'left',
       });
     });
+  }
+
+  /** Ability column — bottom-right, stacked along Y, drawn in the same ink style
+   *  as the rest of the HUD. The rows switch on HUMAN.role: the striker gets the
+   *  shooting kit (SHOOT/PASS/LOB/FLICK/JUMP/TACKLE/DODGE/SPRINT), the keeper the
+   *  save kit (PUNCH/THROW/JUMP/DIVE L/DIVE R). Chips that cost something reload
+   *  as their resource comes back: JUMP the hop cooldown, TACKLE the slide
+   *  cooldown, DODGE the 1.2 s shield plus its 2 s freeze, SPRINT the stamina
+   *  pool, and for the keeper PUNCH/THROW their punchReady/throwReady cooldowns.
+   *  The dodge chip glows gold while you are actually invincible, and SHOOT fills
+   *  with the charge while you hold it. */
+
+  /** Rows of the ability column, in draw order, with the action each fires. */
+  private abilityItems(st: HudState): AbilityItem[] {
+    const p = st.player;
+    return HUMAN.role === 'keeper'
+      ? [
+        { label: 'PUNCH', key: 'LMB', ready: readyOrOne(p.punchReady), active: 0, charge: false, action: 'punch' },
+        { label: 'THROW', key: 'RMB', ready: readyOrOne(p.throwReady), active: 0, charge: false, action: 'throw' },
+        { label: 'JUMP', key: 'SPACE', ready: readyOrOne(p.jumpReady), active: 0, charge: false, action: 'jump' },
+        { label: 'DIVE L', key: 'A·LMB', ready: 1, active: 0, charge: false, action: 'diveL' },
+        { label: 'DIVE R', key: 'D·RMB', ready: 1, active: 0, charge: false, action: 'diveR' },
+      ]
+      : [
+        { label: 'SHOOT', key: 'LMB', ready: p.charging ? clamp01(p.charge) : 1, active: 0, charge: p.charging, action: 'shoot' },
+        { label: 'PASS', key: 'RMB', ready: 1, active: 0, charge: false, action: 'pass' },
+        { label: 'LOB', key: 'F', ready: 1, active: 0, charge: false, action: 'lob' },
+        { label: 'FLICK', key: 'Q', ready: 1, active: 0, charge: false, action: 'flick' },
+        { label: 'JUMP', key: 'V', ready: p.jumpReady, active: 0, charge: false, action: 'jump' },
+        { label: 'TACKLE', key: 'E', ready: p.tackleReady, active: 0, charge: false, action: 'tackle' },
+        { label: 'DODGE', key: 'SPACE', ready: p.dodgeReady, active: p.dodgeActive, charge: false, action: 'dodge' },
+        { label: 'SPRINT', key: 'SHIFT', ready: p.sprintReady, active: 0, charge: false, action: 'sprint' },
+      ];
+  }
+
+  /** Chip rectangles for the CURRENT role, in CSS pixels. Used by the pointer
+   *  hit test so the on-screen buttons can be clicked, not just read. */
+  abilityRects(size: number): { action: AbilityAction; x: number; y: number; w: number; h: number; skew: number }[] {
+    const n = HUMAN.role === 'keeper' ? 5 : 8;
+    const s = size;
+    const w = 122 * s;
+    const h = 30 * s;
+    const gap = 6 * s;
+    const skew = 8 * s;
+    const right = this.w - 18 * s;
+    const x = right - w - skew;
+    const y0 = this.h - 14 * s - (n * h + (n - 1) * gap);
+    const actions: AbilityAction[] = HUMAN.role === 'keeper'
+      ? ['punch', 'throw', 'jump', 'diveL', 'diveR']
+      : ['shoot', 'pass', 'lob', 'flick', 'jump', 'tackle', 'dodge', 'sprint'];
+    return actions.map((action, i) => ({ action, x, y: y0 + i * (h + gap), w, h, skew }));
+  }
+
+  /** Which on-screen ability chip is under this CSS-space point (or null). */
+  hitAbility(cssX: number, cssY: number): AbilityAction | null {
+    for (const r of this.abilityRects(this.scale)) {
+      // the chip is a parallelogram: shift x by the skew at the top edge
+      const slant = r.skew * (1 - clamp01((cssY - r.y) / r.h));
+      if (cssX >= r.x + slant && cssX <= r.x + r.w + slant && cssY >= r.y && cssY <= r.y + r.h) return r.action;
+    }
+    return null;
+  }
+  private drawAbilityColumn(st: HudState, s: number, t: number): void {
+    const g = this.g;
+    const p = st.player;
+    // The keeper has no shots: LMB punches the ball away, RMB throws it back
+    // out, SPACE hops, Q/E are the two side dives (always available, hence
+    // ready = 1). The striker rows are unchanged.
+    const items = this.abilityItems(st);
+
+    const w = 122 * s;
+    const h = 30 * s;
+    const gap = 6 * s;
+    const skew = 8 * s;
+    const right = this.w - 18 * s;
+    // the slant leans right, so pull the box left by its skew to keep it on screen
+    const x = right - w - skew;
+    const totalH = items.length * h + (items.length - 1) * gap;
+    const y0 = this.h - 14 * s - totalH;
+
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i]!;
+      const y = y0 + i * (h + gap);
+      const ready = clamp01(it.ready);
+      const live = ready >= 0.999;
+      const glow = it.active > 0;
+
+      this.slantPath(x, y, w, h, skew);
+      g.save();
+      g.lineJoin = 'miter';
+      g.strokeStyle = INK;
+      g.lineWidth = 5.0 * s;
+      g.stroke();
+      g.fillStyle = PLATE_FILL_SOFT;
+      g.fill();
+      g.restore();
+
+      // reload sweep: the fill climbs from the bottom of the chip
+      if (ready > 0.002) {
+        this.slantPath(x, y, w, h, skew);
+        g.save();
+        g.clip();
+        g.globalAlpha = live ? 0.9 : 0.42;
+        g.fillStyle = glow ? GOLD : it.charge ? RED_BRIGHT : live ? GREEN : GOLD_DARK;
+        const fh = h * ready;
+        g.fillRect(x - skew - 2 * s, y + h - fh, w + skew * 2 + 4 * s, fh);
+        g.restore();
+      }
+
+      // keyline: bright when usable, dim while reloading
+      this.slantPath(x, y, w, h, skew);
+      g.save();
+      g.lineJoin = 'miter';
+      g.strokeStyle = glow ? GOLD : live ? PAPER : 'rgba(246,236,215,0.35)';
+      g.lineWidth = (live ? 2.3 : 1.5) * s;
+      g.stroke();
+      g.restore();
+
+      const inkOnTop = ready > 0.55;
+      this.text(it.label, x + 11 * s, y + h * 0.68, {
+        size: 11.5 * s, weight: 900, align: 'left', tracking: 1.5 * s,
+        fill: inkOnTop ? INK : PAPER, inkWidth: inkOnTop ? 0 : 2.6 * s,
+      });
+      this.text(it.key, x + w - 10 * s, y + h * 0.68, {
+        size: 9.5 * s, weight: 700, align: 'right', tracking: 0.8 * s,
+        fill: inkOnTop ? 'rgba(23,16,43,0.7)' : DIM, inkWidth: 0,
+      });
+
+      // live dodge: a gold pulse ring on the leading edge
+      if (glow) {
+        g.save();
+        g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 14);
+        g.strokeStyle = GOLD;
+        g.lineWidth = 2.2 * s;
+        this.slantPath(x - 3 * s, y - 3 * s, w + 6 * s, h + 6 * s, skew);
+        g.stroke();
+        g.restore();
+      }
+    }
   }
 
   private drawMinimap(st: HudState, s: number, t: number): void {
@@ -830,8 +998,10 @@ export class Hud {
     g.fillRect(0, 0, this.w, this.h);
     g.restore();
 
-    const pw = Math.min(660 * s, this.w - 24 * s);
-    const ph = Math.min(378 * s, this.h - 24 * s);
+    // Taller plate than the pre-keeper menu: the band above PLAY is now the
+    // role picker, so title + controls + picker + PLAY all have to fit.
+    const pw = Math.min(680 * s, this.w - 24 * s);
+    const ph = Math.min(478 * s, this.h - 24 * s);
     const cx = this.w / 2;
     const cy = this.h * 0.5;
     const px = cx - pw / 2;
@@ -853,8 +1023,8 @@ export class Hud {
     const right = ['RMB Pass', 'Q Flick · F Lob', 'E Tackle (slide)', 'R Request Ball', 'Mouse Look · C Cam'];
     const colW = pw * 0.4;
     const colXs = [cx - colW - 10 * s, cx + 10 * s];
-    const rowsY = py + titleSize + 118 * s;
-    const lineH = 25 * s;
+    const rowsY = py + titleSize + 112 * s;
+    const lineH = 23 * s;
     [left, right].forEach((col, ci) => {
       col.forEach((line, ri) => {
         const lx = colXs[ci]!;
@@ -864,20 +1034,110 @@ export class Hud {
         g.fillRect(lx, ly - 9 * s, 6 * s, 6 * s);
         g.restore();
         this.text(line, lx + 15 * s, ly, {
-          size: 14.5 * s, weight: 600, fill: PAPER, align: 'left',
+          size: 13.5 * s, weight: 600, fill: PAPER, align: 'left',
         });
       });
     });
 
-    const btnW = 196 * s, btnH = 40 * s, btnX = cx - btnW / 2, btnY = py + ph - 68 * s;
+    // Role picker: main.ts owns the 1/2 keys and calls setHuman(); the HUD only
+    // reads HUMAN.role back and paints the active chip gold.
+    this.drawRolePicker(cx, py + titleSize + 228 * s, 208 * s, 46 * s, s, t);
+
+    const btnW = 210 * s, btnH = 42 * s, btnX = cx - btnW / 2, btnY = py + ph - 100 * s;
     this.plate(btnX, btnY, btnW, btnH, s, GOLD, INK);
-    this.text('▶ PLAY', cx, btnY + btnH - 13 * s, {
+    this.text('▶ PLAY', cx, btnY + btnH - 13.5 * s, {
       size: 19 * s, weight: 900, fill: INK, align: 'center', tracking: 3 * s,
     });
     if ((t * 1.3) % 1 < 0.65) {
-      this.text('PRESS ENTER OR CLICK TO PLAY', cx, py + ph - 16 * s, {
+      this.text('PRESS ENTER OR CLICK TO PLAY', cx, py + ph - 20 * s, {
         size: 12 * s, weight: 800, fill: PAPER, align: 'center', tracking: 2 * s,
       });
+    }
+  }
+
+  /** Start-screen role picker, drawn as two ink chips in the same plate style:
+   *  "PRESS [1] STRIKER" and "PRESS [2] GOALKEEPER". The active role (read from
+   *  HUMAN.role, chosen by main.ts) gets the gold fill, ink type and a slow gold
+   *  halo; the inactive one keeps the dark plate and a dim keyline. */
+  private drawRolePicker(
+    cx: number, y: number, w: number, h: number, s: number, t: number,
+  ): void {
+    const g = this.g;
+    const gap = 18 * s;
+    const totalW = w * 2 + gap;
+    const x0 = cx - totalW / 2;
+    const keeper = HUMAN.role === 'keeper';
+    const opts: Array<{ x: number; num: string; label: string; sel: boolean }> = [
+      { x: x0, num: '1', label: 'STRIKER', sel: !keeper },
+      { x: x0 + w + gap, num: '2', label: 'GOALKEEPER', sel: keeper },
+    ];
+
+    // Per-glyph advance sum, exactly as text() lays tracked strings out, so the
+    // "PRESS [n] LABEL" group can be centred inside its chip.
+    const measure = (txt: string, size: number, weight: number, tracking: number): number => {
+      g.save();
+      g.font = weight + ' ' + Math.max(1, Math.round(size)) + 'px ' + FONT;
+      let total = 0;
+      for (const ch of txt) total += g.measureText(ch).width + tracking;
+      g.restore();
+      return total - tracking;
+    };
+
+    const pressSize = 10 * s;
+    const pressTrack = 1.6 * s;
+    const labelSize = 13 * s;
+    const labelTrack = 1.2 * s;
+    const pressW = measure('PRESS', pressSize, 800, pressTrack);
+    const kw = 21 * s;
+
+    for (const o of opts) {
+      this.plate(
+        o.x, y, w, h, s,
+        o.sel ? GOLD : PLATE_FILL_SOFT,
+        o.sel ? INK : 'rgba(246,236,215,0.42)',
+      );
+
+      const labelW = measure(o.label, labelSize, 900, labelTrack);
+      const groupW = pressW + 7 * s + kw + 8 * s + labelW;
+      const gx = o.x + (w - groupW) / 2;
+      const labelX = gx + pressW + 7 * s + kw + 8 * s;
+      const midY = y + h * 0.5;
+
+      this.text('PRESS', gx, midY + 3.2 * s, {
+        size: pressSize, weight: 800, tracking: pressTrack, align: 'left',
+        fill: o.sel ? 'rgba(23,16,43,0.72)' : DIM,
+      });
+
+      // Key box: ink square on the gold chip, gold-outlined dark square otherwise.
+      const kx = gx + pressW + 7 * s;
+      const ky = midY - kw / 2;
+      this.slantPath(kx, ky, kw, kw, 3 * s);
+      g.save();
+      g.fillStyle = o.sel ? INK : 'rgba(18,12,38,0.75)';
+      g.fill();
+      g.lineJoin = 'miter';
+      g.strokeStyle = o.sel ? INK : GOLD;
+      g.lineWidth = 2.2 * s;
+      g.stroke();
+      g.restore();
+      this.text(o.num, kx + kw / 2, ky + kw - 6.2 * s, {
+        size: 12 * s, weight: 900, fill: GOLD, align: 'center',
+      });
+
+      this.text(o.label, labelX, midY + 4.4 * s, {
+        size: labelSize, weight: 900, tracking: labelTrack, align: 'left',
+        fill: o.sel ? INK : PAPER,
+      });
+
+      if (o.sel) {
+        g.save();
+        g.globalAlpha = g.globalAlpha * (0.3 + 0.22 * Math.sin(t * 4));
+        g.strokeStyle = GOLD;
+        g.lineWidth = 2 * s;
+        this.slantPath(o.x - 4 * s, y - 4 * s, w + 8 * s, h + 8 * s, Math.min(16 * s, (h + 8 * s) * 0.24));
+        g.stroke();
+        g.restore();
+      }
     }
   }
 

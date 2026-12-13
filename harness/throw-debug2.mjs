@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+p.on('console', m => { if (m.text().includes('[throw')) console.log(m.text()); });
+await p.goto('http://127.0.0.1:5173/?seed=2247&role=keeper', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 60000 });
+await p.evaluate(() => {
+  const S = window.__STRIKER__;
+  S.reset(); S.setPhase('play'); S.clearControls();
+  S.teleportPlayer(1, -61, 0, Math.PI / 2);
+  S.teleportBall(-61, 1.2, 0, 0, 0, 0);
+  S.simulate(0.2);
+  S.setPaused(true); S.release();
+});
+await p.waitForTimeout(300);
+await p.mouse.move(640, 360);
+await p.mouse.down({ button: 'right' });
+await p.waitForTimeout(50);
+await p.mouse.up({ button: 'right' });
+await p.evaluate(async () => { const S = window.__STRIKER__; S.setPaused(true); S.release(); await new Promise(r=>{let n=0;const t=()=>{if(++n>=4)r();else requestAnimationFrame(t)};requestAnimationFrame(t);}); });
+await p.evaluate(() => { const S = window.__STRIKER__; S.setPaused(false); S.simulate(2.4); S.setPaused(true); });
+const s = await p.evaluate(() => { const q = window.__STRIKER__.stats(); return { owner: q.ball.owner, inHands: q.ball.inHands }; });
+console.log('AFTER', JSON.stringify(s));
+await b.close();

@@ -1,0 +1,25 @@
+﻿import { chromium } from 'playwright';
+const base = 'http://127.0.0.1:5173';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2 });
+await p.goto(base + '/?seed=2247', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 40000 });
+await p.waitForTimeout(400);
+const info = await p.evaluate(() => {
+  const S = window.__STRIKER__;
+  S.setPhase('play'); S.clearControls(); S.setCameraPreset('broadcast');
+  S.teleportPlayer(0, -22, 0, Math.PI / 2); S.giveBall(0);
+  S.teleportPlayer(1, -60, 0, 0); S.teleportPlayer(2, -32, 20, 0); S.teleportPlayer(3, -32, -20, 0);
+  S.teleportPlayer(4, 66, 0, -Math.PI/2); S.teleportPlayer(5, 40, 18, 0); S.teleportPlayer(6, 40, -18, 0); S.teleportPlayer(7, 30, 24, 0);
+  S.simulate(0.45);
+  S.setControls({ jump: true }); S.simulate(0.06); S.setControls({});
+  S.simulate(0.10);
+  S.setControls({ pass: true }); S.simulate(0.05); S.setControls({});
+  S.simulate(0.10);
+  const st = S.stats();
+  return { speed: +Math.hypot(st.ball.vx, st.ball.vy, st.ball.vz).toFixed(1), ballY: +st.ball.y.toFixed(2), jumpT: +st.players[0].jumpT.toFixed(2), draws: st.draws };
+});
+await p.waitForTimeout(140);
+await p.screenshot({ path: 'shots/volley/volley.png' });
+console.log('INFO', JSON.stringify(info));
+await b.close();

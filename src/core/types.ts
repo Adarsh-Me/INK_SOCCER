@@ -6,6 +6,9 @@ import type { Vector3 } from 'three';
 export interface Intent {
   moveX: number; moveZ: number;      // -1..1 world move vector (AI + mouse-look mode)
   turn?: number;                     // BMX heading controls: -1..1 steer (right +)
+  /** Raw A/D (or touch stick X) before it is rotated into camera space:
+   *  -1 = A (left), +1 = D (right). The keeper's dive reads this. */
+  strafe?: number;
   throttle?: number;                 // BMX heading controls: -1..1 run fwd/back
   aimYaw?: number;                   // mouse-look: camera forward yaw the player should face when idle
   sprint: boolean;
@@ -17,8 +20,9 @@ export interface Intent {
   lob: boolean;                      // edge
   tackle: boolean;                   // edge
   requestBall: boolean;              // edge (R)
+  jump: boolean;                     // edge (V / d-pad up) — hop into headers and volleys
 }
-export const emptyIntent = (): Intent => ({ moveX:0, moveZ:0, sprint:false, dribble:false, kickHeld:false, kickReleased:false, pass:false, flick:false, lob:false, tackle:false, requestBall:false });
+export const emptyIntent = (): Intent => ({ moveX:0, moveZ:0, strafe:0, sprint:false, dribble:false, kickHeld:false, kickReleased:false, pass:false, flick:false, lob:false, tackle:false, requestBall:false, jump:false });
 
 export type TeamId = 0 | 1;           // 0 = blue (player, attacks +X), 1 = red (attacks -X)
 export type Role = 'player' | 'gk' | 'chaser' | 'support';
@@ -36,9 +40,14 @@ export interface PlayerState {
   stunTimer: number;                 // >0 = prone/stunned
   hasBall: boolean;
   kickAnim: number;                   // seconds since kick swing started (for pose)
-  jumpT: number;                      // seconds since GK jump started (9 = idle)
+  passKick: boolean;                  // the current swing is a pass (lighter animation)
+  jumpT: number;                      // seconds since jump started (9 = grounded) — every player
+  jumpCd: number;                     // seconds until the next jump is allowed
   diveT: number;                      // seconds since GK side-dive started (9 = idle)
   diveDir: number;                    // local side of dive: -1 left, +1 right (heading-relative)
+  faceSide: number;                   // keeper facing chosen with A/D: -1 left, 0 straight, +1 right
+  throwT: number;                     // seconds since the GK throw windup began (-1 = none)
+  throwDur: number;                   // windup length of that throw (ball leaves at the end)
   slideDirX: number; slideDirZ: number;
   destX: number; destZ: number;      // AI target (debug/probe)
   aimErrorOffset: number;           // sampled per-shot aim error (rad), set by BotBrain
@@ -70,7 +79,17 @@ export interface HudState {
   phase: MatchPhase; time: number; countdownT: number;
   score: [number, number]; scorerName: string; lastEvent: string;
   paused: boolean; alpha: number;    // 0..1 fade
-  player: { stamina: number; charge: number; charging: boolean; speedKmh: number; hasBall: boolean; slideReady: boolean };
+  player: {
+    stamina: number; charge: number; charging: boolean; speedKmh: number; hasBall: boolean; slideReady: boolean;
+    // Ability column (bottom-right): every value is 0..1 "how ready", so the HUD
+    // can draw a reload sweep. active > 0 means the ability is live right now.
+    sprintReady: number; dodgeReady: number; dodgeActive: number;
+    tackleReady: number; jumpReady: number;
+    // Keeper-only chips (HUMAN.role === 'keeper'): GK punch (LMB) and GK throw
+    // (RMB) cooldowns, 0..1 ready. main.ts fills these; the HUD falls back to
+    // "ready" when they are absent.
+    punchReady: number; throwReady: number;
+  };
   ball: { x: number; z: number; ownerTeam: TeamId | -1 };
   players: { x: number; z: number; team: TeamId; isYou: boolean; hasBall: boolean }[];
   cameraMode: string;

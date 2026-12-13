@@ -46,7 +46,11 @@ export function stepPlayerMotor(p: PlayerState, it: Intent, dt: number, canPlay:
   // smooth sprint ramp: cap eases up over ~0.45s instead of snapping to sprint speed
   p.sprintBlend = damp(p.sprintBlend, wantSprint? 1: 0, wantSprint? 2.6: (p.sprintLockout? 2.0: 4.2), dt);
   let cap: number = C.topSpeed;
-  if(p.shieldT > 0) cap = C.dribbleSpeed; else if(p.boostT > 0) cap = C.sprintSpeed; else if(it.dribble) cap = C.dribbleSpeed; else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
+  // The dodge is a slow, deliberate shuffle — never a sprint. Forcing the sprint
+  // ramp down here also drops the run clip back to a jog, so the legs agree with
+  // the lower speed instead of sprinting on the spot.
+  if(p.shieldT > 0) p.sprintBlend = damp(p.sprintBlend, 0, 12, dt);
+  if(p.shieldT > 0) cap = C.shieldSpeed; else if(p.boostT > 0) cap = C.sprintSpeed; else if(it.dribble) cap = C.dribbleSpeed; else cap = C.topSpeed + (C.sprintSpeed - C.topSpeed) * smooth01(p.sprintBlend);
   if(!canPlay) cap = 0;
 
   // stamina (boost drain first — shield boost burns stamina while active)

@@ -1,0 +1,22 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+await p.goto('http://127.0.0.1:5173/?seed=2247&role=keeper', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 60000 });
+await p.evaluate(() => {
+  const S = window.__STRIKER__;
+  S.reset(); S.setPhase('play'); S.clearControls();
+  S.teleportPlayer(1, -61, 0, Math.PI / 2);
+  S.teleportBall(-61, 1.2, 0, 0, 0, 0);
+  S.simulate(0.2);
+  S.setPaused(true); S.release();
+});
+await p.waitForTimeout(300);
+const a = await p.evaluate(() => ({ paused: window.__STRIKER__.stats().paused, pass: window.__STRIKER__.humanIntentState().pass }));
+await p.mouse.move(640, 360);
+await p.mouse.down({ button: 'right' });
+await p.waitForTimeout(120);
+const c = await p.evaluate(() => ({ paused: window.__STRIKER__.stats().paused, pass: window.__STRIKER__.humanIntentState().pass }));
+await p.mouse.up({ button: 'right' });
+console.log(JSON.stringify({ before: a, duringRmb: c }));
+await b.close();

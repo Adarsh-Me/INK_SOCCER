@@ -1,0 +1,17 @@
+﻿import { chromium } from 'playwright';
+const base = 'http://127.0.0.1:5173';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 600 } });
+p.on('pageerror', e => console.log('PAGEERROR:', String(e).slice(0, 300)));
+await p.goto(base + '/?seed=2247&role=keeper', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 60000 });
+await p.evaluate(() => { window.__STRIKER__.setPhase('play'); });
+await p.waitForTimeout(300);
+const before = await p.evaluate(() => { const s = window.__STRIKER__.stats(); return s.players.map(q => ({ id: q.id, x: +q.x.toFixed(1), z: +q.z.toFixed(1) })); });
+await p.keyboard.down('KeyW');
+await p.waitForTimeout(700);
+await p.keyboard.up('KeyW');
+const after = await p.evaluate(() => { const s = window.__STRIKER__.stats(); return s.players.map(q => ({ id: q.id, x: +q.x.toFixed(1), z: +q.z.toFixed(1) })); });
+const moved = before.map((q, i) => ({ id: q.id, d: +Math.hypot(after[i].x - q.x, after[i].z - q.z).toFixed(2) })).filter(q => q.d > 0.3);
+console.log('moved:', JSON.stringify(moved));
+await b.close();

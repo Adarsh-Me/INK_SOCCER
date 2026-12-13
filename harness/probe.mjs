@@ -46,7 +46,7 @@ try{
   });
   await run('goal-detection', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setControls({moveX:0,moveZ:0});
-    __STRIKER__.teleportPlayer(3,68.4,-3.2,-Math.PI/2);
+    __STRIKER__.teleportPlayer(4,68.4,-3.2,-Math.PI/2); // red keeper (KOVAC) off the shot line
     __STRIKER__.teleportBall(64,0.6,2.8,22,3,0);
     __STRIKER__.simulate(0.5);
     const s = __STRIKER__.stats();
@@ -54,11 +54,11 @@ try{
   });
   await run('gk-jump-catch', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setControls({moveX:0,moveZ:0});
-    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportPlayer(4,68.4,0,-Math.PI/2); // red keeper KOVAC
     __STRIKER__.teleportBall(62,1.6,0,16,2,0);
     __STRIKER__.simulate(0.85);
     const s = __STRIKER__.stats();
-    return { pass: s.ball.owner===3 || s.players[3].jumpT < 2, detail:{owner:s.ball.owner, gkJumpT:s.players[3].jumpT, phase:s.phase} };
+    return { pass: s.ball.owner===4 || s.players[4].jumpT < 2, detail:{owner:s.ball.owner, inHands:s.ball.inHands, gkJumpT:s.players[4].jumpT, phase:s.phase} };
   });
   await run('camera-relative-run', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play');
@@ -109,33 +109,49 @@ try{
   });
   await run('tackle-wins-possession', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
-    __STRIKER__.teleportPlayer(4,0,0,-Math.PI/2); __STRIKER__.giveBall(4);
+    // RAZ (5) carries, the human is the tackler 1.2 m away. Red mates are parked
+    // out of pass range so the carrier keeps the ball instead of passing it.
     __STRIKER__.teleportPlayer(0,-1.2,0,Math.PI/2);
-    __STRIKER__.setControls({moveX:1,moveZ:0,tackle:true});
-    __STRIKER__.simulate(0.25);
-    const s1 = __STRIKER__.stats();
-    const blocked = s1.players[4].shieldT>1 && s1.players[0].stamina<82; // instant shield blocks, tackle still costs a segment
+    __STRIKER__.teleportPlayer(5,0,0,-Math.PI/2); __STRIKER__.giveBall(5);
+    __STRIKER__.teleportPlayer(1,-64,0,0); __STRIKER__.teleportPlayer(2,-44,-30,0); __STRIKER__.teleportPlayer(3,-44,30,0);
+    __STRIKER__.teleportPlayer(4,60,-32,0); __STRIKER__.teleportPlayer(6,66,-30,0); __STRIKER__.teleportPlayer(7,62,30,0);
     __STRIKER__.setControls({moveX:0,moveZ:0});
-    __STRIKER__.simulate(2.1); // shield expires into cooldown (carrier cannot re-shield)
-    __STRIKER__.teleportPlayer(4, s1.players[0].x+1.5, s1.players[0].z, -Math.PI/2); __STRIKER__.giveBall(4);
-    __STRIKER__.setControls({moveX:1,moveZ:0,tackle:true});
+    __STRIKER__.simulate(0.05);
+    const s1 = __STRIKER__.stats(); // carrier pressed SPACE on its own (pressure dribble -> shield)
+    __STRIKER__.setControls({moveX:0,moveZ:0,tackle:true});
+    __STRIKER__.simulate(0.10);
+    const s2 = __STRIKER__.stats(); // SPEC 1 (revised): the slide RUNS THROUGH the dodge
+    __STRIKER__.setControls({moveX:0,moveZ:0,tackle:false});
+    __STRIKER__.simulate(2.0); // shield (1.2 s) over; the 2.0 s freeze keeps the carrier unshielded
+    // carrier back in front of the tackler, still inside his freeze: the tackle must land now
+    __STRIKER__.teleportPlayer(5, s2.players[0].x + 1.4, s2.players[0].z, -Math.PI/2); __STRIKER__.giveBall(5);
+    __STRIKER__.setControls({moveX:0,moveZ:0,tackle:true});
     __STRIKER__.simulate(0.3);
-    const s2 = __STRIKER__.stats();
-    return { pass: blocked && s2.players[0].stamina<82, detail:{carrierShield:+s1.players[4].shieldT.toFixed(2), p0Stam1:s1.players[0].stamina, p0Stam2:s2.players[0].stamina, owner:+s2.ball.owner} };
+    const s3 = __STRIKER__.stats();
+    // The dodge is invincibility, not a wall: the tackler slides straight
+    // through the shielded carrier - the slide starts (and costs a segment), the
+    // ball is NOT taken, and the carrier is not stunned.
+    return { pass: s1.players[5].shieldT>1 && s1.ball.owner===5
+        && s2.players[0].slide>0 && s2.players[0].stamina<=76 && s2.players[5].shieldT>0
+        && s2.ball.owner===5 && s2.players[5].stun===0
+        && s3.players[0].stamina<=76 && (s3.ball.owner===0 || s3.players[5].stun>0),
+      detail:{ carrierShield:+s1.players[5].shieldT.toFixed(2),
+        passThroughTackle:{ slide:s2.players[0].slide, stamina:s2.players[0].stamina, owner:s2.ball.owner, victimStun:s2.players[5].stun },
+        afterFreeze:{ stamina:s3.players[0].stamina, owner:s3.ball.owner, victimStun:s3.players[5].stun } } };
   });
     await run('gk-dive-save', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
-    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportPlayer(4,68.4,0,-Math.PI/2); // red keeper KOVAC
     __STRIKER__.teleportBall(64,1.2,2.6,14,2,0.5);
     __STRIKER__.simulate(0.55);
     const s = __STRIKER__.stats();
-    return { pass: s.ball.owner===3 || s.ball.vx < 0, detail:{owner:s.ball.owner, gkDiveT:s.players[3].diveT, ballVx:s.ball.vx, ballZ:s.ball.z} };
+    return { pass: s.ball.owner===4 || s.ball.vx < 0, detail:{owner:s.ball.owner, gkDiveT:s.players[4].diveT, ballVx:s.ball.vx, ballZ:s.ball.z} };
   });
   await run('gk-chip-central-save', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,-30,-15,0); __STRIKER__.teleportPlayer(1,-33,15,0); __STRIKER__.teleportPlayer(2,-28,-16,0);
-    __STRIKER__.teleportPlayer(4,18,-17,0); __STRIKER__.teleportPlayer(5,24,16,0);
-    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportPlayer(5,18,-17,0); __STRIKER__.teleportPlayer(6,24,16,0); __STRIKER__.teleportPlayer(7,28,-5,0);
+    __STRIKER__.teleportPlayer(4,68.4,0,-Math.PI/2); // red keeper KOVAC
     __STRIKER__.teleportBall(45,1.0,0,29,10.6,0);
     __STRIKER__.simulate(2.0);
     const s = __STRIKER__.stats();
@@ -144,8 +160,8 @@ try{
   await run('gk-chip-dive-save', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,-30,-15,0); __STRIKER__.teleportPlayer(1,-33,15,0); __STRIKER__.teleportPlayer(2,-28,-16,0);
-    __STRIKER__.teleportPlayer(4,18,-17,0); __STRIKER__.teleportPlayer(5,24,16,0);
-    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportPlayer(5,18,-17,0); __STRIKER__.teleportPlayer(6,24,16,0); __STRIKER__.teleportPlayer(7,28,-5,0);
+    __STRIKER__.teleportPlayer(4,68.4,0,-Math.PI/2); // red keeper KOVAC
     __STRIKER__.teleportBall(45,1.0,-2,27,10,5);
     __STRIKER__.simulate(2.2);
     const s = __STRIKER__.stats();
@@ -170,26 +186,38 @@ try{
   await run('dribble-shield-boost', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,-18,0,Math.PI/2); __STRIKER__.giveBall(0);
-    __STRIKER__.teleportPlayer(4,20,-16,0); __STRIKER__.teleportPlayer(5,24,16,0); __STRIKER__.teleportPlayer(2,-32,15,0);
-    // SPACE press: instant 2s shield, costs one segment (100 -> 75), no sprint during shield
+    __STRIKER__.teleportPlayer(1,-60,0,0); __STRIKER__.teleportPlayer(2,-32,15,0); __STRIKER__.teleportPlayer(3,-40,-25,0);
+    // reds parked deep so nobody tackles the carrier while he runs through the freeze window
+    __STRIKER__.teleportPlayer(4,68.4,0,-Math.PI/2); __STRIKER__.teleportPlayer(5,60,-32,0);
+    __STRIKER__.teleportPlayer(6,65,32,0); __STRIKER__.teleportPlayer(7,62,-30,0);
+    // SPACE press: 1.2 s shield (SPEC 1), costs exactly one bar (100 -> 75), sprint suppressed inside it
     __STRIKER__.setControls({moveX:1,moveZ:0,dribble:true,sprint:true});
     __STRIKER__.simulate(0.4);
-    const s1 = __STRIKER__.stats();
-    const p1 = s1.players[0];
+    const p1 = __STRIKER__.stats().players[0];
     __STRIKER__.setControls({moveX:1,moveZ:0,dribble:false,sprint:false});
-    __STRIKER__.simulate(1.9); // shield expires clean (nobody tackled) -> sprint boost window
-    const s2 = __STRIKER__.stats();
-    const p2 = s2.players[0];
-    // tackle also costs one segment
-    __STRIKER__.teleportPlayer(4, p2.x+2.2, p2.z, -Math.PI/2); __STRIKER__.giveBall(4);
+    __STRIKER__.simulate(1.3); // t=1.7: shield ended clean at 1.2 s -> 1.2 s sprint boost window
+    const p2 = __STRIKER__.stats().players[0];
+    // freeze: the key is dead for 2.0 s after the shield, even with a bar in the tank
+    __STRIKER__.simulate(0.95); // t=2.65: boost over and stamina back, but the freeze still runs
+    __STRIKER__.setControls({moveX:1,moveZ:0,dribble:true,sprint:false});
+    __STRIKER__.simulate(0.1);
+    const p3 = __STRIKER__.stats().players[0];
+    __STRIKER__.setControls({moveX:1,moveZ:0,dribble:false,sprint:false});
+    __STRIKER__.simulate(0.02);
+    // tackle also costs one bar (the parked keeper has no shield of his own)
+    __STRIKER__.teleportPlayer(4, p3.x+2.2, p3.z, -Math.PI/2); __STRIKER__.giveBall(4);
     __STRIKER__.setControls({moveX:1,moveZ:0,tackle:true});
     __STRIKER__.simulate(0.25);
-    const s3 = __STRIKER__.stats();
-    return { pass: p1.shieldT>1.4 && p1.stamina>70 && p1.stamina<80 && p1.speed<7.6 && p2.boostT>0.6 && p2.speed>10.4 && s3.players[0].stamina<=p2.stamina-20, detail:{shieldT:+p1.shieldT.toFixed(2), stamAfterShield:+p1.stamina.toFixed(0), speedInShield:+p1.speed.toFixed(1), boostT:+p2.boostT.toFixed(2), speedBoost:+p2.speed.toFixed(1), stamAfterTackle:+s3.players[0].stamina.toFixed(0)} };
+    const p4 = __STRIKER__.stats().players[0];
+    return { pass: p1.shieldT>0.6 && p1.shieldT<1.0 && p1.stamina>70 && p1.stamina<80 && p1.speed<7.6
+        && p2.boostT>0.5 && p2.speed>10.4
+        && p3.shieldT===0 && p3.stamina>=p2.stamina-2
+        && p4.stamina<=p3.stamina-20,
+      detail:{shieldT:+p1.shieldT.toFixed(2), stamAfterShield:+p1.stamina.toFixed(0), speedInShield:+p1.speed.toFixed(1), boostT:+p2.boostT.toFixed(2), speedBoost:+p2.speed.toFixed(1), shieldTInFreeze:p3.shieldT, stamInFreeze:+p3.stamina.toFixed(0), stamAfterTackle:+p4.stamina.toFixed(0)} };
   });
     await run('gk-hands-immune-throw', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
-    __STRIKER__.teleportPlayer(3,68.4,0,-Math.PI/2);
+    __STRIKER__.teleportPlayer(4,68.4,0,-Math.PI/2); // red keeper KOVAC
     __STRIKER__.teleportBall(62,1.6,0,16,2,0);
     __STRIKER__.simulate(0.85);
     const s1 = __STRIKER__.stats();
@@ -198,16 +226,36 @@ try{
     const s2 = __STRIKER__.stats();
     __STRIKER__.simulate(4.6);
     const s3 = __STRIKER__.stats();
-    return { pass: s1.ball.owner===3 && s1.ball.inHands && s2.ball.owner===3 && s3.ball.owner!==3, detail:{catchOwner:s1.ball.owner, inHands:s1.ball.inHands, ownerAfterChallenge:s2.ball.owner, ownerAfterDeadline:s3.ball.owner} };
+    return { pass: s1.ball.owner===4 && s1.ball.inHands && s2.ball.owner===4 && s3.ball.owner!==4, detail:{catchOwner:s1.ball.owner, inHands:s1.ball.inHands, ownerAfterChallenge:s2.ball.owner, ownerAfterDeadline:s3.ball.owner} };
   });
-  await run('human-pass-nearest', ()=>{
+  // RMB pass targets the team-mate the camera is looking at; if nobody is inside
+  // the look cone it falls back to the nearest one (SPEC: targeted passing).
+  await run('human-pass-to-aim', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
     __STRIKER__.teleportPlayer(0,0,0,Math.PI/2); __STRIKER__.giveBall(0);
-    __STRIKER__.teleportPlayer(2,6,0,0);
+    __STRIKER__.simulate(0.35);                       // let the camera settle
+    const aim = __STRIKER__.stats().aim;
+    __STRIKER__.teleportPlayer(2, aim.x*8.5, aim.z*8.5, 0);      // dead ahead
+    __STRIKER__.teleportPlayer(3, -aim.x*7.0, -aim.z*7.0, 0);    // behind, slightly nearer
     __STRIKER__.setControls({pass:true});
-    __STRIKER__.simulate(0.15);
+    __STRIKER__.simulate(0.12);
     const b = __STRIKER__.stats().ball;
-    return { pass: b.vx>8 || b.owner===2, detail:{vx:b.vx, vz:b.vz, owner:b.owner} };
+    const dot = (b.vx*aim.x + b.vz*aim.z) / (Math.hypot(b.vx,b.vz)||1);
+    return { pass: dot > 0.9, detail:{ dot:+dot.toFixed(2), vx:b.vx, vz:b.vz, aim } };
+  });
+  await run('human-pass-nearest-fallback', ()=>{
+    __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();
+    __STRIKER__.teleportPlayer(0,0,0,Math.PI/2); __STRIKER__.giveBall(0);
+    __STRIKER__.simulate(0.35);
+    const aim = __STRIKER__.stats().aim;
+    // nobody in the look cone: the only option sits behind you
+    __STRIKER__.teleportPlayer(2, -aim.x*6.0, -aim.z*6.0, 0);
+    __STRIKER__.teleportPlayer(3, 62, 30, 0);
+    __STRIKER__.setControls({pass:true});
+    __STRIKER__.simulate(0.12);
+    const b = __STRIKER__.stats().ball;
+    const dot = (b.vx*aim.x + b.vz*aim.z) / (Math.hypot(b.vx,b.vz)||1);
+    return { pass: dot < -0.9, detail:{ dot:+dot.toFixed(2), vx:b.vx, vz:b.vz, aim } };
   });
   await run('bot-pass-under-pressure', ()=>{
     __STRIKER__.reset(); __STRIKER__.setPhase('play'); __STRIKER__.setTime(285); __STRIKER__.clearControls();

@@ -1,0 +1,14 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 900, height: 600 } });
+p.on('pageerror', e => console.log('PAGEERROR:', String(e).slice(0, 200)));
+await p.goto('http://127.0.0.1:5173/?seed=2247&role=keeper', { waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 60000 });
+await p.evaluate(() => window.__STRIKER__.setPhase('play'));
+await p.waitForTimeout(400);
+const before = await p.evaluate(() => window.__STRIKER__.stats().players.map(q => ({ id: q.id, name: q.name, x: q.x, z: q.z })));
+await p.waitForTimeout(2200);
+const after = await p.evaluate(() => window.__STRIKER__.stats().players.map(q => ({ id: q.id, name: q.name, x: q.x, z: q.z })));
+const moved = before.map((q, i) => ({ id: q.id, name: q.name, moved: +Math.hypot(after[i].x - q.x, after[i].z - q.z).toFixed(2) }));
+console.log(JSON.stringify(moved));
+await b.close();
