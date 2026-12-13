@@ -126,6 +126,47 @@ export class Hud {
     this.h = Math.max(1, canvas.height || 1);
   }
 
+  /**
+   * Role chip rectangles in CSS pixels. Same numbers drawMenu lays out with, so
+   * a mouse click on "STRIKER" / "GOALKEEPER" hits exactly what is painted.
+   */
+  private rolePickerRects(s: number): { role: 'striker' | 'keeper'; x: number; y: number; w: number; h: number }[] {
+    const pw = Math.min(680 * s, this.w - 24 * s);
+    const ph = Math.min(478 * s, this.h - 24 * s);
+    const cx = this.w / 2;
+    const py = this.h * 0.5 - ph / 2;
+    const titleSize = Math.min(78 * s, pw * 0.155);
+    const w = 208 * s;
+    const h = 46 * s;
+    const gap = 18 * s;
+    const x0 = cx - (w * 2 + gap) / 2;
+    const y = py + titleSize + 228 * s;
+    return [
+      { role: 'striker', x: x0, y, w, h },
+      { role: 'keeper', x: x0 + w + gap, y, w, h },
+    ];
+  }
+
+  /** Which role chip is under this CSS-space point (or null). */
+  hitRole(cssX: number, cssY: number): 'striker' | 'keeper' | null {
+    for (const r of this.rolePickerRects(this.scale)) {
+      if (cssX >= r.x && cssX <= r.x + r.w && cssY >= r.y && cssY <= r.y + r.h) return r.role;
+    }
+    return null;
+  }
+
+  /** The big PLAY plate (main.ts already starts a match on any canvas click). */
+  hitPlay(cssX: number, cssY: number): boolean {
+    const s = this.scale;
+    const pw = Math.min(680 * s, this.w - 24 * s);
+    const ph = Math.min(478 * s, this.h - 24 * s);
+    const cx = this.w / 2;
+    const py = this.h * 0.5 - ph / 2;
+    const btnW = 210 * s, btnH = 42 * s;
+    const x = cx - btnW / 2, y = py + ph - 100 * s;
+    return cssX >= x && cssX <= x + btnW && cssY >= y && cssY <= y + btnH;
+  }
+
   resize(w: number, h: number, dpr: number): void {
     this.w = Math.max(1, w);
     this.h = Math.max(1, h);
@@ -1056,7 +1097,8 @@ export class Hud {
 
     // Role picker: main.ts owns the 1/2 keys and calls setHuman(); the HUD only
     // reads HUMAN.role back and paints the active chip gold.
-    this.drawRolePicker(cx, py + titleSize + 228 * s, 208 * s, 46 * s, s, t);
+    const roleGeom = this.rolePickerRects(s);
+    this.drawRolePicker(cx, roleGeom[0]!.y, 208 * s, 46 * s, s, t);
 
     const btnW = 210 * s, btnH = 42 * s, btnX = cx - btnW / 2, btnY = py + ph - 100 * s;
     this.plate(btnX, btnY, btnW, btnH, s, GOLD, INK);

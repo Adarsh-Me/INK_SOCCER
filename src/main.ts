@@ -298,6 +298,16 @@ function fireAbility(a: AbilityAction): void {
 // Clicking/tapping a chip fires it. Guarded by pointer lock: while the mouse is
 // captured the cursor is hidden, so there is nothing to aim at.
 window.addEventListener('pointerdown', (e)=>{
+  // Menu: the role chips are clickable too, not just the 1 / 2 keys.
+  if(match.phase==='menu'){
+    const r0 = hudCanvas.getBoundingClientRect();
+    const role = hud.hitRole(e.clientX - r0.left, e.clientY - r0.top);
+    if(role){
+      e.preventDefault(); e.stopPropagation();
+      audio.unlock(); chooseRole(role); startMatch();
+    }
+    return;
+  }
   if(match.phase!=='play' && match.phase!=='countdown') return;
   if(document.pointerLockElement) return;
   const r = hudCanvas.getBoundingClientRect();
@@ -307,6 +317,19 @@ window.addEventListener('pointerdown', (e)=>{
   fireAbility(act);
 }, true);
 input.onPauseToggle = ()=>{ if(match.phase==='play' || match.phase==='countdown'){ match.paused = !match.paused; } };
+
+// Pointer cursor over the menu's clickable chips (they are canvas-drawn, so the
+// browser has no idea they are buttons).
+window.addEventListener('mousemove', (e)=>{
+  if(document.pointerLockElement) return;
+  let hot = false;
+  if(match.phase==='menu'){
+    const r = hudCanvas.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    hot = !!hud.hitRole(x, y) || hud.hitPlay(x, y);
+  }
+  document.body.style.cursor = hot ? 'pointer' : '';
+});
 bindTouchControls(input, { onCamera: ()=>rig2.toggleMode(), onPause: ()=>{ if(match.phase==='play'||match.phase==='countdown') match.paused=!match.paused; } });
 // SINGLE pointer-lock mouse listener: delta -> yaw/pitch only. No dt scaling, no accumulation elsewhere.
 window.addEventListener('mousemove', (e: MouseEvent)=>{
