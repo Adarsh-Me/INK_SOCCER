@@ -184,7 +184,9 @@ export class Hud {
     if (st.phase === 'play' || st.phase === 'countdown' || st.phase === 'goal') {
       this.drawBottomLeft(st, s);
       this.drawStaminaCharge(st, s, tEff);
-      this.drawAbilityColumn(st, s, tEff);
+    // On touch the actions live in the on-screen buttons, and this column would
+    // sit underneath them (they overlap at phone widths) — so it is desktop-only.
+    if (!st.touch) this.drawAbilityColumn(st, s, tEff);
       this.drawMinimap(st, s, tEff);
       if (marks && marks.length > 0) this.drawMarkers(marks, s, tEff);
       if ((st.phase === 'play' || st.phase === 'countdown') && !st.touch) this.drawReticle(st, s, tEff);
@@ -522,7 +524,17 @@ export class Hud {
         'RMB Pass · Q Flick · F Lob',
         'E Tackle · R Request · Mouse: look/zoom',
       ];
-    const pw = 256 * s;
+    // Width comes from the widest line, not a constant: at small viewports the
+    // fixed 256 px plate let the last line ("... Mouse: look/zoom") run past the
+    // plate and off the screen.
+    const lineSize = 12 * s;
+    const g2 = this.g;
+    g2.save();
+    g2.font = '600 ' + Math.max(1, Math.round(lineSize)) + 'px ' + FONT;
+    let textW = 0;
+    for (const line of lines) textW = Math.max(textW, g2.measureText(line).width);
+    g2.restore();
+    const pw = Math.min(this.w - 32 * s, Math.max(200 * s, textW + 30 * s));
     const ph = (36 + lines.length * 18) * s;
     const x = this.w - pw - 16 * s;
     const y = (MAP_H + 34) * s;
@@ -587,6 +599,9 @@ export class Hud {
       : ['shoot', 'pass', 'lob', 'flick', 'jump', 'tackle', 'dodge', 'sprint'];
     return actions.map((action, i) => ({ action, x, y: y0 + i * (h + gap), w, h, skew }));
   }
+
+  /** Test hook: the chips as drawn right now (CSS px). */
+  debugAbilityRects(){ return this.abilityRects(this.scale); }
 
   /** Which on-screen ability chip is under this CSS-space point (or null). */
   hitAbility(cssX: number, cssY: number): AbilityAction | null {

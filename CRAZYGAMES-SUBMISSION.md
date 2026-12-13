@@ -15,7 +15,7 @@ source; claims that could not be confirmed are listed as such.
 | Will it be selected? | **Not automatically.** There is a hand QA pass, then a *Basic Launch* scored on 4 metrics. The bottleneck is content depth and cover CTR, not code. |
 | Biggest risk | Playtime: the published bar is **10+ minutes average**, and one 3v3 arcade match is ~5 min. |
 | Second biggest risk | Cover CTR (now a scored metric) — football covers can win here (see §6). |
-| What is left before submitting | 3 covers + 2 preview videos, a tournament/season mode, and a 144 Hz + 907×510 pass. (§7) |
+| What is left before submitting | A tournament/season mode (playtime), a real 144 Hz display pass, and the portal preview run. Covers and both preview videos are done. |
 
 ---
 
@@ -82,7 +82,8 @@ Full Launch is slow: one studio reported **"more than two months of back and for
 | ≤ 20 s (ideally < 10 s) to gameplay | technical requirements | ✅ **1.6 s to ready** |
 | Relative paths only | technical requirements | ✅ vite emits `/assets/...` under the site root |
 | Progress save via Data module (Full Launch) | account integration | ⚠️ mute + onboarding flag are stored via `SDK.data`; an arcade match has no real progress to save |
-| Covers: 1920×1080, 800×1200, 800×800 + 2 preview videos | requirements/game-covers | ❌ **not made yet** ← required before submitting |
+| Covers: 1920×1080, 800×1200, 800×800 | requirements/game-covers | ✅ covers/ |
+| Preview videos 1080p 16:9 + 1080p 2:3, 15-20 s, silent | requirements/game-covers | ✅ `videos/` (16.2 s / 15.9 s) |
 | Onboarding inside gameplay, skippable, ≤ 1 click to play | requirements/gameplay | ✅ first-run hint bar (any key/click or 7 s dismisses) |
 
 ### Ads policy — the trap to avoid
@@ -186,11 +187,25 @@ static cover frame.
 ## 7. Remaining work before submitting
 
 Must do:
-1. **Covers** — 1920×1080, 800×1200, 800×800. Only "INK STRIKER" as text.
-2. **Preview video** — 15–20 s of a goal sequence (ink trail, net ripple, cel shading), landscape +
-   portrait, silent.
+1. ~~**Covers**~~ — done: `covers/cover-1920x1080.png`, `cover-800x1200.png`, `cover-800x800.png`.
+2. ~~**Preview video**~~ — done: `videos/ink-striker-preview-landscape.mp4` (16.2 s) and
+   `videos/ink-striker-preview-portrait.mp4` (15.9 s); silent H.264, cover frame first.
 3. **Portal preview run** — upload to `crazygames.com/preview` (QA environment) and play a full match
    at 907×510, 1216×684 and 1366×768 before submitting.
+
+### Visual QA pass (done, 2026-12-14)
+
+Checked menu + gameplay + keeper + goal + touch at 800×450, 821×462, 907×510, 1080×607, 1280×720 and
+1920×1080, plus a 60 s simulated match sampling for NaN positions, out-of-pitch players and a dead ball.
+Three real bugs were found and fixed:
+
+| Bug | Effect | Fix |
+|---|---|---|
+| Controls plate had a fixed 256 px width | Last line ("… Mouse: look/zoom") ran past the plate and off-screen at ≤ 907 px wide | Width is measured from the widest line (`hud.ts`) |
+| Touch buttons drew over the ability column | KICK/SPRINT buttons covered SHOOT/PASS/LOB chips on phones | Column is desktop-only (`if (!st.touch)`) |
+| `'maxTouchPoints' in navigator` is true on desktop Chrome | Touch UI could appear on a desktop without the portal | Compare `> 0`; portal `systemInfo` still wins when present |
+
+Also: the first-run hint now says the touch controls on touch devices instead of WASD/mouse.
 
 Strongly recommended (selection odds):
 4. **Season mode** (3–5 matches) + unlocks + saved progress → pushes average playtime toward 10 min.

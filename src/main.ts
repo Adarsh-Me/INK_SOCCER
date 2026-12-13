@@ -382,6 +382,10 @@ function showOnboardingOnce(): void {
   saveValue('ink.onboarded', '1');
   const el = document.getElementById('onboard');
   if(!el) return;
+  // Say the right controls for the device: a phone player has no mouse or WASD.
+  el.innerHTML = document.body.classList.contains('touch')
+    ? '<b>STICK</b> move &nbsp;·&nbsp; <b>DRAG</b> look &nbsp;·&nbsp; <b>KICK</b> shoot &nbsp;·&nbsp; <b>FLICK</b> pass<small>TAP TO START</small>'
+    : '<b>W A S D</b> move &nbsp;·&nbsp; <b>MOUSE</b> aim &nbsp;·&nbsp; <b>LMB</b> shoot &nbsp;·&nbsp; <b>RMB</b> pass &nbsp;·&nbsp; <b>SHIFT</b> sprint<small>TAP OR PRESS ANY KEY TO START</small>';
   el.classList.remove('hidden');
   onboardTimer = window.setTimeout(hideOnboarding, 7000);
 }
@@ -869,6 +873,7 @@ function stats(){
   stunPlayer(id:number){ players[id].stunTimer = 2; },
     /** Test hook: give a player the dodge shield for sec seconds. */
     shieldPlayer(id:number, sec=1.2){ players[id].shieldT = sec; },
+    abilityRects: ()=> hud.debugAbilityRects(),
   teleportPlayer(id:number,x:number,z:number,heading:number){ const p=players[id]; p.pos.set(x,0,z); p.prevPos.copy(p.pos); p.vel.set(0,0,0); p.speed=0; p.heading=heading; },
   giveBall(id:number){ ball.ownerId=id; ball.lastTouchId=id; const p=players[id]; ball.pos.set(p.pos.x + Math.sin(p.heading)*0.9, CONFIG.ball.radius, p.pos.z + Math.cos(p.heading)*0.9); },
 };

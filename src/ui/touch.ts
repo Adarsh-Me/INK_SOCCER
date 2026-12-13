@@ -24,7 +24,9 @@ export function applyTouchClass(): boolean {
     typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
   const isTouch = portalDevice
     ? portalDevice !== 'desktop'
-    : 'ontouchstart' in window || 'maxTouchPoints' in navigator || coarse;
+    // NB: the property `maxTouchPoints` exists on desktop Chrome too (value 0),
+    // so it must be compared, not tested for presence.
+    : 'ontouchstart' in window || navigator.maxTouchPoints > 0 || coarse;
   document.body.classList.toggle('touch', isTouch);
   return isTouch;
 }
