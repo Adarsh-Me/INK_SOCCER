@@ -175,15 +175,15 @@
 }
 .im-screen.active { display: flex; }
 
-/* Home sits right of centre so the live pitch and the players stay visible. */
-.im-screen[data-screen="home"],
-.im-screen[data-screen="kit"] {
+/* Every screen sits right of centre: the live pitch (and, on home/kit, the
+   character the camera is framing) owns the left half. One consistent
+   side-panel grammar across the whole menu. */
+.im-screen {
   justify-content: flex-end;
   padding-right: 7%;
 }
 @media (max-width: 900px) {
-  .im-screen[data-screen="home"],
-  .im-screen[data-screen="kit"] { justify-content: center; padding-right: 0; }
+  .im-screen { justify-content: center; padding-right: 0; }
 }
 
 /* ---- the card ----------------------------------------------------------- */
@@ -387,6 +387,11 @@
   color: #fff;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
 }
+/* Compact variant: a three-up row instead of a 2x2 grid, so a stats card with
+   a match list still fits the stage. */
+.im-grid.c3 .im-stat { padding: 5px 4px 7px; border-width: 3px; border-radius: 12px; }
+.im-grid.c3 .im-stat .k { font-size: 9px; letter-spacing: 0.1em; }
+.im-grid.c3 .im-stat .v { font-size: 17px; }
 
 /* ---- equipment slots --------------------------------------------------- */
 .im-slots {
@@ -716,6 +721,69 @@
 }
 
 /* ---- scorecard ---------------------------------------------------------- */
+.im-rate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 4px 0 12px;
+}
+.im-rate .ring {
+  position: relative;
+  width: 86px; height: 86px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  background: conic-gradient(var(--green) calc(var(--p, 0) * 1%), rgba(27, 18, 48, 0.14) 0);
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28), 0 5px 0 rgba(27, 18, 48, 0.4);
+}
+.im-rate .ring > span {
+  width: 60px; height: 60px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: linear-gradient(180deg, var(--paper-hi), var(--paper-lo));
+  font-size: 22px; font-weight: 800;
+  color: var(--ink);
+}
+.im-rate .legend { text-align: left; }
+.im-rate .legend b {
+  display: block;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.im-rate .legend em {
+  display: block;
+  font-style: normal;
+  font-size: 15px; font-weight: 800;
+  margin-top: 2px;
+}
+
+.im-wdl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin: 6px 0 2px;
+}
+.im-wdl > div {
+  border: 4px solid var(--ink);
+  border-radius: 13px;
+  padding: 6px 4px 7px;
+  text-align: center;
+  font-size: 18px; font-weight: 800;
+  box-shadow: 0 4px 0 rgba(27, 18, 48, 0.42), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.im-wdl .w { background: linear-gradient(180deg, #9cf5a6, var(--green)); color: #06320f; }
+.im-wdl .d { background: linear-gradient(180deg, #e6dff4, #bdb2d6); color: var(--ink); }
+.im-wdl .l { background: linear-gradient(180deg, #ff9a9a, var(--red)); color: #fff; }
+.im-wdl small {
+  display: block;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
+  opacity: 0.82;
+}
+
 .im-score {
   width: min(560px, 94vw);
   text-align: center;

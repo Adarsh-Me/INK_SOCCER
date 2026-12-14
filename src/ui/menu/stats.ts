@@ -6,7 +6,8 @@
 import type { MatchRecord, MenuActions, MenuModel, Screen } from './types';
 import { el } from './types';
 
-const HISTORY_CAP = 8;
+/** Three rows keeps the card inside the stage on a 720p screen with data. */
+const HISTORY_CAP = 3;
 
 const MONTHS = [
   'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
@@ -55,6 +56,12 @@ function statBox(label: string, value: string): HTMLDivElement {
   return box;
 }
 
+/** Goal difference reads as +3 / -1 / 0, never as a bare sign. */
+function formatDiff(diff: number): string {
+  if (diff > 0) return `+${diff}`;
+  return String(diff);
+}
+
 export function createStatsScreen(actions: MenuActions): Screen {
   const root = el('div', 'im-card');
   let model: MenuModel | null = null;
@@ -74,25 +81,44 @@ export function createStatsScreen(actions: MenuActions): Screen {
 
     root.appendChild(el('div', 'im-card-title', 'CAREER'));
 
+    // ---- win rate ---------------------------------------------------------
+    // The one number a player actually cares about, so it gets the ring rather
+    // than another dark box.
+    const rate = m.totals.played > 0 ? Math.round((m.totals.wins / m.totals.played) * 100) : 0;
+    const rateRow = el('div', 'im-rate');
+    const ring = el('div', 'ring');
+    ring.style.setProperty('--p', String(rate));
+    ring.appendChild(el('span', undefined, `${rate}%`));
+    const legend = el('div', 'legend');
+    legend.append(
+      el('b', undefined, 'WIN RATE'),
+      el('em', undefined, `${m.totals.wins} W \u00b7 ${m.totals.draws} D \u00b7 ${m.totals.losses} L`),
+    );
+    rateRow.append(ring, legend);
+    root.appendChild(rateRow);
+
     // ---- lifetime totals --------------------------------------------------
-    const totals = el('div', 'im-stats');
+    const totals = el('div', 'im-grid c3');
     totals.append(
       statBox('MATCHES', String(m.totals.played)),
-      statBox('WINS', String(m.totals.wins)),
-      statBox('GOALS FOR', String(m.totals.goalsFor)),
-      statBox('GOALS AGAINST', String(m.totals.goalsAgainst)),
+      statBox('GOALS', `${m.totals.goalsFor}\u2013${m.totals.goalsAgainst}`),
+      statBox('GOAL DIFF', formatDiff(m.totals.goalsFor - m.totals.goalsAgainst)),
     );
     root.appendChild(totals);
 
     // ---- record -----------------------------------------------------------
     const record = el('div', 'im-section');
     record.appendChild(el('h3', undefined, 'RECORD'));
-    const recordGrid = el('div', 'im-grid c3');
-    recordGrid.append(
-      statBox('WIN', String(m.totals.wins)),
-      statBox('DRAW', String(m.totals.draws)),
-      statBox('LOSS', String(m.totals.losses)),
-    );
+    const recordGrid = el('div', 'im-wdl');
+    for (const [cls, label, value] of [
+      ['w', 'WIN', String(m.totals.wins)],
+      ['d', 'DRAW', String(m.totals.draws)],
+      ['l', 'LOSS', String(m.totals.losses)],
+    ] as const) {
+      const box = el('div', cls, value);
+      box.appendChild(el('small', undefined, label));
+      recordGrid.appendChild(box);
+    }
     record.appendChild(recordGrid);
     root.appendChild(record);
 
@@ -105,11 +131,11 @@ export function createStatsScreen(actions: MenuActions): Screen {
     } else {
       for (const match of matches) {
         const row = el('div', 'im-row');
-        row.append(
-          el('div', DOT_CLASS[match.result], match.result),
-          el('div', 'im-pill', `${match.blue} \u2013 ${match.red}`),
-          dateLabel(match.date),
-        );
+        row.style.margin = '4px 0';
+        const score = el('div', 'im-pill', `${match.blue} \u2013 ${match.red}`);
+        score.style.padding = '5px 10px';
+        score.style.fontSize = '14px';
+        row.append(el('div', DOT_CLASS[match.result], match.result), score, dateLabel(match.date));
         recent.appendChild(row);
       }
     }
