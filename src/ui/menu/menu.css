@@ -1,0 +1,673 @@
+/* ============================================================================
+   INK STRIKER — DOM menu design system
+   Reference grammar: cream card, thick ink border, gold reserved for the one
+   active/valuable thing, one big green CTA. Palette comes from the game
+   (src/render/palette.ts) so the menu and the pitch agree.
+   ========================================================================= */
+
+#menu-root {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  display: none;
+  pointer-events: none;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#menu-root.open { display: block; }
+#menu-root * { box-sizing: border-box; }
+
+/* ---- tokens ------------------------------------------------------------- */
+.im {
+  --ink: #17102b;
+  --ink-soft: #2f2540;
+  --paper: #f6ecd7;
+  --paper-dim: #e6d9bd;
+  --gold: #ffd43b;
+  --gold-deep: #e0a800;
+  --green: #3ddc68;
+  --green-deep: #22a34a;
+  --red: #e03131;
+  --violet: #4a3f6b;
+  --dim: #b9aed6;
+  --border: 5px;
+  --radius: 18px;
+  --shadow: 0 14px 34px rgba(8, 4, 20, 0.55);
+}
+
+/* ---- scrim: the live 3D pitch stays visible behind the menu ------------- */
+.im-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(10, 6, 24, 0) 0%, rgba(10, 6, 24, 0.34) 80%),
+    linear-gradient(to bottom, rgba(10, 6, 24, 0.26), rgba(10, 6, 24, 0.06) 42%, rgba(10, 6, 24, 0.3));
+}
+
+/* ---- layout ------------------------------------------------------------- */
+.im-shell {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 14px 16px 12px;
+  pointer-events: none;
+}
+.im-shell > * { pointer-events: auto; }
+
+/* ---- top bar ------------------------------------------------------------ */
+.im-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.im-level {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: var(--border) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 19px; font-weight: 900;
+  box-shadow: var(--shadow);
+}
+.im-xp {
+  min-width: 150px;
+  border: var(--border) solid var(--ink);
+  border-radius: 999px;
+  background: rgba(23, 16, 43, 0.86);
+  padding: 5px 12px 6px;
+  box-shadow: var(--shadow);
+}
+.im-xp-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.im-xp-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.im-xp-label {
+  margin-top: 3px;
+  color: var(--paper);
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em;
+  text-align: center;
+}
+.im-spacer { flex: 1; }
+.im-coins {
+  display: flex; align-items: center; gap: 7px;
+  border: var(--border) solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 14px 6px 8px;
+  font-size: 15px; font-weight: 900; letter-spacing: 0.04em;
+  box-shadow: var(--shadow);
+}
+.im-coins .dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: radial-gradient(circle at 35% 30%, #fff6c9, var(--gold) 55%, var(--gold-deep));
+}
+
+/* ---- stage: whatever screen is open ------------------------------------ */
+.im-stage {
+  position: relative;
+  display: grid;
+  /* A definite row is required, otherwise .im-screen's height:100% resolves
+     against an auto track and tall cards overflow short viewports. */
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  min-height: 0;
+}
+.im-screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+}
+.im-screen.active { display: flex; }
+
+/* Home: the card sits right of centre so the live pitch (and the players on
+   it) stay visible on the left, exactly like the reference battle screen. */
+.im-screen[data-screen="home"] {
+  justify-content: flex-end;
+  padding-right: 7%;
+}
+@media (max-width: 860px) {
+  .im-screen[data-screen="home"] { justify-content: center; padding-right: 0; }
+}
+
+/* ---- the card ---------------------------------------------------------- */
+.im-card {
+  position: relative;
+  width: min(430px, 92vw);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--paper);
+  border: 6px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 18px 20px 20px;
+  color: var(--ink);
+  animation: im-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.im-card::-webkit-scrollbar { width: 8px; }
+.im-card::-webkit-scrollbar-thumb { background: rgba(23,16,43,0.25); border-radius: 99px; }
+
+@keyframes im-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes im-slide-in {
+  from { opacity: 0; transform: translateX(-28px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes im-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.045); }
+}
+
+/* ---- logo type --------------------------------------------------------- */
+.im-logo {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 10px;
+  transform: rotate(-1.2deg);
+}
+.im-logo .w1,
+.im-logo .w2,
+.im-logo .w3 {
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--ink);
+}
+.im-logo .w1 { font-size: 40px; color: var(--paper-dim); }
+.im-logo .w2 { font-size: 19px; color: #ffffff; -webkit-text-stroke-width: 5px; }
+.im-logo .w3 { font-size: 40px; color: var(--gold); }
+
+.im-card-title {
+  text-align: center;
+  font-size: 17px; font-weight: 900; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.im-card-sub {
+  text-align: center;
+  font-size: 12px; font-weight: 700; line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 2px 0 12px;
+}
+
+/* ---- rows / pills / buttons ------------------------------------------- */
+.im-row {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 0;
+}
+.im-arrow {
+  flex: 0 0 auto;
+  width: 42px; height: 40px;
+  display: grid; place-items: center;
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 16px; font-weight: 900;
+  cursor: pointer;
+  transition: transform 90ms ease, background 120ms ease;
+}
+.im-arrow:hover { background: var(--paper-dim); }
+.im-arrow:active { transform: scale(0.94); }
+.im-arrow:disabled { opacity: 0.35; cursor: default; }
+
+.im-pill {
+  flex: 1;
+  min-width: 0;
+  border: 4px solid #2f6b34;
+  border-radius: 12px;
+  background: #a8dd8f;
+  color: #17331b;
+  padding: 9px 12px;
+  font-size: 15px; font-weight: 900; letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.im-pill.gold { background: var(--gold); border-color: #7a5a00; color: #3a2a00; }
+
+/* ---- progress dots ----------------------------------------------------- */
+.im-dots {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  justify-content: center;
+  margin: 10px 0 6px;
+}
+.im-dot {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #d8f0c8;
+  color: var(--ink);
+  font-size: 11px; font-weight: 900;
+}
+.im-dot.w { background: var(--green); color: #06300f; }
+.im-dot.l { background: var(--red); color: #fff; }
+.im-dot.d { background: #cfc7e0; color: var(--ink); }
+.im-dot.now {
+  background: #ff9a3c;
+  box-shadow: 0 0 0 3px rgba(255, 154, 60, 0.4);
+  animation: im-pulse 1.6s ease-in-out infinite;
+}
+
+/* ---- stat boxes -------------------------------------------------------- */
+.im-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.im-stat {
+  background: var(--ink);
+  border-radius: 14px;
+  padding: 9px 8px 10px;
+  text-align: center;
+  color: var(--paper);
+}
+.im-stat .k {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d9cdf0;
+}
+.im-stat .ico { font-size: 19px; line-height: 1.25; }
+.im-stat .v {
+  font-size: 21px; font-weight: 900; letter-spacing: 0.02em;
+}
+
+/* ---- equipment slots --------------------------------------------------- */
+.im-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.im-slot {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 52px;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  background: #ffffff;
+  /* buttons do not inherit colour: without this they render in the UA's
+     ButtonText colour, which is white under color-scheme: dark */
+  color: var(--ink);
+  font: inherit;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 90ms ease;
+}
+.im-slot:hover { transform: translateY(-1px); }
+.im-slot:active { transform: scale(0.985); }
+.im-slot.empty {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+.im-slot .badge {
+  flex: 0 0 auto;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 11px; font-weight: 900;
+}
+.im-slot .swatch {
+  flex: 0 0 auto;
+  width: 26px; height: 26px;
+  border-radius: 7px;
+  border: 2.5px solid var(--ink);
+}
+.im-slot .txt { min-width: 0; }
+.im-slot .txt b {
+  display: block;
+  font-size: 11.5px; font-weight: 900; line-height: 1.2;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.im-slot .txt i {
+  display: block;
+  font-style: normal;
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+/* ---- the one big CTA --------------------------------------------------- */
+.im-cta {
+  display: block;
+  width: 100%;
+  border: 5px solid var(--ink);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #6fe07a, var(--green) 55%, var(--green-deep));
+  color: #06300f;
+  padding: 13px 10px;
+  font-size: 26px; font-weight: 900; letter-spacing: 0.18em;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.im-cta:hover { filter: brightness(1.05); }
+.im-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.im-cta.ghost {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  border-width: 4px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  padding: 9px 10px;
+}
+
+/* ---- tab bar ----------------------------------------------------------- */
+.im-tabs {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+.im-tab {
+  min-width: 84px;
+  border: 4px solid var(--ink);
+  border-radius: 14px 14px 10px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 7px 10px 6px;
+  font-size: 11px; font-weight: 900; letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 120ms ease, background 120ms ease;
+  box-shadow: 0 4px 0 rgba(23, 16, 43, 0.55);
+}
+.im-tab .ico { display: block; font-size: 16px; line-height: 1.1; }
+.im-tab:hover { transform: translateY(-2px); }
+.im-tab.active {
+  background: var(--gold);
+  transform: translateY(-5px) scale(1.04);
+  box-shadow: 0 7px 0 rgba(23, 16, 43, 0.6);
+}
+
+/* ---- generic list / rows for kit + settings ---------------------------- */
+.im-section {
+  margin: 12px 0;
+}
+.im-section h3 {
+  font-size: 11px; font-weight: 900; letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 7px;
+  color: var(--ink-soft);
+}
+.im-grid {
+  display: grid;
+  gap: 8px;
+}
+.im-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+.im-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+.im-grid.c6 { grid-template-columns: repeat(6, 1fr); }
+
+.im-swatch-btn {
+  position: relative;
+  /* Slightly wider than tall: 24 swatches in 4 rows otherwise push the kit
+     card past the stage on a 720p screen. */
+  aspect-ratio: 1.18;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 90ms ease;
+}
+.im-swatch-btn:hover { transform: scale(1.07); }
+.im-swatch-btn.sel {
+  box-shadow: 0 0 0 3px var(--gold), 0 0 0 6px var(--ink);
+}
+
+.im-opt {
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 8px 6px;
+  font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 90ms ease, background 120ms ease;
+}
+.im-opt:hover { transform: translateY(-1px); }
+.im-opt.sel { background: var(--gold); }
+.im-opt:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+.im-kit-tile {
+  position: relative;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  padding: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 90ms ease;
+}
+.im-kit-tile:hover { transform: translateY(-2px); }
+.im-kit-tile.sel { background: var(--gold); }
+.im-kit-tile.locked { opacity: 0.55; cursor: default; }
+.im-kit-tile .stripes {
+  height: 26px;
+  border-radius: 8px;
+  border: 2.5px solid var(--ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.im-kit-tile .stripes span { display: block; flex: 1; }
+.im-kit-tile .nm {
+  margin-top: 5px;
+  font-size: 10px; font-weight: 900; letter-spacing: 0.06em;
+}
+.im-kit-tile .lk {
+  font-size: 9px; font-weight: 800; letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* ---- slider ------------------------------------------------------------ */
+.im-slider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 7px 0;
+}
+.im-slider label {
+  flex: 0 0 74px;
+  font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.im-slider input[type="range"] {
+  flex: 1;
+  accent-color: var(--gold-deep);
+  height: 18px;
+}
+.im-slider .val {
+  flex: 0 0 34px;
+  text-align: right;
+  font-size: 11px; font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- toggle ------------------------------------------------------------ */
+.im-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 12px; font-weight: 900; letter-spacing: 0.06em;
+}
+.im-switch {
+  width: 46px; height: 26px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #cfc7e0;
+  position: relative;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.im-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.im-switch.on { background: var(--green); }
+.im-switch.on::after { transform: translateX(20px); }
+
+/* ---- toast ------------------------------------------------------------- */
+.im-toast {
+  position: absolute;
+  left: 50%; bottom: 84px;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--gold);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 12px; font-weight: 900; letter-spacing: 0.1em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+  z-index: 5;
+}
+.im-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- big animated banner text (reference's "NEW: CUSTOMIZE!") ---------- */
+.im-banner {
+  position: absolute;
+  left: 22px; bottom: 78px;
+  font-size: 34px; font-weight: 900; letter-spacing: 0.02em;
+  color: #ffffff;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 var(--ink);
+  animation: im-slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.im-banner em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+/* ---- scorecard (post-match) ------------------------------------------- */
+.im-score {
+  width: min(560px, 94vw);
+  text-align: center;
+}
+.im-score .ft {
+  font-size: 13px; font-weight: 900; letter-spacing: 0.4em;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.im-score .line {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin: 4px 0 12px;
+}
+.im-score .team {
+  flex: 1;
+  font-size: 13px; font-weight: 900; letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.im-score .team.blue { color: #2b6fe9; text-align: right; }
+.im-score .team.red { color: #e03131; text-align: left; }
+.im-score .score {
+  font-size: 46px; font-weight: 900; letter-spacing: 0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.im-score .verdict {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 16px;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  font-size: 13px; font-weight: 900; letter-spacing: 0.2em;
+}
+.im-score .verdict.w { background: var(--green); color: #06300f; }
+.im-score .verdict.l { background: var(--red); color: #fff; }
+.im-score .verdict.d { background: #cfc7e0; color: var(--ink); }
+.im-score .bars { margin: 10px 0 14px; }
+.im-score .bar-row {
+  display: flex; align-items: center; gap: 8px;
+  margin: 5px 0;
+  font-size: 10.5px; font-weight: 900; letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.im-score .bar-row .lbl { flex: 0 0 86px; text-align: right; }
+.im-score .bar-row .val { flex: 0 0 52px; text-align: left; font-variant-numeric: tabular-nums; }
+.im-score .bar {
+  flex: 1;
+  height: 12px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+}
+.im-score .bar i { display: block; height: 100%; transition: width 520ms cubic-bezier(0.22,1,0.36,1); }
+.im-score .bar i.blue { background: #2b6fe9; }
+.im-score .bar i.red { background: #e03131; }
+.im-score .acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+/* A 26px CTA does not fit two to a row: "NEXT MATCH" would wrap. */
+.im-score .acts .im-cta {
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  padding: 12px 8px;
+}
+/* A single-action card should not leave an empty cell beside the button. */
+.im-score .acts > :only-child { grid-column: 1 / -1; }
+
+/* ---- responsive: phones ------------------------------------------------- */
+@media (max-width: 640px), (max-height: 560px) {
+  .im-shell { padding: 8px 8px 6px; }
+  .im-level { width: 34px; height: 34px; font-size: 15px; border-width: 4px; }
+  .im-xp { min-width: 96px; padding: 3px 8px 4px; }
+  .im-xp-label { font-size: 8px; }
+  .im-coins { font-size: 12px; padding: 4px 10px 4px 6px; }
+  .im-coins .dot { width: 15px; height: 15px; }
+  .im-card { width: min(380px, 96vw); padding: 12px 13px 14px; border-width: 5px; }
+  .im-logo .w1, .im-logo .w3 { font-size: 29px; -webkit-text-stroke-width: 5px; }
+  .im-logo .w2 { font-size: 14px; }
+  .im-cta { font-size: 20px; padding: 10px; border-width: 4px; }
+  .im-tabs { gap: 5px; }
+  .im-tab { min-width: 62px; font-size: 9px; padding: 5px 6px 4px; border-width: 3px; }
+  .im-tab .ico { font-size: 13px; }
+  .im-banner { font-size: 22px; bottom: 62px; left: 10px; -webkit-text-stroke-width: 5px; }
+  .im-stat .v { font-size: 17px; }
+  .im-dot { width: 21px; height: 21px; font-size: 9px; }
+}

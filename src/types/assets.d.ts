@@ -11,3 +11,7 @@ declare module '*.m4a' {
   const src: string;
   export default src;
 }
+declare module '*.css' {
+  const src: string;
+  export default src;
+}

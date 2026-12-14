@@ -13,6 +13,36 @@ import { loadValue, saveValue } from '../platform/crazy';
 
 export type Result = 'W' | 'L' | 'D';
 
+/** Player-facing options, persisted with the run so they survive a reload. */
+export interface SettingsState {
+  /** 0..1 master volume. */
+  master: number;
+  /** Kept for the settings screen's SFX row; the engine currently folds it into master. */
+  sfx: number;
+  cameraMode: 'chase' | 'broadcast';
+  /** Difficulty multiplier for friendly matches, 0.85..1.3. */
+  difficulty: number;
+  hints: boolean;
+}
+
+export const DEFAULT_SETTINGS: SettingsState = {
+  master: 0.9,
+  sfx: 1,
+  cameraMode: 'chase',
+  difficulty: 1,
+  hints: true,
+};
+
+/** One finished match, kept for the stats screen (newest last, capped). */
+export interface MatchHistoryEntry {
+  r: Result;
+  a: number;
+  b: number;
+  d: string;
+}
+
+const HISTORY_MAX = 20;
+
 /** Kits unlocked by finishing season matches. The default is always owned. */
 export interface Kit {
   id: string;
@@ -45,6 +75,10 @@ export interface Progress {
   dailyDate: string;
   dailyDone: boolean;
   equipped: string;
+  history: MatchHistoryEntry[];
+  settings: SettingsState;
+  /** Player-tinted shirt/shorts/socks on top of the equipped kit, or null. */
+  customKit: { j: number; s: number; k: number } | null;
 }
 
 const KEY = 'ink.progress.v1';
@@ -56,6 +90,9 @@ const blank = (): Progress => ({
   dailyDate: '',
   dailyDone: false,
   equipped: KITS[0]!.id,
+  history: [],
+  settings: { ...DEFAULT_SETTINGS },
+  customKit: null,
 });
 
 let cached: Progress | null = null;
@@ -73,6 +110,19 @@ export function loadProgress(): Progress {
       dailyDate: typeof parsed.dailyDate === 'string' ? parsed.dailyDate : '',
       dailyDone: !!parsed.dailyDone,
       equipped: typeof parsed.equipped === 'string' ? parsed.equipped : base.equipped,
+      history: Array.isArray(parsed.history)
+        ? parsed.history
+            .filter((h) => !!h && (h.r === 'W' || h.r === 'L' || h.r === 'D'))
+            .slice(-HISTORY_MAX)
+        : [],
+      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+      customKit: parsed.customKit && typeof parsed.customKit === 'object'
+        ? {
+            j: Number(parsed.customKit.j) || 0,
+            s: Number(parsed.customKit.s) || 0,
+            k: Number(parsed.customKit.k) || 0,
+          }
+        : null,
     };
   } catch {
     cached = blank();
@@ -144,4 +194,29 @@ export function cycleKit(p: Progress): Kit {
   p.equipped = next.id;
   saveProgress(p);
   return next;
+}
+
+/**
+ * Appends one finished match to the career history and returns its result.
+ * Called for every match (season, daily and friendly) so the stats screen has a
+ * real record to show instead of a season-only tally.
+ */
+export function recordMatchHistory(p: Progress, blue: number, red: number): Result {
+  const r: Result = blue > red ? 'W' : blue < red ? 'L' : 'D';
+  p.history.push({ r, a: blue, b: red, d: todayKey() });
+  if (p.history.length > HISTORY_MAX) p.history.splice(0, p.history.length - HISTORY_MAX);
+  saveProgress(p);
+  return r;
+}
+
+export function saveSettings(p: Progress, patch: Partial<SettingsState>): SettingsState {
+  p.settings = { ...p.settings, ...patch };
+  saveProgress(p);
+  return p.settings;
+}
+
+export function resetAllProgress(): Progress {
+  const fresh = blank();
+  saveProgress(fresh);
+  return fresh;
 }

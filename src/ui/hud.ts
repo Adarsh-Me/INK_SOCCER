@@ -204,6 +204,10 @@ export class Hud {
 
     g.clearRect(0, 0, this.w, this.h);
 
+    // The DOM menu owns the whole screen while it is open: draw nothing, so no
+    // canvas plate, scoreboard or control hint bleeds through behind it.
+    if (st.menuOverlay) return;
+
     const goalTarget =
       st.phase === 'goal'
         ? st.goalFlash > 0 ? clamp01(st.goalFlash) : 1
@@ -235,7 +239,9 @@ export class Hud {
 
     this.drawControls(st, s);
 
-    if (st.phase === 'menu') this.drawMenu(st, s, tEff);
+    // The DOM menu (src/ui/menu/) owns the menu screen when it is open; the
+    // canvas plate stays as the fallback for harnesses and the no-JS-DOM path.
+    if (st.phase === 'menu') { if (!st.menuOverlay) this.drawMenu(st, s, tEff); }
     else if (st.phase === 'countdown') this.drawCountdown(st, s);
     else if (st.phase === 'goal') this.drawGoal(st, s, tEff);
     else if (st.phase === 'finished') this.drawFinished(stats, st, s, tEff);
@@ -541,6 +547,7 @@ export class Hud {
 
   private drawControls(st: HudState, s: number): void {
     if (st.touch) return;
+    if (st.hints === false) return;
     // Transient help: countdown plus the first ~10 s of play, then gone.
     // HudState.time counts down from the 300 s match length (the duration
     // itself is not exposed to the HUD), so st.time >= 290 is that window.

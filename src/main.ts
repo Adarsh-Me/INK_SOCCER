@@ -28,11 +28,19 @@ import { setDifficulty } from './ai/SkillProfile';
 import {
   DAILY_TARGET, KITS, SEASON_DIFFICULTY, SEASON_LENGTH,
   cycleKit, currentKit, dailyAvailable, loadProgress, markDailyDone,
-  recordSeasonResult, resetSeason, seasonComplete,
-  type Kit, type Result,
+  recordMatchHistory, recordSeasonResult, resetAllProgress, resetSeason,
+  isUnlocked, saveProgress, saveSettings, seasonComplete,
+  type Kit, type Result, type SettingsState,
 } from './game/progress';
+import { MenuShell } from './ui/menu/shell';
+import { createHomeScreen } from './ui/menu/home';
+import { createKitScreen } from './ui/menu/kitEditor';
+import { createStatsScreen } from './ui/menu/stats';
+import { createSettingsScreen } from './ui/menu/settings';
+import { Scorecard } from './ui/menu/scorecard';
+import type { MenuActions, MenuModel } from './ui/menu/types';
 import {
-  happytime, initPlatform, loadingFinish, loadingStart,
+  happytime, initPlatform, isPortal, loadingFinish, loadingStart,
   gameplayStart, gameplayStop, requestAd, setMuted as setPlatformMuted,
   isCrazyGames, loadValue, saveValue,
 } from './platform/crazy';
@@ -396,6 +404,8 @@ function chooseRole(role: 'striker' | 'keeper'){
 function startMatch(){
   if(match.phase!=='menu' && match.phase!=='finished') return;
   hideRunCard();
+  scorecard.hide();
+  menu.close();
   match.score = [0,0]; match.time = CONFIG.match.duration; match.stats = { shots:0, passes:0, tacklesWon:0, saves:0 };
   startCountdown(0);
   showOnboardingOnce();
@@ -454,12 +464,130 @@ window.addEventListener('keydown', (e: KeyboardEvent)=>{
 });
 
 // ---- season / daily / kit state -------------------------------------------
-const progress = loadProgress();
+let progress = loadProgress();
 let blueKit: Kit = currentKit(progress);
 let seasonRun = false;
 let dailyRun = false;
 let dailyGoals = 0;
 let awaitingSeasonNext = false;
+
+// ---- DOM menu layer (home / kit / stats / settings) -----------------------
+// The canvas HUD still owns everything in-match; this layer owns the menu and
+// the post-match scorecard, and hands every change back through MenuActions so
+// there is exactly one place that writes progress.
+const scorecard = new Scorecard();
+let hudHints = progress.settings.hints;
+let lastMenuSig = '';
+
+function applySettings(s: SettingsState): void {
+  audio.setVolume(s.master);
+  rig2.setMode(s.cameraMode);
+  hudHints = s.hints;
+}
+
+const menuActions: MenuActions = {
+  play: () => { startMatch(); },
+  startSeason: () => { startSeason(); },
+  startDaily: () => { startDaily(); },
+  equipKit: (id: string) => {
+    const kit = KITS.find((k) => k.id === id);
+    if (!kit || !isUnlocked(kit, progress)) return;
+    progress.equipped = kit.id;
+    progress.customKit = null;
+    saveProgress(progress);
+    blueKit = kit;
+    applyEquippedKit(kit);
+  },
+  setKitColors: (j: number, s: number, k: number) => {
+    progress.customKit = { j, s, k };
+    saveProgress(progress);
+    for (const id of [0, 2, 3]) rigs[id]?.setKitColor(j, s, k);
+  },
+  clearKitColors: () => {
+    progress.customKit = null;
+    saveProgress(progress);
+    applyEquippedKit(currentKit(progress));
+  },
+  setRole: (role: 'striker' | 'keeper') => chooseRole(role),
+  setSettings: (patch: Partial<SettingsState>) => {
+    const next = saveSettings(progress, patch);
+    applySettings(next);
+    // A friendly match follows the slider; season/daily set their own difficulty
+    // right before kickoff, so never stomp on those.
+    if (patch.difficulty !== undefined && !seasonRun && !dailyRun) setDifficulty(next.difficulty);
+  },
+  resetProgress: () => {
+    progress = resetAllProgress();
+    blueKit = currentKit(progress);
+    applyEquippedKit(blueKit);
+    applySettings(progress.settings);
+    menu.toast('PROGRESS RESET');
+  },
+  show: (id) => menu.open(id),
+  hide: () => menu.close(),
+  click: () => audio.uiClick(),
+};
+
+const menu = new MenuShell(menuActions);
+menu.register('home', createHomeScreen);
+menu.register('kit', createKitScreen);
+menu.register('stats', createStatsScreen);
+menu.register('settings', createSettingsScreen);
+
+applySettings(progress.settings);
+applyEquippedKit(blueKit);
+if (progress.customKit) {
+  const c = progress.customKit;
+  for (const id of [0, 2, 3]) rigs[id]?.setKitColor(c.j, c.s, c.k);
+}
+
+/** Everything the menu screens read, built fresh from the saved run. */
+function menuModel(): MenuModel {
+  const totals = { played: progress.history.length, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 };
+  for (const h of progress.history) {
+    totals.goalsFor += h.a;
+    totals.goalsAgainst += h.b;
+    if (h.r === 'W') totals.wins += 1;
+    else if (h.r === 'D') totals.draws += 1;
+    else totals.losses += 1;
+  }
+  const level = 1 + Math.floor(progress.wins / 2);
+  return {
+    level,
+    xp: { cur: (progress.wins % 2) * 50 + Math.min(50, progress.history.length * 5), max: 100 },
+    coins: progress.wins * 50 + totals.wins * 25,
+    season: {
+      match: progress.seasonMatch,
+      length: SEASON_LENGTH,
+      results: progress.results,
+      wins: progress.wins,
+      complete: seasonComplete(progress),
+      difficulty: SEASON_DIFFICULTY[progress.seasonMatch] ?? 1,
+    },
+    daily: { ready: dailyAvailable(progress), target: DAILY_TARGET },
+    kits: KITS.map((k) => ({
+      id: k.id, name: k.name, jersey: k.jersey, shorts: k.shorts, socks: k.socks,
+      unlocked: isUnlocked(k, progress), winsNeeded: k.winsNeeded,
+    })),
+    equippedKitId: progress.equipped,
+    role: HUMAN.role,
+    history: progress.history.map((h) => ({ result: h.r, blue: h.a, red: h.b, date: h.d })),
+    totals,
+    settings: progress.settings,
+  };
+}
+
+/** Cheap change detector: only rebuild the menu DOM when something it shows moved. */
+function menuSignature(): string {
+  const c = progress.customKit;
+  return [
+    progress.seasonMatch, progress.wins, progress.results.join(''),
+    progress.equipped, c ? `${c.j},${c.s},${c.k}` : '-',
+    progress.dailyDate, progress.history.length, HUMAN.role,
+    progress.settings.master.toFixed(2), progress.settings.cameraMode,
+    progress.settings.difficulty.toFixed(2), progress.settings.hints ? '1' : '0',
+  ].join('|');
+}
 
 function applyEquippedKit(kit: Kit): void {
   blueKit = kit;
@@ -470,19 +598,7 @@ function applyEquippedKit(kit: Kit): void {
   }
 }
 
-/** End-of-run overlay (season result / daily summary). */
-function showRunCard(title: string, body: string, hint: string): void {
-  const card = document.getElementById('runcard');
-  if(!card) return;
-  const t = document.getElementById('rc-title');
-  const b = document.getElementById('rc-body');
-  const h = document.getElementById('rc-hint');
-  if(t) t.textContent = title;
-  if(b) b.textContent = body;
-  if(h) h.textContent = hint;
-  card.classList.add('show');
-}
-
+/** The legacy DOM run card is retired: the scorecard owns the end of a match. */
 function hideRunCard(): void {
   document.getElementById('runcard')?.classList.remove('show');
 }
@@ -506,26 +622,49 @@ function resolveRunEnd(): void {
   const blue = match.score[0];
   const red = match.score[1];
   const result: Result = blue > red ? 'W' : blue < red ? 'L' : 'D';
+  hideOnboarding();
+  recordMatchHistory(progress, blue, red);
+
+  const kpis = [
+    { label: 'SHOTS', value: String(match.stats.shots) },
+    { label: 'PASSES', value: String(match.stats.passes) },
+    { label: 'TACKLES', value: String(match.stats.tacklesWon) },
+    { label: 'SAVES', value: String(match.stats.saves) },
+  ];
+  const toMenu = (): void => { scorecard.hide(); match.phase = 'menu'; };
+
+  let title = 'FULL TIME';
+  let ribbon: string | undefined;
+  let actions: Array<{ label: string; primary?: boolean; onClick(): void }> = [];
+
   if(seasonRun){
     seasonRun = false;
     const gained = recordSeasonResult(progress, result);
     const done = seasonComplete(progress);
-    showRunCard(
-      done ? 'SEASON COMPLETE' : `MATCH ${progress.seasonMatch} OF ${SEASON_LENGTH}`,
-      done
-        ? `${progress.results.filter(r=>r==='W').length} wins of ${SEASON_LENGTH}  ·  run it again for more kits`
-        : result === 'W' ? 'WON — next match is harder' : result === 'L' ? 'LOST — the run continues' : 'DRAW',
-      gained ? `KIT UNLOCKED: ${gained.name}` : done ? '' : 'PRESS ENTER FOR THE NEXT MATCH',
-    );
+    title = done ? 'SEASON COMPLETE' : `MATCH ${progress.seasonMatch} OF ${SEASON_LENGTH}`;
+    ribbon = gained ? `KIT UNLOCKED: ${gained.name}` : undefined;
     // The next match is still part of this run; Enter continues it.
     awaitingSeasonNext = !done;
-    setDifficulty(1);
+    setDifficulty(progress.settings.difficulty);
+    actions = done
+      ? [{ label: 'NEW SEASON', primary: true, onClick: () => { scorecard.hide(); awaitingSeasonNext = false; startSeason(); } },
+         { label: 'MENU', onClick: toMenu }]
+      : [{ label: 'NEXT MATCH', primary: true, onClick: () => { scorecard.hide(); awaitingSeasonNext = false; startSeason(); } },
+         { label: 'MENU', onClick: toMenu }];
   } else if(dailyRun){
     dailyRun = false;
     markDailyDone(progress);
-    showRunCard('DAILY CHALLENGE', `${dailyGoals} GOALS — target was ${DAILY_TARGET}`, 'COME BACK TOMORROW FOR A NEW ONE');
-    setDifficulty(1);
+    title = 'DAILY CHALLENGE';
+    ribbon = `${dailyGoals} GOALS — TARGET ${DAILY_TARGET}`;
+    setDifficulty(progress.settings.difficulty);
+    actions = [{ label: 'MENU', primary: true, onClick: toMenu }];
+  } else {
+    setDifficulty(progress.settings.difficulty);
+    actions = [{ label: 'PLAY AGAIN', primary: true, onClick: () => { scorecard.hide(); startMatch(); } },
+               { label: 'MENU', onClick: toMenu }];
   }
+
+  scorecard.show({ title, blue, red, result, stats: match.stats, kpis, ribbon, actions });
 }
 
 let bounceAudioT = 0, wallAudioT = 0, tickT = 0, sprayT = 0, slideSprayT = 0;
@@ -705,6 +844,19 @@ function renderFrame(dt:number, alpha:number, t:number){
     camera.up.set(0,1,0);
     rig2.update(dt, ctx);
   }
+  // Menu: a slow orbit around the centre circle. The card is the subject, but
+  // the live pitch behind it has to feel alive or the menu reads as a still.
+  if(phase === 'menu'){
+    const orbit = t * 0.055;
+    const rad = 30;
+    camera.up.set(0,1,0);
+    camera.position.set(Math.cos(orbit) * rad, 10.5 + Math.sin(t * 0.32) * 1.1, Math.sin(orbit) * rad * 0.8);
+    // Look past the kickoff line, not at it: the menu card covers the middle of
+    // the screen, so this keeps the players in the open left-hand third.
+    camera.lookAt(11, 1.4, 0);
+    camera.fov = 52;
+    camera.updateProjectionMatrix();
+  }
   sky.position.copy(camera.position);
   gl.style.cursor = (phase==='play' || phase==='countdown') && !document.body.classList.contains('touch') ? 'none' : 'default';
   world.update(dt, t, camera.position);
@@ -845,12 +997,27 @@ function renderFrame(dt:number, alpha:number, t:number){
   }
   // flight-path ink: the recorded kick path, drawn only while the ball is airborne
   updateFlightTrail();
+  // ---- DOM menu: it owns the screen exactly while the match is in the menu
+  // phase. The 3D pitch keeps rendering behind it, which is the whole point of
+  // the reference layout, so the canvas menu plate is suppressed instead.
+  const wantMenu = phase === 'menu';
+  if(wantMenu !== menu.isOpen){ if(wantMenu) menu.open(menu.currentScreen ?? 'home'); else menu.close(); }
+  // The menu and the scorecard never share the screen: the card is the end of a
+  // match, the menu is the start of one.
+  if(wantMenu && scorecard.isOpen) scorecard.hide();
+  if(wantMenu){
+    const sig = menuSignature();
+    if(sig !== lastMenuSig){ lastMenuSig = sig; menu.setModel(menuModel()); }
+  }
   // HUD state
   goalFlash = Math.max(0, goalFlash - dt*0.28);
   const hs: HudState = {
     phase, time: match.time, countdownT: match.countdownT, score: match.score,
     scorerName: match.scorerName, lastEvent: match.lastEvent, paused: match.paused,
     alpha: phase==='menu'? 0.92: 1,
+    // The scorecard is a full-screen result panel too: the canvas HUD would
+    // otherwise draw its scoreboard and plates through it.
+    menuOverlay: menu.isOpen || scorecard.isOpen, hints: hudHints,
     player: {
       stamina: p0.stamina, charge: p0.charge, charging: input.intent.kickHeld || forcedIntent?.kickHeld === true,
       speedKmh: p0.speed*3.6, hasBall: p0.hasBall, slideReady: p0.slideCooldown<=0,
@@ -940,9 +1107,15 @@ function frame(now:number){
       // also throttles midgame ads to one per three minutes).
       goalsSinceAd++;
       const playedFor = CONFIG.match.duration - match.time;
-      if(goalsSinceAd >= 3 && playedFor >= 90 && !isCrazyGamesDebug()){ goalsSinceAd = 0; void playAdBreak(); }
+      if(goalsSinceAd >= 3 && playedFor >= 90 && isPortal() && !isCrazyGamesDebug()){ goalsSinceAd = 0; void playAdBreak(); }
     }
-    if(match.phase === 'finished'){ resolveRunEnd(); if(!isCrazyGamesDebug()) void playAdBreak(); }
+    if(match.phase === 'finished'){
+      // The card is painted first: it is the end-of-match screen. The ad break
+      // only exists on the portal, where the ad owns the screen for a moment and
+      // then hands back to the card underneath.
+      resolveRunEnd();
+      if(isPortal() && !isCrazyGamesDebug()) void playAdBreak();
+    }
   }
   const alpha = match.paused? 1: clamp01(acc/CONFIG.physics.dt);
   renderFrame(Math.min(dt,0.05), alpha, elapsed);
@@ -959,6 +1132,12 @@ function stats(){
     ball: { x:+ball.pos.x.toFixed(2), y:+ball.pos.y.toFixed(2), z:+ball.pos.z.toFixed(2), vx:+ball.vel.x.toFixed(2), vy:+ball.vel.y.toFixed(2), vz:+ball.vel.z.toFixed(2), owner: ball.ownerId, inHands: ball.inHands },
     players: players.map(p=>({ id:p.id, name:p.name, team:p.team, role:p.role, x:+p.pos.x.toFixed(2), z:+p.pos.z.toFixed(2), speed:+p.speed.toFixed(2), stamina:Math.round(p.stamina), blend:+p.sprintBlend.toFixed(2), lockout:p.sprintLockout, charge:+p.charge.toFixed(2), heading:+p.heading.toFixed(2), jumpT:+p.jumpT.toFixed(2), diveT:+p.diveT.toFixed(2), shieldT:+p.shieldT.toFixed(2), slideCd:+p.slideCooldown.toFixed(2), boostT:+p.boostT.toFixed(2), hasBall:p.hasBall, stun:+p.stunTimer.toFixed(2), slide:+p.slideTimer.toFixed(2) })),
     cameraMode: presetOverride ?? rig2.mode, clock: formatClock(match.time),
+    // Kit state as it is actually applied to the blue outfield rigs, so a
+    // harness can prove the locker reached the 3D scene.
+    kit: {
+      id: blueKit.id, jersey: blueKit.jersey, shorts: blueKit.shorts, socks: blueKit.socks,
+      custom: progress.customKit,
+    },
     camera: { x:+camera.position.x.toFixed(2), y:+camera.position.y.toFixed(2), z:+camera.position.z.toFixed(2), fov:+camera.fov.toFixed(1) },
     // flight-path ink (SPEC §2): readable from the harness so the rule is checkable
     trail: { points: trailN, air: trailAir, visible: trailMesh.visible, segs: trailMesh.count, hex: trailMat.color.getHexString(), fade: +trailFadeT.toFixed(2) },
@@ -966,6 +1145,35 @@ function stats(){
 }
 (window as any).__STRIKER__ = {
   ready: false,
+  /** DOM menu (home / kit / stats / settings) — harness + QA hooks. */
+  menu: {
+    open(id?: string){ menu.open((id as any) ?? 'home'); },
+    close(){ menu.close(); },
+    isOpen(){ return menu.isOpen; },
+    current(){ return menu.currentScreen; },
+    model(){ return menuModel(); },
+    toast(text: string){ menu.toast(text); },
+  },
+  /** Post-match scorecard hooks. `show` renders a canned card for QA only — it
+   *  deliberately does NOT touch the saved run or the match history. */
+  scorecard: {
+    show(){
+      scorecard.show({
+        title: 'FULL TIME', blue: 3, red: 2, result: 'W', stats: match.stats,
+        kpis: [
+          { label: 'SHOTS', value: '11' }, { label: 'PASSES', value: '42' },
+          { label: 'TACKLES', value: '7' }, { label: 'SAVES', value: '3' },
+        ],
+        ribbon: 'KIT UNLOCKED: FROST',
+        actions: [
+          { label: 'PLAY AGAIN', primary: true, onClick: () => scorecard.hide() },
+          { label: 'MENU', onClick: () => scorecard.hide() },
+        ],
+      });
+    },
+    hide(){ scorecard.hide(); },
+    isOpen(){ return scorecard.isOpen; },
+  },
   reset(){ match.score=[0,0]; match.time=CONFIG.match.duration; match.stats={shots:0,passes:0,tacklesWon:0,saves:0}; startCountdown(0); },
   setTime(sec:number){ match.time = sec; },
   setPhase(ph:string){

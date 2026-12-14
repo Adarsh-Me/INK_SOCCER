@@ -42,6 +42,8 @@ export class AudioSynth {
   private windGain: GainNode | null = null;
   private windFilter: BiquadFilterNode | null = null;
   private muted = false;
+  /** Master volume 0..1 (settings screen). Multiplied into the master gain. */
+  private volume = 1;
 
   /** Recorded effects (Mixkit). Each voice falls back to synthesis until the
    *  matching buffer has decoded, so nothing ever goes silent. */
@@ -79,7 +81,7 @@ export class AudioSynth {
     comp.connect(ctx.destination);
 
     this.master = ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.9;
+    this.master.gain.value = this.muted ? 0 : 0.9 * this.volume;
     this.master.connect(comp);
 
     // Pre-generated white noise, shared by every noise voice.
@@ -357,9 +359,17 @@ export class AudioSynth {
  setMuted(m: boolean): void {
    this.muted = m;
    if (this.ctx && this.master) {
-     this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.03);
+     this.master.gain.setTargetAtTime(m ? 0 : 0.9 * this.volume, this.ctx.currentTime, 0.03);
    }
  }
+
+  /** Master volume 0..1 from the settings screen. Mute still wins over it. */
+  setVolume(v: number): void {
+    this.volume = Math.min(1, Math.max(0, v));
+    if (this.ctx && this.master) {
+      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.9 * this.volume, this.ctx.currentTime, 0.03);
+    }
+  }
 
   /** Current mute state (the M key and the portal both read this). */
   isMuted(): boolean {

@@ -95,6 +95,10 @@ export interface HudState {
   cameraMode: string;
   touch: boolean;
   goalFlash: number;                  // 0..1 celebration energy
+  /** True while the DOM menu owns the screen, so the canvas menu plate is skipped. */
+  menuOverlay?: boolean;
+  /** Settings: draw the transient control hints (default on). */
+  hints?: boolean;
   /** Meta progression, shown on the menu footer: season run + daily + kit. */
   meta?: {
     seasonMatch: number; seasonLength: number; wins: number;

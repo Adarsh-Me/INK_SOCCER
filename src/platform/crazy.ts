@@ -103,6 +103,23 @@ export function isCrazyGames(): boolean {
   return !!new URLSearchParams(location.search).get('useLocalSdk');
 }
 
+/**
+ * True only when the page is really running inside the CrazyGames portal.
+ *
+ * `isCrazyGames()` answers "is the SDK present", which is also true on
+ * localhost and on a plain host (the CDN script always loads). Ads must be
+ * gated on this narrower check: off-portal the SDK renders a local "an ad would
+ * appear here" placeholder that never resolves, which would leave the player
+ * stuck on a finished match.
+ */
+export function isPortal(): boolean {
+  try {
+    return sdk()?.environment === 'crazygames';
+  } catch {
+    return false;
+  }
+}
+
 // ---- init -----------------------------------------------------------------
 /** Resolves once init settles; every call after that is instant. */
 export async function initPlatform(
