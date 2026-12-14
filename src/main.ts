@@ -863,14 +863,29 @@ function renderFrame(dt:number, alpha:number, t:number){
   // Menu: a slow orbit around the centre circle. The card is the subject, but
   // the live pitch behind it has to feel alive or the menu reads as a still.
   if(phase === 'menu'){
-    const orbit = t * 0.055;
-    const rad = 30;
     camera.up.set(0,1,0);
-    camera.position.set(Math.cos(orbit) * rad, 10.5 + Math.sin(t * 0.32) * 1.1, Math.sin(orbit) * rad * 0.8);
-    // Look past the kickoff line, not at it: the menu card covers the middle of
-    // the screen, so this keeps the players in the open left-hand third.
-    camera.lookAt(11, 1.4, 0);
-    camera.fov = 52;
+    if(menu.currentScreen === 'kit'){
+      // Kit locker: a close turntable on the human player. The card sits on the
+      // right, so the look target is pushed to its right — that puts the player
+      // in the open left third, big enough to see a colour change land.
+      const me = players[HUMAN.id];
+      const a = t * 0.32;
+      const rad = 4.8;
+      // Offset the look target to the player's LEFT so the player lands in the
+      // open left third, clear of the card that sits on the right.
+      const leftX = Math.sin(a), leftZ = -Math.cos(a);
+      camera.position.set(me.pos.x + Math.cos(a) * rad, 2.75, me.pos.z + Math.sin(a) * rad);
+      camera.lookAt(me.pos.x + leftX * 1.55, 1.15, me.pos.z + leftZ * 1.55);
+      camera.fov = 42;
+    } else {
+      const orbit = t * 0.055;
+      const rad = 30;
+      camera.position.set(Math.cos(orbit) * rad, 10.5 + Math.sin(t * 0.32) * 1.1, Math.sin(orbit) * rad * 0.8);
+      // Look past the kickoff line, not at it: the menu card covers the middle
+      // of the screen, so this keeps the players in the open left-hand third.
+      camera.lookAt(11, 1.4, 0);
+      camera.fov = 52;
+    }
     camera.updateProjectionMatrix();
   }
   sky.position.copy(camera.position);

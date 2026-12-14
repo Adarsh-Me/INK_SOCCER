@@ -351,6 +351,33 @@ void main() {
 
 // ── Factory ───────────────────────────────────────────────────────────────────
 
+/**
+ * Recolour an existing cel material in place.
+ *
+ * The bands are baked into `uRamp` when the material is created (see
+ * buildRamp), so setting only `uColor` would keep the old shading — a team kit
+ * would stay the previous colour in shadow. This rebuilds the ramp from the new
+ * hex as well, which is what a live kit change needs.
+ *
+ * Only for materials this module created with derived bands; a material built
+ * with an explicit `ramp` should be recreated instead.
+ */
+export function setCelColor(mat: THREE.ShaderMaterial, hex: number): void {
+  const u = mat.uniforms;
+  const base = u['uColor']?.value as THREE.Color | undefined;
+  if (!base) return;
+  base.setHex(hex);
+  const ramp = buildRamp(hex, undefined);
+  const slot = u['uRamp']?.value as THREE.Color[] | undefined;
+  if (Array.isArray(slot)) {
+    for (let i = 0; i < slot.length; i++) {
+      const src = ramp.colors[i];
+      if (src) slot[i]!.copy(src);
+    }
+  }
+  if (u['uRampCount']) u['uRampCount'].value = ramp.count;
+}
+
 export function createCelMaterial(opts: CelOptions = {}): THREE.ShaderMaterial {
   const colorHex = opts.color ?? HEX.white;
   const base = new THREE.Color(colorHex);

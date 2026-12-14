@@ -30,7 +30,12 @@ export interface HudMarker {
   tone: 'blue' | 'red' | 'gold';
 }
 
-const FONT = 'ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
+/**
+ * The DOM menu bundles Baloo 2 (src/ui/menu/menu.css @font-face); the canvas HUD
+ * uses the same face so the whole game reads as one product. The stack falls
+ * back to the system UI face until the webfont has decoded.
+ */
+const FONT = '"InkDisplay", ui-rounded, ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 const INK = '#17102b';
 const PAPER = '#f6ecd7';
 const DIM = '#b9aed6';

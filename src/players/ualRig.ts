@@ -49,7 +49,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from '../core/config';
 import { clamp, clamp01, damp, smooth01 } from '../core/mathx';
-import { createCelMaterial } from '../render/celMaterial';
+import { createCelMaterial, setCelColor } from '../render/celMaterial';
 import type { CharacterTemplate, PlayerMeshOpts, PlayerRig, PoseParams } from './rigTypes';
 
 // ---------------------------------------------------------------------------
@@ -918,9 +918,16 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   function setKitColor(kit: number, shorts: number, socks: number): void {
     // With a dressed character the kit slots are real materials, so a team change
     // (or a colour swap at kickoff) retints the jersey, shorts and socks in place.
+    //
+    // These are cel ShaderMaterials: they carry the colour in the `uColor`
+    // uniform and the shading bands in `uRamp`, NOT in a `.color` property. The
+    // old `.color?.setHex()` was a silent no-op, which is why a kit change never
+    // reached the pitch.
     const apply = (slotName: string, hex: number) => {
       for (const m of kitMats.get(slotName) ?? []) {
-        (m as unknown as { color?: Color }).color?.setHex(hex);
+        const cel = m as unknown as { uniforms?: Record<string, unknown>; color?: Color };
+        if (cel.uniforms && cel.uniforms['uColor']) setCelColor(m as never, hex);
+        else cel.color?.setHex(hex);
       }
     };
     apply('K_Jersey', kit);

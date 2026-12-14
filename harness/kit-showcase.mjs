@@ -1,0 +1,20 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+await p.goto('http://127.0.0.1:5173/?seed=2247', { waitUntil: 'networkidle' });
+await p.evaluate(() => localStorage.removeItem('ink.progress.v1'));
+await p.reload({ waitUntil: 'networkidle' });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 30000 });
+await p.waitForTimeout(1200);
+await p.evaluate(() => window.__STRIKER__.menu.open('kit'));
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/menu/kit-showcase-before.png' });
+await p.evaluate(() => {
+  const sec = [...document.querySelectorAll('.im-section')].find(s => s.textContent.includes('COLOUR'));
+  const sw = sec?.querySelectorAll('.im-swatch-btn');
+  sw?.[22]?.click();
+});
+await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/menu/kit-showcase-after.png' });
+console.log('done');
+await b.close();
