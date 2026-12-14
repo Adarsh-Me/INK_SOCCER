@@ -1,0 +1,11 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage({ viewport: { width: 1100, height: 700 } });
+const errs = [];
+p.on('pageerror', e => errs.push('PAGEERROR: ' + String(e).slice(0, 160)));
+await p.goto('http://127.0.0.1:5173/demo-3d/index.html', { waitUntil: 'networkidle', timeout: 45000 });
+await p.waitForTimeout(9000);
+await p.screenshot({ path: 'shots/demo3d-late.png' });
+const st = await p.evaluate(() => ({ kills: document.getElementById('kills')?.textContent, wave: document.getElementById('wave')?.textContent }));
+console.log(JSON.stringify({ st, errs: errs.slice(0, 3) }));
+await b.close();

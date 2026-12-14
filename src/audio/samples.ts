@@ -50,10 +50,17 @@ export interface PlayOpts {
   rate?: number;
 }
 
+/** A fired one-shot. `stop()` fades it out quickly instead of letting it ring. */
+export interface SampleVoice {
+  readonly name: SampleName;
+  stop: (fadeSec?: number) => void;
+}
+
 /** Decoded buffers plus a tiny one-shot player over the master bus. */
 export class SampleBank {
   private buffers = new Map<SampleName, AudioBuffer>();
   private started = false;
+  private active = new Set<{ src: AudioBufferSourceNode; gain: GainNode; name: SampleName }>();
 
   constructor(
     private readonly ctx: AudioContext,
@@ -88,10 +95,10 @@ export class SampleBank {
     );
   }
 
-  /** Fires one sample. Returns false when it is not decoded yet. */
-  play(name: SampleName, opts: PlayOpts = {}): boolean {
+  /** Fires one sample. Returns a voice handle, or null when not decoded yet. */
+  play(name: SampleName, opts: PlayOpts = {}): SampleVoice | null {
     const buf = this.buffers.get(name);
-    if (!buf || this.ctx.state === 'closed') return false;
+    if (!buf || this.ctx.state === 'closed') return null;
     const src = this.ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = opts.rate ?? 1;
@@ -100,11 +107,56 @@ export class SampleBank {
     src.connect(g);
     g.connect(this.dest);
     src.start();
-    src.onended = () => {
-      src.disconnect();
-      g.disconnect();
+    const entry = { src, gain: g, name };
+    this.active.add(entry);
+    const release = () => {
+      this.active.delete(entry);
+      try { src.disconnect(); } catch { /* already disconnected */ }
+      try { g.disconnect(); } catch { /* already disconnected */ }
     };
-    return true;
+    let stopped = false;
+    const stop = (fadeSec = 0.5) => {
+      if (stopped || this.ctx.state === 'closed') return;
+      stopped = true;
+      const t = this.ctx.currentTime;
+      const fade = Math.max(0.05, fadeSec);
+      try {
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+        src.stop(t + fade + 0.05);
+      } catch {
+        try { src.stop(); } catch { /* already stopped */ }
+      }
+      window.setTimeout(release, fade * 1000 + 120);
+    };
+    src.onended = () => {
+      release();
+    };
+    return { name, stop };
+  }
+
+  /** Fades out every live one-shot of `name` (a no-op when none are playing). */
+  stop(name: SampleName, fadeSec = 0.5): void {
+    for (const entry of Array.from(this.active)) {
+      if (entry.name !== name) continue;
+      const t = this.ctx.currentTime;
+      const fade = Math.max(0.05, fadeSec);
+      try {
+        entry.gain.gain.cancelScheduledValues(t);
+        entry.gain.gain.setValueAtTime(Math.max(0.0001, entry.gain.gain.value), t);
+        entry.gain.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+        entry.src.stop(t + fade + 0.05);
+      } catch {
+        try { entry.src.stop(); } catch { /* already stopped */ }
+      }
+      const doomed = entry;
+      window.setTimeout(() => {
+        this.active.delete(doomed);
+        try { doomed.src.disconnect(); } catch { /* already disconnected */ }
+        try { doomed.gain.disconnect(); } catch { /* already disconnected */ }
+      }, fade * 1000 + 120);
+    }
   }
 
   /** Starts a looping bed (the stadium crowd). Null when not decoded yet. */

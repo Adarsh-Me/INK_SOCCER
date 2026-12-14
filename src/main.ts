@@ -421,6 +421,9 @@ function showOnboardingOnce(): void {
   onboardTimer = window.setTimeout(hideOnboarding, 7000);
 }
 function startCountdown(kickoff: TeamId){
+  // Drop the goal celebration fast: the crowd roar must not bleed into the
+  // next kickoff, and the countdown whistle should land on a clean bed.
+  audio.endCelebration(0.6);
   resetKickoff(players, ball, kickoff);
   match.kickoffTeam = kickoff; match.phase = 'countdown'; match.countdownT = CONFIG.match.countdown; match.paused=false;
   lastCountdownBeep = 99; ai.reset(); gameplay.reset(); rig2.snap();

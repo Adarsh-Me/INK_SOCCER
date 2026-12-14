@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>INK GARDEN 3D — swarm demo</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; background:#1a1430;
+    font-family:ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif; }
+  #stage { position:fixed; inset:0; }
+  canvas { width:100%; height:100%; display:block; }
+  #hud { position:absolute; left:12px; top:10px; display:flex; gap:10px; align-items:center;
+    pointer-events:none; z-index:5; }
+  .pill { background:rgba(23,16,43,.88); color:#f6ead2; border:2px solid #f2c14e;
+    border-radius:999px; padding:6px 12px; font-weight:800; letter-spacing:.06em; font-size:13px; }
+  #hearts { color:#ff7a8a; letter-spacing:2px; }
+  #bossbar { position:absolute; left:50%; top:12px; transform:translateX(-50%); width:min(480px,60vw);
+    display:none; z-index:5; pointer-events:none; }
+  #bossbar.show { display:block; }
+  #bossbar .name { text-align:center; color:#ffcf3c; font-weight:900; letter-spacing:.22em; font-size:14px;
+    text-shadow:-2px -2px 0 #241a2e, 2px -2px 0 #241a2e, -2px 2px 0 #241a2e, 2px 2px 0 #241a2e; }
+  #bossbar .track { margin-top:4px; height:14px; border:3px solid #241a2e; border-radius:8px;
+    background:rgba(20,10,38,.7); overflow:hidden; }
+  #bossbar .fill { height:100%; width:100%; background:linear-gradient(#8dff7a,#3fae4e); }
+  #banner { position:absolute; left:50%; top:24%; transform:translate(-50%,-50%) scale(.9);
+    background:transparent; border:none; text-align:center; opacity:0; z-index:6;
+    transition:opacity .25s ease, transform .25s ease; pointer-events:none; white-space:nowrap; }
+  #banner.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+  #banner .bw { color:#fff; font-size:52px; font-weight:900; letter-spacing:.05em;
+    text-shadow:-3px -3px 0 #241a2e, 3px -3px 0 #241a2e, -3px 3px 0 #241a2e, 3px 3px 0 #241a2e, 0 7px 0 #241a2e; }
+  #banner .by { color:#ffcf3c; font-size:52px; font-weight:900; letter-spacing:.05em;
+    text-shadow:-3px -3px 0 #241a2e, 3px -3px 0 #241a2e, -3px 3px 0 #241a2e, 3px 3px 0 #241a2e, 0 7px 0 #241a2e; }
+  #banner small { display:block; margin-top:8px; color:#ffcf3c; font-size:19px; font-weight:900;
+    letter-spacing:.34em; text-shadow:-2px -2px 0 #241a2e, 2px -2px 0 #241a2e, -2px 2px 0 #241a2e, 2px 2px 0 #241a2e, 0 4px 0 #241a2e; }
+  #hint { position:absolute; left:12px; bottom:10px; color:#f6ead2; font-size:12px; z-index:5;
+    background:rgba(23,16,43,.72); border:1px solid rgba(246,236,210,.35);
+    padding:6px 10px; border-radius:8px; pointer-events:none; }
+  #over { position:absolute; inset:0; display:none; place-items:center; text-align:center; z-index:7;
+    background:rgba(10,6,22,.55); }
+  #over.show { display:grid; }
+  #over div { background:#1d1626; border:3px solid #f2c14e; border-radius:14px; padding:26px 34px; }
+  #over h1 { color:#f2c14e; letter-spacing:.18em; font-size:30px; }
+  #over p { color:#f6ead2; margin-top:10px; font-size:14px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud">
+    <div class="pill" id="hearts">HHHHH</div>
+    <div class="pill" id="wave">AREA 1/5</div>
+    <div class="pill" id="kills">0 KO</div>
+  </div>
+  <div id="bossbar"><div class="name">MR. WHISKERS</div><div class="track"><div class="fill" id="bossfill"></div></div></div>
+  <div id="banner"></div>
+  <div id="hint">WASD / arrows move - auto-gun - SPACE burst - P pause - R restart</div>
+  <div id="over"><div><h1 id="overTitle"></h1><p id="overText"></p><p>Press R to play again</p></div></div>
+</div>
+<script src="./game.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /**
- * INK STRIKER — pure WebAudio synth voices. No assets, no samples.
+ * INK STRIKER — synth voices plus decoded Mixkit samples (see samples.ts).
  *
  * One master gain -> compressor -> destination chain. Crowd bed and wind/rush
  * are two looped noise sources started in unlock(); every effect is a short
@@ -329,7 +329,7 @@ export class AudioSynth {
     this.whistle('double');
     // The recorded roar carries the celebration; the synth swell stays under it
     // (and is the whole effect when the sample has not decoded yet).
-    const played = this.samples?.play('crowdGoal', { gain: 0.95 }) ?? false;
+    const played = this.samples?.play('crowdGoal', { gain: 0.95 }) ?? null;
     this.crowdEnv = played ? 0.35 : 1;
     this.crowdTimer = 3;
     // Little major arpeggio (C5 E5 G5 C6).
@@ -337,6 +337,17 @@ export class AudioSynth {
     notes.forEach((freq, i) => {
       this.tone({ type: 'triangle', freq, dur: 0.42, gain: 0.11, at: 0.08 + i * 0.09, attack: 0.008 });
     });
+  }
+
+  /**
+   * Ends the goal celebration right as the next kickoff is set up. The crowd
+   * sample fades in well under a second (instead of ringing through kickoff),
+   * and the synth swell is parked so `update()` glides back to the bed level.
+   */
+  endCelebration(fadeSec = 0.6): void {
+    this.samples?.stop('crowdGoal', fadeSec);
+    this.crowdEnv = 0;
+    this.crowdTimer = 0;
   }
 
   uiClick(): void {
