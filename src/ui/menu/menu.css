@@ -40,7 +40,9 @@
 .im-scrim {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  /* The scrim is the menu's click floor: empty menu space must never fall
+     through to the game canvas (the canvas still has legacy menu hit tests). */
+  pointer-events: auto;
   background:
     radial-gradient(ellipse at 50% 45%, rgba(10, 6, 24, 0) 0%, rgba(10, 6, 24, 0.34) 80%),
     linear-gradient(to bottom, rgba(10, 6, 24, 0.26), rgba(10, 6, 24, 0.06) 42%, rgba(10, 6, 24, 0.3));
@@ -451,6 +453,7 @@
   border-radius: 12px;
   background: #ffffff;
   color: var(--ink);
+  min-height: 40px;
   padding: 8px 6px;
   font-size: 11px; font-weight: 900; letter-spacing: 0.06em;
   text-align: center;
@@ -460,6 +463,14 @@
 .im-opt:hover { transform: translateY(-1px); }
 .im-opt.sel { background: var(--gold); }
 .im-opt:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+/* Keyboard users need to see where they are: selected state is colour-only,
+   so a focus ring is the only positional cue. */
+.im button:focus-visible,
+.im input:focus-visible {
+  outline: 4px solid var(--gold);
+  outline-offset: 3px;
+}
 
 .im-kit-tile {
   position: relative;

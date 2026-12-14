@@ -140,6 +140,9 @@ export class MenuShell {
 
     this.current = id;
     this.root.classList.add('open');
+    // The touch controls sit at z 20, under this layer (z 22) but still visible
+    // through the scrim: hide them outright while the menu owns the screen.
+    document.body.classList.add('menu-open');
     if (this.model) screen.refresh(this.model);
   }
 
@@ -147,6 +150,7 @@ export class MenuShell {
   close(): void {
     this.current = null;
     this.root.classList.remove('open');
+    document.body.classList.remove('menu-open');
     for (const btn of this.tabButtons.values()) btn.classList.remove('active');
   }
 

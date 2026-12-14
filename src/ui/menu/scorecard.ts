@@ -29,11 +29,14 @@ export interface ScoreData {
   kpis?: Array<{ label: string; value: string }>;
   /** e.g. 'KIT UNLOCKED: FROST' — a gold ribbon under the score. */
   ribbon?: string;
+  /** Team labels; default to the house names when omitted. */
+  blueName?: string;
+  redName?: string;
   actions: ScoreAction[];
 }
 
 const BLUE_NAME = 'INK BLUE';
-const RED_NAME = 'FROST';
+const RED_NAME = 'RED';
 
 const VERDICT: Record<ScoreData['result'], { cls: string; text: string }> = {
   W: { cls: 'w', text: 'WIN' },
@@ -129,9 +132,9 @@ export class Scorecard {
 
     const line = el('div', 'line');
     line.append(
-      el('div', 'team blue', BLUE_NAME),
+      el('div', 'team blue', data.blueName ?? BLUE_NAME),
       el('div', 'score', `${data.blue} \u2013 ${data.red}`),
-      el('div', 'team red', RED_NAME),
+      el('div', 'team red', data.redName ?? RED_NAME),
     );
     card.appendChild(line);
 

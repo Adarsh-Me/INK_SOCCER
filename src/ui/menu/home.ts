@@ -35,6 +35,9 @@ const CONTROLS: Array<[string, string]> = [
   ['Q / F', 'Flick / lob'],
   ['R', 'Request ball'],
   ['C', 'Camera'],
+  ['1 / 2', 'Striker / keeper'],
+  ['ENTER', 'Play'],
+  ['S · D · K', 'Season · daily · kit'],
 ];
 
 function dotClass(i: number, model: MenuModel): string {

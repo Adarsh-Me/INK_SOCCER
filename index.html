@@ -42,6 +42,8 @@
       /* ---- touch controls (shown only on touch devices) ---- */
       #touch { position:absolute; inset:0; pointer-events:none; z-index:20; display:none; }
       body.touch #touch { display:block; }
+      /* The DOM menu owns the screen: the touch pads must not show through it. */
+      body.touch.menu-open #touch { display:none; }
       .tbtn { pointer-events:auto; position:absolute; display:grid; place-items:center; border-radius:50%;
         border:2px solid rgba(255,255,255,.85); color:#fff; font-weight:800; letter-spacing:.06em;
         background:rgba(24,16,48,.55); backdrop-filter: blur(2px); user-select:none; touch-action:none;

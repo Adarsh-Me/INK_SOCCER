@@ -58,6 +58,8 @@ export interface MenuModel {
   daily: { ready: boolean; target: number };
   kits: KitView[];
   equippedKitId: string;
+  /** Saved per-part tint applied on top of the equipped kit, or null. */
+  customKit: { j: number; s: number; k: number } | null;
   role: 'striker' | 'keeper';
   history: MatchRecord[];
   totals: TotalsView;

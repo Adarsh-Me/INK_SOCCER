@@ -3,11 +3,8 @@ const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader']
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 await p.goto('http://127.0.0.1:5173/?seed=2247', { waitUntil: 'networkidle' });
 await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 30000 });
-await p.waitForTimeout(1200);
-await p.evaluate(() => window.__STRIKER__.menu.close());
 await p.waitForTimeout(900);
-await p.screenshot({ path: 'shots/menu/bg-only.png' });
-const pl = await p.evaluate(() => window.__STRIKER__.stats().players.map(q => ({ id: q.id, x: q.x, z: q.z })));
-const cam = await p.evaluate(() => window.__STRIKER__.stats().camera);
-console.log(JSON.stringify({ pl, cam }));
+await p.screenshot({ path: 'shots/menu/10-banner.png' });
+const txt = await p.evaluate(() => document.querySelector('.im-banner')?.textContent ?? 'none');
+console.log(JSON.stringify({ banner: txt }));
 await b.close();

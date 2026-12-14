@@ -29,7 +29,7 @@ import {
   DAILY_TARGET, KITS, SEASON_DIFFICULTY, SEASON_LENGTH,
   cycleKit, currentKit, dailyAvailable, loadProgress, markDailyDone,
   recordMatchHistory, recordSeasonResult, resetAllProgress, resetSeason,
-  isUnlocked, saveProgress, saveSettings, seasonComplete,
+  isUnlocked, saveProgress, saveSettings, seasonComplete, todayKey,
   type Kit, type Result, type SettingsState,
 } from './game/progress';
 import { MenuShell } from './ui/menu/shell';
@@ -306,8 +306,11 @@ function fireAbility(a: AbilityAction): void {
 // Clicking/tapping a chip fires it. Guarded by pointer lock: while the mouse is
 // captured the cursor is hidden, so there is nothing to aim at.
 window.addEventListener('pointerdown', (e)=>{
-  // Menu: the role chips are clickable too, not just the 1 / 2 keys.
+  // Menu: the canvas role chips are clickable, but ONLY while the DOM menu is
+  // not on screen. The DOM menu owns the pointer when it is open — its own
+  // buttons must not have their clicks stolen by these dead rectangles.
   if(match.phase==='menu'){
+    if(menu.isOpen) return;
     const r0 = hudCanvas.getBoundingClientRect();
     const role = hud.hitRole(e.clientX - r0.left, e.clientY - r0.top);
     if(role){
@@ -331,7 +334,7 @@ input.onPauseToggle = ()=>{ if(match.phase==='play' || match.phase==='countdown'
 window.addEventListener('mousemove', (e)=>{
   if(document.pointerLockElement) return;
   let hot = false;
-  if(match.phase==='menu'){
+  if(match.phase==='menu' && !menu.isOpen){
     const r = hudCanvas.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     hot = !!hud.hitRole(x, y) || hud.hitPlay(x, y);
@@ -384,7 +387,7 @@ window.addEventListener('wheel', (e)=>{
   // the zoom factor, so the step follows deltaY, not its negation.
   rig2.zoomBy(e.deltaY / (e.deltaMode === 1 ? 3 : 100));
 }, { passive: true });
-gl.addEventListener('mousedown', (e: MouseEvent)=>{ audio.unlock(); if(match.phase==='menu' && e.button===0) startMatch(); });
+gl.addEventListener('mousedown', (e: MouseEvent)=>{ audio.unlock(); if(match.phase==='menu' && !menu.isOpen && e.button===0) startMatch(); });
 
 // ---------- flow ----------
 let lastCountdownBeep = 99;
@@ -406,6 +409,7 @@ function startMatch(){
   hideRunCard();
   scorecard.hide();
   menu.close();
+  runEndHandled = false;
   match.score = [0,0]; match.time = CONFIG.match.duration; match.stats = { shots:0, passes:0, tacklesWon:0, saves:0 };
   startCountdown(0);
   showOnboardingOnce();
@@ -478,6 +482,7 @@ let awaitingSeasonNext = false;
 const scorecard = new Scorecard();
 let hudHints = progress.settings.hints;
 let lastMenuSig = '';
+let bannerShown = false;
 
 function applySettings(s: SettingsState): void {
   audio.setVolume(s.master);
@@ -551,16 +556,18 @@ function menuModel(): MenuModel {
     else if (h.r === 'D') totals.draws += 1;
     else totals.losses += 1;
   }
-  const level = 1 + Math.floor(progress.wins / 2);
+  const seasonWins = progress.results.filter((r) => r === 'W').length;
+  const played = progress.history.length;
   return {
-    level,
-    xp: { cur: (progress.wins % 2) * 50 + Math.min(50, progress.history.length * 5), max: 100 },
+    level: 1 + Math.floor(played / 4),
+    // Monotonic by construction: the bar only ever grows with matches played.
+    xp: { cur: (played % 4) * 25, max: 100 },
     coins: progress.wins * 50 + totals.wins * 25,
     season: {
       match: progress.seasonMatch,
       length: SEASON_LENGTH,
       results: progress.results,
-      wins: progress.wins,
+      wins: seasonWins,
       complete: seasonComplete(progress),
       difficulty: SEASON_DIFFICULTY[progress.seasonMatch] ?? 1,
     },
@@ -570,6 +577,7 @@ function menuModel(): MenuModel {
       unlocked: isUnlocked(k, progress), winsNeeded: k.winsNeeded,
     })),
     equippedKitId: progress.equipped,
+    customKit: progress.customKit,
     role: HUMAN.role,
     history: progress.history.map((h) => ({ result: h.r, blue: h.a, red: h.b, date: h.d })),
     totals,
@@ -583,7 +591,7 @@ function menuSignature(): string {
   return [
     progress.seasonMatch, progress.wins, progress.results.join(''),
     progress.equipped, c ? `${c.j},${c.s},${c.k}` : '-',
-    progress.dailyDate, progress.history.length, HUMAN.role,
+    progress.dailyDate, todayKey(), progress.history.length, HUMAN.role,
     progress.settings.master.toFixed(2), progress.settings.cameraMode,
     progress.settings.difficulty.toFixed(2), progress.settings.hints ? '1' : '0',
   ].join('|');
@@ -618,12 +626,17 @@ function startDaily(): void {
 }
 
 /** Called once when a match reaches 'finished'. */
+let runEndHandled = false;
 function resolveRunEnd(): void {
+  if(runEndHandled) return;
+  runEndHandled = true;
   const blue = match.score[0];
   const red = match.score[1];
   const result: Result = blue > red ? 'W' : blue < red ? 'L' : 'D';
   hideOnboarding();
-  recordMatchHistory(progress, blue, red);
+  // Only the run modes are recorded: the home card tells the player a friendly
+  // records nothing, and the stats screen should not disagree with it.
+  if(seasonRun || dailyRun) recordMatchHistory(progress, blue, red);
 
   const kpis = [
     { label: 'SHOTS', value: String(match.stats.shots) },
@@ -631,7 +644,7 @@ function resolveRunEnd(): void {
     { label: 'TACKLES', value: String(match.stats.tacklesWon) },
     { label: 'SAVES', value: String(match.stats.saves) },
   ];
-  const toMenu = (): void => { scorecard.hide(); match.phase = 'menu'; };
+  const toMenu = (): void => { scorecard.hide(); awaitingSeasonNext = false; match.phase = 'menu'; };
 
   let title = 'FULL TIME';
   let ribbon: string | undefined;
@@ -664,7 +677,10 @@ function resolveRunEnd(): void {
                { label: 'MENU', onClick: toMenu }];
   }
 
-  scorecard.show({ title, blue, red, result, stats: match.stats, kpis, ribbon, actions });
+  scorecard.show({
+    title, blue, red, result, stats: match.stats, kpis, ribbon, actions,
+    blueName: blueKit.name, redName: 'RED',
+  });
 }
 
 let bounceAudioT = 0, wallAudioT = 0, tickT = 0, sprayT = 0, slideSprayT = 0;
@@ -1002,6 +1018,12 @@ function renderFrame(dt:number, alpha:number, t:number){
   // the reference layout, so the canvas menu plate is suppressed instead.
   const wantMenu = phase === 'menu';
   if(wantMenu !== menu.isOpen){ if(wantMenu) menu.open(menu.currentScreen ?? 'home'); else menu.close(); }
+  // The reference's signature move: one big animated headline over the menu on
+  // first arrival. Shown once per page load so it never becomes noise.
+  if(wantMenu && !bannerShown){
+    bannerShown = true;
+    menu.banner('NEW: <em>KIT LOCKER</em>', 4200);
+  }
   // The menu and the scorecard never share the screen: the card is the end of a
   // match, the menu is the start of one.
   if(wantMenu && scorecard.isOpen) scorecard.hide();

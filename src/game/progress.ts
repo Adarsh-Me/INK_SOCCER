@@ -17,8 +17,6 @@ export type Result = 'W' | 'L' | 'D';
 export interface SettingsState {
   /** 0..1 master volume. */
   master: number;
-  /** Kept for the settings screen's SFX row; the engine currently folds it into master. */
-  sfx: number;
   cameraMode: 'chase' | 'broadcast';
   /** Difficulty multiplier for friendly matches, 0.85..1.3. */
   difficulty: number;
@@ -27,7 +25,6 @@ export interface SettingsState {
 
 export const DEFAULT_SETTINGS: SettingsState = {
   master: 0.9,
-  sfx: 1,
   cameraMode: 'chase',
   difficulty: 1,
   hints: true,
@@ -103,26 +100,45 @@ export function loadProgress(): Progress {
     const raw = loadValue(KEY, '');
     const parsed = raw ? (JSON.parse(raw) as Partial<Progress>) : {};
     const base = blank();
+    // A save is untrusted input: it may be older than this schema, hand-edited,
+    // or written by a build with a bug. Every field is normalised here so a bad
+    // value can never reach the render loop (a null master used to throw in
+    // menuSignature every frame and brick the app).
+    const num = (v: unknown, fallback: number): number =>
+      Number.isFinite(Number(v)) ? Number(v) : fallback;
+    const rawSettings = (parsed.settings ?? {}) as Partial<SettingsState>;
+    const settings: SettingsState = {
+      master: Math.min(1, Math.max(0, num(rawSettings.master, DEFAULT_SETTINGS.master))),
+      cameraMode: rawSettings.cameraMode === 'broadcast' ? 'broadcast' : 'chase',
+      difficulty: Math.min(1.3, Math.max(0.85, num(rawSettings.difficulty, DEFAULT_SETTINGS.difficulty))),
+      hints: rawSettings.hints !== false,
+    };
+    const equipped = KITS.some((k) => k.id === parsed.equipped) ? String(parsed.equipped) : base.equipped;
+    const rawCustom = parsed.customKit as { j?: unknown; s?: unknown; k?: unknown } | null | undefined;
+    const channel = (v: unknown): number | null => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 && n <= 0xffffff ? Math.round(n) : null;
+    };
+    const cj = rawCustom ? channel(rawCustom.j) : null;
+    const cs = rawCustom ? channel(rawCustom.s) : null;
+    const ck = rawCustom ? channel(rawCustom.k) : null;
+    // A tint is all-or-nothing: a partially corrupt one is dropped rather than
+    // silently rendered as black.
+    const customKit = cj !== null && cs !== null && ck !== null ? { j: cj, s: cs, k: ck } : null;
     cached = {
       seasonMatch: Math.max(0, Math.min(SEASON_LENGTH, Number(parsed.seasonMatch) || 0)),
       results: Array.isArray(parsed.results) ? parsed.results.slice(0, SEASON_LENGTH) : [],
       wins: Number(parsed.wins) || 0,
       dailyDate: typeof parsed.dailyDate === 'string' ? parsed.dailyDate : '',
       dailyDone: !!parsed.dailyDone,
-      equipped: typeof parsed.equipped === 'string' ? parsed.equipped : base.equipped,
+      equipped,
       history: Array.isArray(parsed.history)
         ? parsed.history
             .filter((h) => !!h && (h.r === 'W' || h.r === 'L' || h.r === 'D'))
             .slice(-HISTORY_MAX)
         : [],
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
-      customKit: parsed.customKit && typeof parsed.customKit === 'object'
-        ? {
-            j: Number(parsed.customKit.j) || 0,
-            s: Number(parsed.customKit.s) || 0,
-            k: Number(parsed.customKit.k) || 0,
-          }
-        : null,
+      settings,
+      customKit,
     };
   } catch {
     cached = blank();
@@ -160,12 +176,14 @@ export function isUnlocked(kit: Kit, p: Progress): boolean {
 
 /** Records one season match. Returns the kit unlocked by it, if any. */
 export function recordSeasonResult(p: Progress, result: Result): Kit | null {
+  // Snapshot what was already owned BEFORE the win is counted, otherwise the
+  // kit that this win unlocks is already inside the "before" set and `gained`
+  // is always null (the scorecard ribbon could never fire).
+  const before = new Set(KITS.filter((k) => isUnlocked(k, p)).map((k) => k.id));
   p.results.push(result);
   if (result === 'W') p.wins += 1;
   p.seasonMatch = Math.min(SEASON_LENGTH, p.seasonMatch + 1);
-  const before = new Set(KITS.filter((k) => isUnlocked(k, p)).map((k) => k.id));
-  // unlock check uses the NEW win count, so compare against the pre-match one
-  const gained = KITS.find((k) => k.winsNeeded === p.wins && !before.has(k.id)) ?? null;
+  const gained = KITS.find((k) => isUnlocked(k, p) && !before.has(k.id)) ?? null;
   saveProgress(p);
   return gained;
 }

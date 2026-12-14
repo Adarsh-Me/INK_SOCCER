@@ -279,10 +279,14 @@ export function createKitScreen(actions: MenuActions): Screen {
 
   function colours(): Colours {
     const kit = currentKit();
+    // A saved tint is the real starting point: without this the locker shows
+    // the preset colours while the 3D players already wear the custom ones, and
+    // the first pick would silently overwrite the saved parts.
+    const saved = model?.customKit ?? null;
     return {
-      jersey: picked.jersey ?? kit?.jersey ?? PALETTE[0],
-      shorts: picked.shorts ?? kit?.shorts ?? PALETTE[1],
-      socks: picked.socks ?? kit?.socks ?? PALETTE[2],
+      jersey: picked.jersey ?? saved?.j ?? kit?.jersey ?? PALETTE[0],
+      shorts: picked.shorts ?? saved?.s ?? kit?.shorts ?? PALETTE[1],
+      socks: picked.socks ?? saved?.k ?? kit?.socks ?? PALETTE[2],
     };
   }
 
