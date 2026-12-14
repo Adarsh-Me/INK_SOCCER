@@ -877,13 +877,16 @@ function renderFrame(dt:number, alpha:number, t:number){
       camera.lookAt(me.pos.x + leftX * 1.5, 0.86, me.pos.z + leftZ * 1.5);
       camera.fov = 42;
     } else {
-      const orbit = t * 0.055;
-      const rad = 30;
-      camera.position.set(Math.cos(orbit) * rad, 10.5 + Math.sin(t * 0.32) * 1.1, Math.sin(orbit) * rad * 0.8);
-      // Look past the kickoff line, not at it: the menu card covers the middle
-      // of the screen, so this keeps the players in the open left-hand third.
-      camera.lookAt(11, 1.4, 0);
-      camera.fov = 52;
+      // Home: a hero shot. The camera orbits the human at a third-person
+      // distance so the character reads at menu scale while the pitch falls away
+      // behind; the look target is pushed left to park him clear of the card.
+      const me = players[HUMAN.id];
+      const orbit = t * 0.12;
+      const rad = 4.9;
+      const leftX = Math.sin(orbit), leftZ = -Math.cos(orbit);
+      camera.position.set(me.pos.x + Math.cos(orbit) * rad, 2.85 + Math.sin(t * 0.3) * 0.28, me.pos.z + Math.sin(orbit) * rad);
+      camera.lookAt(me.pos.x + leftX * 1.9, 1.08, me.pos.z + leftZ * 1.9);
+      camera.fov = 50;
     }
     camera.updateProjectionMatrix();
   }

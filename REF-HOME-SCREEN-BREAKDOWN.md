@@ -293,3 +293,27 @@ We already have 4 kits (`INK BLUE`, `FROST`, `GOLD LEAF`, `OBSIDIAN`) tinting th
 
 Each step must keep `npm run typecheck`, `npm run build`, `probe.mjs` (19/19) and
 `keeper-check.mjs` (13/13) green.
+
+---
+
+## 8. Shipped (2026-12-14)
+
+All four screens are in the game, in `src/ui/menu/`:
+
+| Reference idea | What shipped |
+|---|---|
+| Live 3D background behind a static card | Home orbits a **hero shot** of the human player at a third-person distance; the kit locker uses a **fixed 3/4 studio camera with the player turning on the spot**, ring-lit and undimmed |
+| One cream card, thick ink border, gold = the active thing | `menu.css` design system: layered cream board, gold level badge, glossy XP, chunky 3D buttons, gold active tab, sweeping CTA gloss |
+| Big animated headline (`NEW: CUSTOMIZE!`) | `menu.banner()` — white + gold with an ink stroke, slides in on first menu open |
+| Item cards: icon → name → price/Wearing | Kit locker tiles (stripes preview, OWNED / WIN n), colour swatches, SHIRT/SHORTS/SOCKS part selector |
+| Instant live try-on | Colour picks retint the **actual 3D character** immediately (`setCelColor`), not a thumbnail |
+| One big CTA | PLAY in the card, PLAY in the locker, NEXT MATCH on the scorecard |
+| Post-run summary | Scorecard: verdict pill, score, 4 KPI boxes, kit-unlock ribbon, NEXT MATCH / MENU |
+
+Two things the reference did not have, added because our game needed them:
+a **career stats** screen (totals + last 8 results) and a **settings** screen
+(volume, camera, difficulty, hints, two-tap progress reset).
+
+Typography: the reference's rounded display face is matched with **Baloo 2**
+(variable, latin, 32 KB, bundled — no runtime network), used by both the DOM
+menu and the canvas HUD so the game reads as one product.
