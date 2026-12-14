@@ -446,6 +446,7 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   });
 
   // ---- mixer + clip slots ------------------------------------------------
+  let lastPose: Record<string, unknown> = {};
   const mixer = new AnimationMixer(inner);
 
   function slot(name: string): Slot | null {
@@ -474,6 +475,20 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   const S_jStart = slot(CLIP.jumpStart);
   const S_jAir = slot(CLIP.jumpAir);
   const S_jLand = slot(CLIP.jumpLand);
+
+  /** Debug: effective weight of every clip slot (test hook for pose bugs). */
+  const debugWeights = (): Record<string, number> => {
+    const out: Record<string, number> = {};
+    const put = (k: string, v: Slot | null) => { if (v) out[k] = +v.a.getEffectiveWeight().toFixed(3); };
+    put('idle', S_idle); put('jog', S_jog); put('run', S_run);
+    put('slideStart', S_slideStart); put('slideLoop', S_slideLoop); put('slideExit', S_slideExit);
+    put('knock', S_knock); put('getUp', S_getUp); put('throw', S_throw);
+    put('jumpStart', S_jStart); put('jumpAir', S_jAir); put('jumpLand', S_jLand);
+    return out;
+  };
+
+  /** Debug: the pose params this rig last received. */
+  const debugPose = (): Record<string, unknown> => lastPose;
 
   const STRIDE_RUN = RUN_STRIDE_ASSET * tpl.scale;
   const STRIDE_JOG = STRIDE_RUN * JOG_STRIDE_RATIO;
@@ -532,6 +547,7 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   }
 
   function setPose(p: PoseParams): void {
+    lastPose = { dt: p.dt, simTime: p.simTime, sliding: p.sliding, stunned: p.stunned, slideElapsed: p.slideElapsed, stunElapsed: p.stunElapsed, jumpT: p.jumpT, diveT: p.diveT, celebrate: p.celebrate, dodge: p.dodge, speed01: p.speed01 };
     const rawDt = p.dt ?? 1 / 60;
     const dt = Number.isFinite(rawDt) ? clamp(rawDt, 1e-4, 0.05) : 1 / 60;
     const simRaw = p.simTime;
@@ -920,6 +936,8 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     group: root,
     setPose,
     setKitColor,
+    debugWeights,
+    debugPose,
     // rig-lab probe: exact world rotation + head position of a bone
     debugBoneWorld: (name: string) => {
       const b = bones.get(name);

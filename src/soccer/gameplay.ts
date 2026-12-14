@@ -531,7 +531,12 @@ export class Gameplay {
         if(this.slideHitCd.has(key)) continue;
         const d = this.distXZ(p.pos,o.pos);
         const ballClose = this.distXZ(p.pos,ball.pos) < 1.5 && ball.pos.y < 1.3;
-        if(d < 1.15 || ballClose){
+        // A slide only ever touches a player it is actually next to. The old
+        // `d < 1.15 || ballClose` made ballClose a field-wide condition: sliding
+        // anywhere near the ball stunned EVERY opponent on the pitch, which is
+        // why whole teams used to collapse on the ground (especially at kickoff,
+        // where the ball sits in the middle of everyone).
+        if(d < 1.15 || (ballClose && d < 1.8)){
           this.slideHitCd.set(key, 0.7);
           // The DODGE is full invincibility: the shielded body AND the ball pass
           // straight through a slide, so the challenger keeps sliding with no

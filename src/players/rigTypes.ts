@@ -49,6 +49,10 @@ export interface PlayerRig {
   group: import('three').Group;
   setPose(p: PoseParams): void;
   setKitColor(kit: number, shorts: number, socks: number): void;
+  /** Debug only: effective weight of each clip slot. */
+  debugWeights?: () => Record<string, number>;
+  /** Debug only: the last PoseParams this rig received. */
+  debugPose?: () => Record<string, unknown>;
   /** Debug only (rig lab): world quaternion + position of a bone. */
   debugBoneWorld?: (name: string) => { q: [number, number, number, number]; p: [number, number, number] } | null;
 }

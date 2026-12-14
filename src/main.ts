@@ -1003,6 +1003,13 @@ function stats(){
     shieldPlayer(id:number, sec=1.2){ players[id].shieldT = sec; },
     abilityRects: ()=> hud.debugAbilityRects(),
     audioState: ()=> audio.debugState(),
+    /** Test hook: pelvis height of every rig (standing ~0.95 m, on the floor < 0.45). */
+    pelvisY: ()=> rigs.map(r=>{ const b = r.debugBoneWorld?.('pelvis'); return b ? +b.p[1].toFixed(3) : null; }),
+    /** Test hook: rig transform, to tell a collapsed pose from a scaled/sunk rig. */
+    rigXform: ()=> rigs.map(r=>({ gy:+r.group.position.y.toFixed(3), s:+r.group.scale.y.toFixed(3) })),
+    /** Test hook: clip weights of one rig. */
+    rigWeights: (id=0)=> rigs[id]?.debugWeights?.() ?? null,
+    rigPose: (id=0)=> rigs[id]?.debugPose?.() ?? null,
     /** Test hook: force a match score (season/daily flow tests). */
     setScore: (home:number, away:number)=>{ match.score = [home, away]; },
   teleportPlayer(id:number,x:number,z:number,heading:number){ const p=players[id]; p.pos.set(x,0,z); p.prevPos.copy(p.pos); p.vel.set(0,0,0); p.speed=0; p.heading=heading; },

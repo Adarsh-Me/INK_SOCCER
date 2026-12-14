@@ -39,7 +39,7 @@ export class ShieldAura {
     const flat = -Math.PI / 2;
     const ringGeo = new THREE.RingGeometry(0.56, 0.74, 44);
     const waveGeo = new THREE.RingGeometry(0.74, 0.80, 44);
-    const haloGeo = new THREE.TorusGeometry(0.40, 0.028, 8, 28);
+    const haloGeo = new THREE.TorusGeometry(0.33, 0.018, 8, 28);
     const shockGeo = new THREE.RingGeometry(0.20, 0.30, 40);
 
     const mat = (color: number, opacity: number) => new THREE.MeshBasicMaterial({
@@ -50,9 +50,9 @@ export class ShieldAura {
     for (let i = 0; i < count; i++) {
       const ring = new THREE.Mesh(ringGeo, mat(GOLD, 0));
       ring.rotation.x = flat; ring.position.y = 0.045; ring.renderOrder = 6;
-      const wave = new THREE.Mesh(waveGeo, mat(GOLD_HOT, 0));
+      const wave = new THREE.Mesh(waveGeo, mat(GOLD, 0));
       wave.rotation.x = flat; wave.position.y = 0.05; wave.renderOrder = 6;
-      const halo = new THREE.Mesh(haloGeo, mat(GOLD_HOT, 0));
+      const halo = new THREE.Mesh(haloGeo, mat(GOLD, 0));
       halo.rotation.x = Math.PI / 2; halo.position.y = 1.12; halo.renderOrder = 6;
       const shock = new THREE.Mesh(shockGeo, mat(GOLD_HOT, 0));
       shock.rotation.x = flat; shock.position.y = 0.05; shock.renderOrder = 7;
@@ -82,15 +82,17 @@ export class ShieldAura {
       return;
     }
 
-    // The pulse speeds up as the window closes: 5 Hz when fresh, ~13 Hz at the end.
-    const hz = 5 + 8 * (1 - p);
+    // A slow pulse only. It used to run 5 -> 13 Hz, which read as the CHARACTER
+    // flickering: the halo sits on his waist, and at 13 Hz the additive gold
+    // strobes across the cel shading.
+    const hz = 2.2 + 1.4 * (1 - p);
     const pulse = 0.5 + 0.5 * Math.sin(s.phase * Math.PI * 2 * hz);
 
     s.ring.visible = active;
     if (active) {
       s.ring.position.set(x, 0.045, z);
       s.ring.scale.setScalar(1 + 0.06 * pulse);
-      (s.ring.material as THREE.MeshBasicMaterial).opacity = (0.35 + 0.5 * pulse) * p;
+      (s.ring.material as THREE.MeshBasicMaterial).opacity = (0.22 + 0.26 * pulse) * p;
     }
 
     // expanding hoop that keeps sweeping outward while the shield is up
@@ -99,15 +101,16 @@ export class ShieldAura {
       const sweep = (s.phase * 1.6) % 1;
       s.wave.position.set(x, 0.05, z);
       s.wave.scale.setScalar(1 + 0.85 * sweep);
-      (s.wave.material as THREE.MeshBasicMaterial).opacity = 0.55 * p * (1 - sweep);
+      (s.wave.material as THREE.MeshBasicMaterial).opacity = 0.34 * p * (1 - sweep);
     }
 
     s.halo.visible = active;
     if (active) {
-      s.halo.position.set(x + Math.sin(heading) * 0.02, 1.12, z + Math.cos(heading) * 0.02);
+      // The halo is steady and dim: it marks the body without strobing it.
+      s.halo.position.set(x + Math.sin(heading) * 0.02, 1.02, z + Math.cos(heading) * 0.02);
       s.halo.rotation.z = heading;
-      s.halo.scale.setScalar(1 + 0.05 * pulse);
-      (s.halo.material as THREE.MeshBasicMaterial).opacity = (0.30 + 0.45 * pulse) * p;
+      s.halo.scale.setScalar(1 + 0.02 * pulse);
+      (s.halo.material as THREE.MeshBasicMaterial).opacity = (0.12 + 0.06 * pulse) * p;
     }
 
     s.shock.visible = s.shockT < SHOCK_TIME;
@@ -115,7 +118,7 @@ export class ShieldAura {
       const k = s.shockT / SHOCK_TIME;
       s.shock.position.set(x, 0.05, z);
       s.shock.scale.setScalar(1 + 3.2 * k);
-      (s.shock.material as THREE.MeshBasicMaterial).opacity = 0.85 * (1 - k);
+      (s.shock.material as THREE.MeshBasicMaterial).opacity = 0.7 * (1 - k);
     }
   }
 
