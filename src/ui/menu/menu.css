@@ -22,6 +22,17 @@
   font-display: swap;
 }
 
+/* Pixel display face for the wordmark, CTAs, titles and tabs. Closest free
+   match to the chunky rounded pixel look of the reference sheet; body copy
+   stays on Archivo so 10-13 px labels remain readable. */
+@font-face {
+  font-family: 'InkPixel';
+  src: url('../../assets/fonts/pixelify.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 #menu-root {
   position: absolute;
   inset: 0;
@@ -58,6 +69,7 @@
   --blue: #4c8dff;
   --r-card: 26px;
   --r-btn: 14px;
+  --font-display: 'InkPixel', 'InkDisplay', ui-rounded, system-ui, sans-serif;
 }
 
 /* ---- backdrop ----------------------------------------------------------- */
@@ -150,7 +162,7 @@
   box-shadow: 0 0 14px rgba(140, 100, 255, 0.5);
 }
 .im-lvcap { font-size: 10px; font-weight: 800; opacity: 0.9; }
-.im-lvnum { font-size: 15px; font-weight: 800; }
+.im-lvnum { font-family: var(--font-display); font-size: 15px; font-weight: 700; }
 .im-xp { min-width: 168px; }
 .im-xp-track {
   height: 11px;
@@ -175,6 +187,7 @@
 
 .im-top-right { display: flex; align-items: center; gap: 8px; }
 .im-currency {
+  font-family: var(--font-display);
   display: flex; align-items: center; gap: 7px;
   padding: 4px 6px 4px 7px;
   border: 3px solid rgba(255, 255, 255, 0.16);
@@ -230,6 +243,7 @@
   align-items: baseline;
   gap: 0.08em;
   white-space: nowrap;
+  font-family: var(--font-display);
 }
 .im-brand .b1,
 .im-brand .b2,
@@ -241,16 +255,16 @@
   paint-order: stroke fill;
   text-shadow: 0 7px 0 rgba(11, 8, 24, 0.85), 0 16px 26px rgba(0, 0, 0, 0.55);
 }
-.im-brand .b1 { font-size: 52px; color: #ffffff; }
+.im-brand .b1 { font-size: 64px; color: #ffffff; }
 .im-brand .b2 {
-  font-size: 25px; color: #cfe2ff;
+  font-size: 30px; color: #cfe2ff;
   -webkit-text-stroke-width: 6px;
   align-self: center;
 }
-.im-brand .b3 { font-size: 52px; color: var(--gold); }
+.im-brand .b3 { font-size: 64px; color: var(--gold); }
 .im-brand-ball {
   align-self: center;
-  width: 38px; height: 38px;
+  width: 46px; height: 46px;
   margin-left: 10px;
   border-radius: 50%;
   border: 4px solid var(--ink);
@@ -357,6 +371,7 @@
 }
 
 .im-card-title {
+  font-family: var(--font-display);
   text-align: center;
   font-size: 25px; font-weight: 800; letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -394,6 +409,7 @@
 .im-arrow:disabled { opacity: 0.35; cursor: default; }
 
 .im-pill {
+  font-family: var(--font-display);
   flex: 1;
   min-width: 0;
   border: 3px solid #0a4d1e;
@@ -422,6 +438,7 @@
   margin: 8px 0 5px;
 }
 .im-dot {
+  font-family: var(--font-display);
   width: 30px; height: 30px;
   display: grid; place-items: center;
   border: 3px solid #0a0716;
@@ -465,6 +482,7 @@
 }
 .im-stat .ico { font-size: 22px; line-height: 1.25; }
 .im-stat .v {
+  font-family: var(--font-display);
   font-size: 26px; font-weight: 800; letter-spacing: 0.01em;
   color: #ffffff;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), 0 0 18px rgba(150, 190, 255, 0.4);
@@ -537,6 +555,7 @@
 /* ---- CTA --------------------------------------------------------------- */
 .im-cta {
   position: relative;
+  font-family: var(--font-display);
   display: block;
   width: 100%;
   overflow: hidden;
@@ -602,6 +621,7 @@
 }
 .im-tab {
   position: relative;
+  font-family: var(--font-display);
   min-width: 108px;
   border: 3px solid rgba(150, 190, 255, 0.24);
   border-radius: 16px;
@@ -609,7 +629,7 @@
   color: var(--muted);
   font-family: inherit;
   padding: 8px 12px 9px;
-  font-size: 12px; font-weight: 800; letter-spacing: 0.1em;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.08em;
   text-transform: uppercase;
   line-height: 1.1;
   cursor: pointer;
@@ -666,6 +686,7 @@
 }
 .im-sidecard .txt { min-width: 0; }
 .im-sidecard .txt b {
+  font-family: var(--font-display);
   display: block;
   font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -854,6 +875,7 @@
 .im-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 .im-banner {
+  font-family: var(--font-display);
   position: absolute;
   left: 28px; bottom: 96px;
   font-size: 40px; font-weight: 800; letter-spacing: -0.005em;
@@ -939,6 +961,7 @@
   padding-top: 22px;
 }
 .im-score .ft {
+  font-family: var(--font-display);
   display: inline-block;
   font-size: 12px; font-weight: 800; letter-spacing: 0.32em;
   color: var(--paper);
@@ -949,6 +972,7 @@
   margin-bottom: 10px;
 }
 .im-score .verdict {
+  font-family: var(--font-display);
   display: block;
   width: fit-content;
   margin: 0 auto 12px;
@@ -975,6 +999,7 @@
 .im-score .team.blue { color: #7fb0ff; text-align: right; }
 .im-score .team.red { color: #ff8a8a; text-align: left; }
 .im-score .score {
+  font-family: var(--font-display);
   flex: 0 0 auto;
   font-size: 52px; font-weight: 800; letter-spacing: 0.02em;
   color: #ffffff;
