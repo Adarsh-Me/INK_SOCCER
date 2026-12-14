@@ -87,10 +87,13 @@ export class Scorecard {
     root.style.display = 'grid';
     root.style.placeItems = 'center';
     root.style.padding = '16px'; // keeps the card off the screen edge on phones
-    root.style.background = 'rgba(10, 6, 22, .72)';
+    root.style.background = 'rgba(6, 9, 14, 0.74)';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', data.title);
+    // The full-time card sits over the same cooled-down pitch as the menu, so
+    // the dark card does not have to fight a bright lavender stadium behind it.
+    document.body.classList.add('scorecard-open');
 
     const { card, fills } = this.build(data, abort.signal);
     root.appendChild(card);
@@ -120,6 +123,7 @@ export class Scorecard {
     this.abort = null;
     this.root?.remove();
     this.root = null;
+    document.body.classList.remove('scorecard-open');
   }
 
   private build(data: ScoreData, signal: AbortSignal): { card: HTMLDivElement; fills: BarFill[] } {
