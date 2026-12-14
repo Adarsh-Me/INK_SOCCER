@@ -865,17 +865,16 @@ function renderFrame(dt:number, alpha:number, t:number){
   if(phase === 'menu'){
     camera.up.set(0,1,0);
     if(menu.currentScreen === 'kit'){
-      // Kit locker: a close turntable on the human player. The card sits on the
-      // right, so the look target is pushed to its right — that puts the player
-      // in the open left third, big enough to see a colour change land.
+      // Kit locker: a fixed 3/4 "studio" framing on the human player; the player
+      // turns on the spot instead of the camera orbiting, so the silhouette and
+      // the shirt stay readable the whole time. The card sits on the right, so
+      // the look target is pushed left to park the player in the open third.
       const me = players[HUMAN.id];
-      const a = t * 0.32;
-      const rad = 4.8;
-      // Offset the look target to the player's LEFT so the player lands in the
-      // open left third, clear of the card that sits on the right.
+      const a = 2.15;
+      const rad = 4.3;
       const leftX = Math.sin(a), leftZ = -Math.cos(a);
-      camera.position.set(me.pos.x + Math.cos(a) * rad, 2.75, me.pos.z + Math.sin(a) * rad);
-      camera.lookAt(me.pos.x + leftX * 1.55, 1.15, me.pos.z + leftZ * 1.55);
+      camera.position.set(me.pos.x + Math.cos(a) * rad, 2.35, me.pos.z + Math.sin(a) * rad);
+      camera.lookAt(me.pos.x + leftX * 1.5, 0.86, me.pos.z + leftZ * 1.5);
       camera.fov = 42;
     } else {
       const orbit = t * 0.055;
@@ -909,6 +908,11 @@ function renderFrame(dt:number, alpha:number, t:number){
     const hd = prevHeading[i] + dh*alpha;
     const rig = rigs[i];
     rig.group.position.copy(_rp); rig.group.rotation.y = hd;
+    // Kit locker: the human turns on the spot so every side of the kit is visible
+    // without ever moving the camera.
+    if(phase === 'menu' && menu.currentScreen === 'kit' && i === HUMAN.id){
+      rig.group.rotation.y = hd + t * 0.7;
+    }
     // runPhase advances in fixedStep (sim-time), not here (render dt lied under simulate()).
     const celebrate = (phase==='goal' && p.team===match.scorerTeam) || (phase==='finished' && p.team===winner);
     const adv = Math.max(0, locoDist[i] - locoShown[i]);
