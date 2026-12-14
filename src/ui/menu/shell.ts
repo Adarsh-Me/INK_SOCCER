@@ -1,13 +1,14 @@
 /**
  * MenuShell — the persistent frame around every DOM menu screen.
  *
- * Owns the root node, the top bar (level / XP / coins), the stage that hosts one
- * screen at a time, the bottom tab bar and the toast. Screens never touch any of
- * that; they build one element and get `refresh(model)` whenever something the
- * shell knows about changes.
+ * Layout follows a premium mobile front-end: a currency/profile bar across the
+ * top, a floating wordmark over the live scene, the screen's card in the middle,
+ * and a dock at the bottom (daily reward · tab bar · update promo).
  *
- * The 3D pitch keeps rendering behind it (main.ts leaves the menu phase running),
- * so the scrim is deliberately translucent — the live scene IS the backdrop.
+ * Screens never touch any of that; they build one element and get
+ * `refresh(model)` whenever something the shell knows about changes. The 3D
+ * pitch keeps rendering behind it, so the scrim is deliberately translucent —
+ * the live scene IS the backdrop.
  */
 import './menu.css';
 import type {
@@ -32,12 +33,18 @@ export class MenuShell {
   private root: HTMLDivElement;
   private stage: HTMLDivElement;
   private tabsBar: HTMLDivElement;
-  private levelEl: HTMLDivElement;
+  private levelEl: HTMLElement;
   private xpFill: HTMLDivElement;
   private xpLabel: HTMLDivElement;
   private coinsEl: HTMLDivElement;
   private toastEl: HTMLDivElement;
   private bannerEl: HTMLDivElement;
+  private dailyCard!: HTMLButtonElement;
+  private dailySub!: HTMLSpanElement;
+  private promoCard!: HTMLButtonElement;
+  private soundBtn!: HTMLButtonElement;
+  private fsBtn!: HTMLButtonElement;
+  private nameEl!: HTMLSpanElement;
 
   private readonly screens = new Map<ScreenId, Screen>();
   private readonly factories = new Map<ScreenId, ScreenFactory>();
@@ -59,23 +66,87 @@ export class MenuShell {
 
     // ---- top bar ----------------------------------------------------------
     const top = el('div', 'im-top');
-    this.levelEl = el('div', 'im-level', '1');
+
+    // profile: avatar + name
+    const profile = el('div', 'im-profile');
+    const avatar = el('div', 'im-avatar', 'P');
+    const nameWrap = el('div', 'im-nameline');
+    this.nameEl = el('span', 'im-name', 'PLAYER');
+    nameWrap.append(this.nameEl, el('span', 'im-caret', '▾'));
+    profile.append(avatar, nameWrap);
+
+    // level + xp
+    const level = el('div', 'im-levelbox');
+    const lv = el('div', 'im-lvlabel');
+    this.levelEl = el('span', 'im-lvnum', '1');
+    lv.append(el('span', 'im-lvcap', 'Lv.'), this.levelEl);
     const xp = el('div', 'im-xp');
     const track = el('div', 'im-xp-track');
     this.xpFill = el('div', 'im-xp-fill');
     this.xpFill.style.width = '0%';
     track.appendChild(this.xpFill);
-    this.xpLabel = el('div', 'im-xp-label', '0 / 0');
+    this.xpLabel = el('div', 'im-xp-label', '0 / 0 XP');
     xp.append(track, this.xpLabel);
-    const spacer = el('div', 'im-spacer');
-    this.coinsEl = el('div', 'im-coins');
-    this.coinsEl.append(el('span', 'dot'), el('span', 'v', '0'));
-    top.append(this.levelEl, xp, spacer, this.coinsEl);
+    level.append(lv, xp);
+
+    // right cluster: currency + icon buttons
+    const right = el('div', 'im-top-right');
+
+    this.coinsEl = el('div', 'im-currency');
+    this.coinsEl.append(el('span', 'coin'), el('span', 'v', '0'), el('span', 'plus', '+'));
+    this.coinsEl.title = 'Season wins banked';
+
+    this.soundBtn = el('button', 'im-iconbtn', '🔊') as HTMLButtonElement;
+    this.soundBtn.type = 'button';
+    this.soundBtn.title = 'Mute / unmute';
+    this.soundBtn.addEventListener('click', () => {
+      actions.click();
+      actions.toggleMute();
+    });
+
+    this.fsBtn = el('button', 'im-iconbtn', '⛶') as HTMLButtonElement;
+    this.fsBtn.type = 'button';
+    this.fsBtn.title = 'Fullscreen';
+    this.fsBtn.addEventListener('click', () => {
+      actions.click();
+      const doc = document;
+      if (doc.fullscreenElement) void doc.exitFullscreen?.();
+      else void doc.documentElement.requestFullscreen?.().catch(() => {});
+    });
+
+    right.append(this.coinsEl, this.soundBtn, this.fsBtn);
+
+    top.append(profile, level, el('div', 'im-spacer'), right);
+
+    // ---- floating wordmark ------------------------------------------------
+    const brand = el('div', 'im-brand');
+    brand.append(
+      el('span', 'b1', 'INK'),
+      el('span', 'b2', 'snow'),
+      el('span', 'b3', 'STRIKER'),
+      el('span', 'im-brand-ball'),
+    );
+    const tagline = el('div', 'im-tagline', 'Step onto the field…');
+    const brandWrap = el('div', 'im-brandwrap');
+    brandWrap.append(brand, tagline);
 
     // ---- stage ------------------------------------------------------------
     this.stage = el('div', 'im-stage');
 
-    // ---- tab bar ----------------------------------------------------------
+    // ---- bottom dock ------------------------------------------------------
+    const dock = el('div', 'im-dock');
+
+    this.dailyCard = el('button', 'im-sidecard daily') as HTMLButtonElement;
+    this.dailyCard.type = 'button';
+    const dailyIco = el('div', 'ico', '🎁');
+    const dailyTxt = el('div', 'txt');
+    dailyTxt.append(el('b', undefined, 'DAILY REWARD'), this.dailySub = el('span', undefined, 'Claim it'));
+    this.dailyCard.append(dailyIco, dailyTxt, el('span', 'chev', '›'));
+    this.dailyCard.addEventListener('click', () => {
+      actions.click();
+      actions.startDaily();
+    });
+
     this.tabsBar = el('div', 'im-tabs');
     for (const tab of TABS) {
       const btn = el('button', 'im-tab') as HTMLButtonElement;
@@ -91,7 +162,20 @@ export class MenuShell {
       this.tabsBar.appendChild(btn);
     }
 
-    shell.append(top, this.stage, this.tabsBar);
+    this.promoCard = el('button', 'im-sidecard promo') as HTMLButtonElement;
+    this.promoCard.type = 'button';
+    const promoIco = el('div', 'ico', '👕');
+    const promoTxt = el('div', 'txt');
+    promoTxt.append(el('b', undefined, 'KIT LOCKER'), el('span', undefined, 'Tint your kit'));
+    this.promoCard.append(promoIco, promoTxt, el('span', 'chev', '›'));
+    this.promoCard.addEventListener('click', () => {
+      actions.click();
+      actions.show('kit');
+    });
+
+    dock.append(this.dailyCard, this.tabsBar, this.promoCard);
+
+    shell.append(top, brandWrap, this.stage, dock);
     this.root.appendChild(shell);
 
     // ---- floating bits ----------------------------------------------------
@@ -167,11 +251,22 @@ export class MenuShell {
     this.levelEl.textContent = String(model.level);
     const frac = model.xp.max > 0 ? Math.min(1, Math.max(0, model.xp.cur / model.xp.max)) : 0;
     this.xpFill.style.width = (frac * 100).toFixed(1) + '%';
-    this.xpLabel.textContent = `${Math.round(model.xp.cur)} / ${Math.round(model.xp.max)}`;
+    this.xpLabel.textContent = `${Math.round(model.xp.cur)} / ${Math.round(model.xp.max)} XP`;
     const coins = this.coinsEl.querySelector('.v');
     if (coins) coins.textContent = formatCount(model.coins);
 
+    this.nameEl.textContent = model.role === 'keeper' ? 'KEEPER' : 'STRIKER';
+    this.dailySub.textContent = model.daily.ready ? 'Claim it' : 'Come back tomorrow';
+    this.dailyCard.classList.toggle('done', !model.daily.ready);
+    this.dailyCard.disabled = !model.daily.ready;
+
     if (this.current) this.screens.get(this.current)?.refresh(model);
+  }
+
+  /** Reflect the live audio mute state on the header button. */
+  setMuted(muted: boolean): void {
+    this.soundBtn.textContent = muted ? '🔇' : '🔊';
+    this.soundBtn.classList.toggle('off', muted);
   }
 
   /** Short confirmation pill above the tab bar. */

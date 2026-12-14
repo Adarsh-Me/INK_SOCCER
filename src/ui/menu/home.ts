@@ -102,15 +102,6 @@ export function createHomeScreen(actions: MenuActions): Screen {
     const m = model;
     root.replaceChildren();
 
-    // ---- logo ------------------------------------------------------------
-    const logo = el('div', 'im-logo');
-    logo.append(
-      el('span', 'w1', 'INK'),
-      el('span', 'w2', 'snow'),
-      el('span', 'w3', 'STRIKER'),
-    );
-    root.appendChild(logo);
-
     // ---- mode cycler -----------------------------------------------------
     const row = el('div', 'im-row');
     const prev = el('button', 'im-arrow', '◀') as HTMLButtonElement;

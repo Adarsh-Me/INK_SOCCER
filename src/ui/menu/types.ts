@@ -82,6 +82,8 @@ export interface MenuActions {
   setSettings(patch: Partial<SettingsState>): void;
   /** Wipe saved progress (season, kits, history). */
   resetProgress(): void;
+  /** Flip the master mute (header speaker button). */
+  toggleMute(): void;
   /** Navigate to another screen. */
   show(id: ScreenId): void;
   /** Leave the menu and start a match (same as play, kept for cards). */

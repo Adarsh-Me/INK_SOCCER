@@ -39,6 +39,12 @@
       /* Kit locker: the framed character is the subject, so the 3D layer is
          lifted a touch. Menus only — gameplay is never filtered. */
       body.menu-showcase #gl { filter: brightness(1.17) saturate(1.06); transition: filter 220ms ease; }
+      /* Every other menu screen sits over a dimmed, cooler version of the pitch
+         so the dark panels read as foreground. Never applied in gameplay. */
+      body.menu-open:not(.menu-showcase) #gl {
+        filter: brightness(0.56) saturate(1.22) contrast(1.08);
+        transition: filter 240ms ease;
+      }
       #hud { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
       #boot { position:absolute; inset:0; display:grid; place-items:center; background:#241a3d; color:#f2e6ff; letter-spacing:.35em; font-size:13px; font-weight:700; text-transform:uppercase; transition:opacity .5s ease; z-index:30; }
       #boot.gone { opacity:0; pointer-events:none; }

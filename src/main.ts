@@ -283,6 +283,7 @@ window.addEventListener('keydown', (e)=>{
   if(e.code !== 'KeyM' || e.repeat) return;
   const next = !audio.isMuted();
   audio.setMuted(next); setPlatformMuted(next); saveValue('ink.muted', next ? '1' : '0');
+  menu.setMuted(next);
 });
 
 /** Fire one action from an on-screen ability chip (click/tap on the HUD). */
@@ -526,7 +527,15 @@ const menuActions: MenuActions = {
     blueKit = currentKit(progress);
     applyEquippedKit(blueKit);
     applySettings(progress.settings);
+    menu.setMuted(audio.isMuted());
     menu.toast('PROGRESS RESET');
+  },
+  toggleMute: () => {
+    const next = !audio.isMuted();
+    audio.setMuted(next);
+    setPlatformMuted(next);
+    saveValue('ink.muted', next ? '1' : '0');
+    menu.setMuted(next);
   },
   show: (id) => menu.open(id),
   hide: () => menu.close(),
@@ -541,6 +550,7 @@ menu.register('settings', createSettingsScreen);
 
 applySettings(progress.settings);
 applyEquippedKit(blueKit);
+menu.setMuted(audio.isMuted());
 if (progress.customKit) {
   const c = progress.customKit;
   for (const id of [0, 2, 3]) rigs[id]?.setKitColor(c.j, c.s, c.k);
@@ -882,10 +892,10 @@ function renderFrame(dt:number, alpha:number, t:number){
       // behind; the look target is pushed left to park him clear of the card.
       const me = players[HUMAN.id];
       const orbit = t * 0.12;
-      const rad = 4.9;
+      const rad = 4.2;
       const leftX = Math.sin(orbit), leftZ = -Math.cos(orbit);
-      camera.position.set(me.pos.x + Math.cos(orbit) * rad, 2.85 + Math.sin(t * 0.3) * 0.28, me.pos.z + Math.sin(orbit) * rad);
-      camera.lookAt(me.pos.x + leftX * 1.9, 1.08, me.pos.z + leftZ * 1.9);
+      camera.position.set(me.pos.x + Math.cos(orbit) * rad, 2.62 + Math.sin(t * 0.3) * 0.22, me.pos.z + Math.sin(orbit) * rad);
+      camera.lookAt(me.pos.x + leftX * 1.75, 1.0, me.pos.z + leftZ * 1.75);
       camera.fov = 50;
     }
     camera.updateProjectionMatrix();
