@@ -439,9 +439,9 @@ interface FaceStyle {
   mouth: 'smirk' | 'flat' | 'grin' | 'smile' | 'open';
 }
 
-const EYE_CX = 0.0435;
+const EYE_CX = 0.0408;
 const EYE_CY = 1.641;
-const BROW_X: [number, number, number, number] = [0.016, 0.034, 0.053, 0.072];
+const BROW_X: [number, number, number, number] = [0.0145, 0.0305, 0.0475, 0.0645];
 
 // Eye / brow / mouth personalities keyed by the same style 0..5 as the hair.
 const FACE_STYLES: FaceStyle[] = [
@@ -463,33 +463,41 @@ function addFace(b: PlanBuilder, style: number): void {
   }
 
   // ---- eyes ---------------------------------------------------------------
+  // Scaled down from the first pass: 5.2 cm eyes on a 20 cm head read bug-eyed
+  // up close. 0.80 keeps them readable from chase distance without dominating
+  // the face; sparks and lash arc scale with them.
+  const ES = 0.80;
+  const ea = f.a * ES, eb = f.b * ES;
+  const epa = f.pa * ES, epb = f.pb * ES;
+  const elash = f.lash * 0.86;
+  const ebrowT = f.browT * 0.84;
   for (const side of [1, -1] as const) {
     const ex = side * EYE_CX, ey = EYE_CY;
-    b.add('Head', 'paper', patchGeo(ex, ey, f.a, f.b, f.n, LIFT_SCLERA));
+    b.add('Head', 'paper', patchGeo(ex, ey, ea, eb, f.n, LIFT_SCLERA));
     // pupil: big, slightly toward the nose = focused forward gaze
-    const px = ex - side * 0.0012, py = ey - 0.0005;
-    b.add('Head', 'ink', patchGeo(px, py, f.pa, f.pb, 2.0, LIFT_PUPIL));
+    const px = ex - side * 0.0010, py = ey - 0.0004;
+    b.add('Head', 'ink', patchGeo(px, py, epa, epb, 2.0, LIFT_PUPIL));
     // one big upper dot + one tiny lower dot (classic cel eye spark)
-    b.add('Head', 'spark', patchGeo(px - 0.0050, py + 0.0082, 0.0050, 0.0054, 2.0, LIFT_SPARK));
-    b.add('Head', 'spark', patchGeo(px + 0.0052, py - 0.0058, 0.0021, 0.0023, 2.0, LIFT_SPARK));
+    b.add('Head', 'spark', patchGeo(px - 0.0040, py + 0.0066, 0.0040, 0.0043, 2.0, LIFT_SPARK));
+    b.add('Head', 'spark', patchGeo(px + 0.0042, py - 0.0046, 0.0017, 0.0019, 2.0, LIFT_SPARK));
 
     // upper lash: thick drawn arc over the top of the sclera, flicked at the
     // outer corner. Sampled in local +x and mirrored for the right eye.
     const lashPts: [number, number][] = [];
-    const LA = f.a + 0.0014, LB = f.b + 0.0018;
+    const LA = ea + 0.0012, LB = eb + 0.0015;
     const steps = 7;
     for (let i = 0; i <= steps; i++) {
       const t = Math.PI * (0.94 - 0.88 * (i / steps));
       const [lx, ly] = superPt(LA, LB, f.n, t);
-      lashPts.push([ex + side * lx, ey + ly + 0.0030]);
+      lashPts.push([ex + side * lx, ey + ly + 0.0024]);
     }
-    lashPts.push([ex + side * (f.a + 0.0072), ey + f.b * 0.58 + 0.0052]); // outer flick
-    b.add('Head', 'ink', strokeGeo(lashPts, f.lash, LIFT_INK + 0.0034, 0.42));
+    lashPts.push([ex + side * (ea + 0.0060), ey + eb * 0.58 + 0.0044]); // outer flick
+    b.add('Head', 'ink', strokeGeo(lashPts, elash, LIFT_INK + 0.0034, 0.42));
 
     // brow: tapered ink stroke, inner -> outer, per-style angle
     const browPts: [number, number][] = [];
     for (let i = 0; i < 4; i++) browPts.push([side * BROW_X[i]!, f.brow[i]!]);
-    b.add('Head', 'brow', strokeGeo(browPts, f.browT, LIFT_BROW, 0.62));
+    b.add('Head', 'brow', strokeGeo(browPts, ebrowT, LIFT_BROW, 0.62));
   }
 
   // ---- nose ---------------------------------------------------------------
@@ -517,27 +525,27 @@ function addFace(b: PlanBuilder, style: number): void {
     ng.setIndex(idx);
     ng.computeVertexNormals();
     b.add('Head', 'skin', ng);
-    b.add('Head', 'skin', ellipsoid(0, apexY - 0.001, tipZ + 0.0005, 0.0088, 0.0082, 0.0090, 0, 0, 0, 12, 9));
+    b.add('Head', 'skin', ellipsoid(0, apexY - 0.001, tipZ + 0.0005, 0.0076, 0.0071, 0.0078, 0, 0, 0, 12, 9));
     // soft shade under the nose so the wedge reads from the front
-    b.add('Head', 'skinShade', ellipsoid(0, 1.5825, faceZ(0, 1.5825) + 0.0062, 0.0135, 0.0032, 0.0040, 0, 0, 0, 10, 6));
+    b.add('Head', 'skinShade', ellipsoid(0, 1.5825, faceZ(0, 1.5825) + 0.0062, 0.0112, 0.0028, 0.0036, 0, 0, 0, 10, 6));
   }
 
   // ---- mouth --------------------------------------------------------------
   const MY = 1.566;
   if (f.mouth === 'grin' || f.mouth === 'open') {
     const open = f.mouth === 'grin'
-      ? { a: 0.0268, b: 0.0102, n: 2.55 }
-      : { a: 0.0200, b: 0.0092, n: 2.30 };
+      ? { a: 0.0206, b: 0.0078, n: 2.55 }
+      : { a: 0.0156, b: 0.0070, n: 2.30 };
     b.add('Head', 'ink', patchGeo(0, MY - 0.0015, open.a, open.b, open.n, LIFT_INK));
     b.add('Head', 'paper', patchGeo(0, MY + 0.0022, open.a * 0.80, open.b * 0.36, 3.0, LIFT_INK + 0.0034));
-    b.add('Head', 'ink', strokeGeo([[0, MY - open.b - 0.0055], [0.001, MY - open.b - 0.0060]], 0.005, LIFT_INK, 0.7));
+    b.add('Head', 'ink', strokeGeo([[0, MY - open.b - 0.0042], [0.001, MY - open.b - 0.0046]], 0.0040, LIFT_INK, 0.7));
   } else if (f.mouth === 'smirk') {
-    b.add('Head', 'ink', strokeGeo([[-0.0255, MY + 0.0030], [-0.0100, MY - 0.0028], [0.0085, MY - 0.0026], [0.0265, MY + 0.0058]], 0.0098, LIFT_INK, 0.55));
-    b.add('Head', 'ink', strokeGeo([[0.0252, MY + 0.0054], [0.0302, MY + 0.0102]], 0.0062, LIFT_INK, 0.6));
+    b.add('Head', 'ink', strokeGeo([[-0.0204, MY + 0.0030], [-0.0080, MY - 0.0028], [0.0068, MY - 0.0026], [0.0212, MY + 0.0058]], 0.0072, LIFT_INK, 0.55));
+    b.add('Head', 'ink', strokeGeo([[0.0202, MY + 0.0054], [0.0242, MY + 0.0102]], 0.0048, LIFT_INK, 0.6));
   } else if (f.mouth === 'smile') {
-    b.add('Head', 'ink', strokeGeo([[-0.0270, MY + 0.0042], [-0.0130, MY - 0.0032], [0.0050, MY - 0.0040], [0.0270, MY + 0.0042]], 0.0098, LIFT_INK, 0.52));
+    b.add('Head', 'ink', strokeGeo([[-0.0216, MY + 0.0042], [-0.0104, MY - 0.0032], [0.0040, MY - 0.0040], [0.0216, MY + 0.0042]], 0.0072, LIFT_INK, 0.52));
   } else {
-    b.add('Head', 'ink', strokeGeo([[-0.0215, MY + 0.0012], [-0.0080, MY - 0.0018], [0.0080, MY - 0.0018], [0.0215, MY + 0.0012]], 0.0098, LIFT_INK, 0.58));
+    b.add('Head', 'ink', strokeGeo([[-0.0172, MY + 0.0012], [-0.0064, MY - 0.0018], [0.0064, MY - 0.0018], [0.0172, MY + 0.0012]], 0.0072, LIFT_INK, 0.58));
   }
 }
 
