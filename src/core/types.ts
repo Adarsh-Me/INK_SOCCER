@@ -110,4 +110,5 @@ export interface CameraCtx {
   playerPos: Vector3; playerVel: Vector3; playerHeading: number;
   ballPos: Vector3; ballVel: Vector3;
   attackDirX: number;                 // +1 blue attacks +X
+  countdown?: boolean;                // true while the kickoff countdown runs
 }

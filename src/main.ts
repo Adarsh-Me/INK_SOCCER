@@ -871,7 +871,7 @@ function renderFrame(dt:number, alpha:number, t:number){
   const phase = match.phase;
   // camera
   const p0 = players[HUMAN.id];
-  const ctx = { playerPos: _rp.set(0,0,0).copy(p0.pos), playerVel: p0.vel, playerHeading: p0.heading, ballPos: ball.pos, ballVel: ball.vel, attackDirX: 1 };
+  const ctx = { playerPos: _rp.set(0,0,0).copy(p0.pos), playerVel: p0.vel, playerHeading: p0.heading, ballPos: ball.pos, ballVel: ball.vel, attackDirX: 1, countdown: phase === 'countdown' };
   if(presetOverride==='topdown'){
     camera.up.set(0,0,-1);
     camera.position.set(0, 74, 0.01);

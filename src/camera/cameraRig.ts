@@ -37,9 +37,11 @@
  *    side-on TV framing of the centre circle) and glides smoothly into the
  *    player's own camera (chase, or the keeper's goal-mouth view), with a
  *    small arc over the pitch so it flows instead of sliding along a chord.
- *    Fires when kickoff() is called, or automatically when snap() lands on
- *    the kickoff formation (startCountdown() resets the sides to their spots
- *    and calls rig.snap()).
+ *    Fires for every kickoff countdown: startCountdown() calls kickoff(), and
+ *    the `countdown` flag on CameraCtx (set while match.phase === 'countdown')
+ *    is the authoritative trigger — armed once per countdown, it starts the
+ *    intro even if kickoff() or the kickoff-formation check was missed. It
+ *    never fires while the menu is open (snapNext alone no longer starts it).
  *
  * Data flow for rotation stays one-way: mouse delta -> yaw/pitch targets ->
  * applied orbit (yawCur/pitchCur) -> camera position. No feedback loop.
@@ -221,6 +223,7 @@ export class CameraRig {
   // kickoff intro (broadcast shot -> player camera)
   private swoopT = -1;          // elapsed seconds, -1 = inactive (name kept: cam-check reads it)
   private swoopQueued = false;  // explicit kickoff() request for the next update
+  private countdownIntroArmed = false; // intro already triggered for this countdown
   private introHasFrom = false; // broadcast start pose captured for this intro
   private introFromPos = new Vector3();
   private introFromLook = new Vector3();
@@ -332,29 +335,42 @@ export class CameraRig {
   update(dt: number, ctx: CameraCtx): void {
     const step = dt > 0 ? Math.min(dt, 0.1) : 0;
 
-    // Kickoff: explicit request, or a fresh snap that lands on the kickoff
-    // formation (startCountdown resets the sides to their spots + calls snap()).
-    // Only fire while the scene still IS a kickoff: if players/ball were moved
-    // before this update (harness teleports), drop the request and cut normally.
+    // Kickoff intro trigger. startCountdown() calls kickoff() right after it
+    // resets the sides, so the explicit request is the normal path; it only
+    // fires while the scene still IS a kickoff (harness teleports drop it).
     if (this.swoopQueued) {
       this.swoopQueued = false;
       // Broadcast mode already IS the TV shot — nothing to glide from.
       if (this.mode === 'chase' && this.kickoffFormation(ctx)) this.startSwoop();
-    } else if (this.snapNext && this.mode === 'chase' && this.kickoffFormation(ctx)) {
-      this.startSwoop();
+    }
+    // The countdown flag is the authoritative trigger: whenever a kickoff
+    // countdown is running in chase mode the intro MUST play. If kickoff() was
+    // missed or the formation check above said no (e.g. the first frame after
+    // the menu click saw a slightly drifted ball), this fallback starts it, so
+    // match start can never cut straight to the chase view. Armed once per
+    // countdown so an intro that has finished does not restart.
+    if (ctx.countdown && this.mode === 'chase') {
+      if (!this.countdownIntroArmed) {
+        this.countdownIntroArmed = true;
+        if (this.swoopT < 0) this.startSwoop();
+      }
+    } else {
+      this.countdownIntroArmed = false;
     }
 
     // Kickoff intro: the lens opens on the broadcast TV shot (captured on the
     // first frame) and glides to the player camera. swoopT counts 0 → INTRO_DUR;
-    // introK is an ease-in-out 0..1 blend (0 = broadcast pose, 1 = normal pose).
+    // introK is a 0..1 blend (0 = broadcast pose, 1 = normal player pose).
     let introActive = false;
     let introK = 0;
     if (this.swoopT >= 0) {
       introActive = true;
       if (!this.introHasFrom) this.captureIntroFrom(ctx);
       const u = clamp01(this.swoopT / INTRO_DUR);
-      // smoothstep: gentle start, steady middle, soft landing
-      introK = u * u * (3 - 2 * u);
+      // Ease-out: the lens is already sweeping in while "3" is on screen (a
+      // slow-start ease read as "camera did not move at match start"), then
+      // settles softly onto the player framing.
+      introK = 1 - Math.pow(1 - u, 2.4);
       this.swoopT += step;
       if (this.swoopT >= INTRO_DUR) this.swoopT = -1;
     }
