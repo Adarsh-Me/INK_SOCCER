@@ -262,7 +262,7 @@ src/render   cel materials, sky + clouds, canvas textures, sprint snow clods
 src/world    pitch, trees, mountains, banner flags; stadium bowl; goal/corner dressing; weather
 src/players  UAL2 skinned rig + clip state machine, procedural faces/hair/kit detail, fallback rig
 src/soccer   match/entities, player+ball physics, gameplay actions, AI
-src/camera   spring chase + keeper stance, adaptive broadcast, kickoff swoop
+src/camera   spring chase + keeper stance, adaptive broadcast, kickoff broadcast→player intro
 src/ui       canvas-2D HUD; DOM menu screens; touch controls
 src/audio    Web Audio synth voices + bundled Mixkit samples
 src/fx       pooled cel FX, ink ball ribbon, ball spin/squash, charge rings

@@ -121,12 +121,12 @@ The eight rigs use styles `[0, 5, 3, 1, 4, 2, 0, 5]` in `main.ts`.
 
 ## Camera
 
-`src/camera/cameraRig.ts` — `CameraMode` is `'chase' | 'broadcast'`; the keeper is a stance within chase and the kickoff swoop is a timed arc over either mode.
+`src/camera/cameraRig.ts` — `CameraMode` is `'chase' | 'broadcast'`; the keeper is a stance within chase, and the kickoff intro glides from the broadcast shot into either player camera.
 
 - **Chase.** 6 m orbit, 58° FOV, shoulder offset 0.35 m, mouse look on the targets (0.0022 rad/px) with eased yaw/pitch. The position is a spring (damp 22) with 0.045 s velocity feed-forward; the look point leads the player's velocity and is pulled toward the ball. Speed feel: +12 % orbit radius and +4.5° FOV at sprint, bank up to ~3.2° plus strafe lean. Past the goal line the camera lifts up to 7.5 m to look over the net. Wheel zoom changes only the orbit radius (0.55–1.9× for the striker).
 - **Keeper stance.** The camera sits *inside* the goal mouth, in front of the back net and under the roof: base distance 7.5 m (6.0–19.5 m over zoom 0.8–2.6), eye height 2.8 m (2.62–3.3, hard-capped at 3.45 under the ~3.9 m roof), FOV 62° (58–68), 3.3 m look-ahead and a small ball pull. The camera is clamped 0.4 m inside the back net. This is what stops the old behind-goal lens looking through the new net.
-- **Broadcast.** High side-on TV camera panning with the ball. Wide in midfield / tight in the final third: FOV 37 → 34, Z offset 23 → 16.5 m, height 12 → 9.5 m, look height 3.0 m (raised from 1.35 so the roof, crowd and scoreboard fill the top of frame). Damped pan/position/look, ball-velocity lead, goal-mouth bias, no roll.
-- **Kickoff swoop.** 1.05 s ease from a wider, higher, slightly side-on framing into the normal shot. `kickoff()` queues it, and `snap()` starts it automatically when the human and ball are on their kickoff spots. Broadcast gets a wider/higher settle and the keeper a higher, wider variant.
+- **Broadcast.** High side-on TV camera panning with the ball. Wide in midfield / tight in the final third: FOV 35.5 → 34, Z offset 20.5 → 16.5 m, height 11 → 9.5 m, look height 5.8 m (raised so the sky, roof, crowd and scoreboard fill the top of frame above the play). Damped pan/position/look, ball-velocity lead, goal-mouth bias, no roll.
+- **Kickoff intro — broadcast shot → player camera.** At every kickoff (start of match and after a goal) the lens opens on the broadcast TV framing of the centre circle — the exact wide shot the broadcast camera shows: `(ball.x, BC_H_WIDE, ball.z + BC_Z_WIDE)`, looking at `(ball.x, BC_LOOK_Y, ball.z)` with `BC_FOV_WIDE` — then glides for **1.65 s** (smoothstep: gentle start, steady middle, soft landing) into the player's own camera (chase, or the keeper's goal-mouth stance). Camera position, look target and FOV are all interpolated; a small arc (`sin(πk)·0.9 m`, keeper `3.4 m` to clear the crossbar) lifts the path so it flows over the pitch instead of sliding along a chord. Fires when `kickoff()` is called (from `startCountdown`), or automatically when `snap()` lands on the kickoff formation; a snap/teleport cancels it. `harness/kickoff-intro.mjs` pins the intro clock and checks the pose sequence + settled chase/keeper pose and the countdown→play hand-off; `harness/intro-shots.mjs` grabs real-time stills.
 - **Harness hooks.** `setCameraPreset('chase' | 'broadcast' | 'topdown' | 'behindgoal')`; `topdown`/`behindgoal` are debug-only overrides. `cam-check.mjs` imports `CameraRig` to cut to fixed poses for stills.
 
 ## Ball
@@ -229,7 +229,7 @@ Long-running checks and the existing `probe.mjs` / `capture.mjs` remain the func
 | `src/fx/ballTrail.ts` | 5-band ink ribbon (48 samples) |
 | `src/fx/ballVisual.ts` | Ball rolling spin, bounce squash, ring/blob pulse |
 | `src/fx/debris.ts` | Cel snow chunks + ink-rimmed confetti pools |
-| `src/camera/cameraRig.ts` | Chase, keeper stance, broadcast, kickoff swoop, zoom |
+| `src/camera/cameraRig.ts` | Chase, keeper stance, broadcast, kickoff intro (broadcast→player glide), zoom |
 | `src/ui/hud.ts` | Canvas HUD (score bug, brand, instruments, chips, radar, name tags, ribbon, screens) |
 | `src/ui/menu/menu.css` | DOM menu tokens, InkPixel/InkDisplay, layout, scrim/showcase styles |
 | `index.html` | Onboarding strip, touch-button offsets, menu backdrop filters; compact-touch media queries (working tree) |
