@@ -436,7 +436,7 @@ interface FaceStyle {
   lash: number;                             // lash line thickness
   browT: number;                            // brow thickness
   brow: [number, number, number, number];   // inner -> outer y
-  mouth: 'smirk' | 'flat' | 'grin' | 'smile' | 'open';
+  mouth: 'smirk' | 'flat' | 'grin' | 'smile' | 'open' | 'teeth';
 }
 
 const EYE_CX = 0.0408;
@@ -445,7 +445,7 @@ const BROW_X: [number, number, number, number] = [0.0145, 0.0305, 0.0475, 0.0645
 
 // Eye / brow / mouth personalities keyed by the same style 0..5 as the hair.
 const FACE_STYLES: FaceStyle[] = [
-  { a: 0.0258, b: 0.0262, n: 1.75, pa: 0.0138, pb: 0.0168, lash: 0.0096, browT: 0.0118, brow: [1.683, 1.689, 1.692, 1.691], mouth: 'smirk' },  // 0 hero
+  { a: 0.0258, b: 0.0262, n: 1.75, pa: 0.0138, pb: 0.0168, lash: 0.0096, browT: 0.0118, brow: [1.683, 1.689, 1.692, 1.691], mouth: 'teeth' },  // 0 hero
   { a: 0.0270, b: 0.0226, n: 1.55, pa: 0.0128, pb: 0.0148, lash: 0.0100, browT: 0.0122, brow: [1.678, 1.684, 1.689, 1.691], mouth: 'flat' },   // 1 sharp
   { a: 0.0254, b: 0.0258, n: 2.05, pa: 0.0146, pb: 0.0164, lash: 0.0088, browT: 0.0108, brow: [1.687, 1.696, 1.696, 1.688], mouth: 'grin' },   // 2 bright
   { a: 0.0282, b: 0.0208, n: 1.50, pa: 0.0134, pb: 0.0132, lash: 0.0100, browT: 0.0122, brow: [1.692, 1.695, 1.696, 1.693], mouth: 'flat' },   // 3 calm
@@ -467,19 +467,23 @@ function addFace(b: PlanBuilder, style: number): void {
   // up close. 0.80 keeps them readable from chase distance without dominating
   // the face; sparks and lash arc scale with them.
   const ES = 0.80;
-  const ea = f.a * ES, eb = f.b * ES;
-  const epa = f.pa * ES, epb = f.pb * ES;
-  const elash = f.lash * 0.86;
-  const ebrowT = f.browT * 0.84;
+  // Slightly almond (wider than tall) like the reference art, instead of the
+  // round googly sclera from the first pass.
+  const ea = f.a * ES, eb = f.b * ES * 0.74;
+  const epa = f.pa * ES, epb = f.pb * ES * 0.74;
+  const elash = f.lash * 0.78;
+  const ebrowT = f.browT * 0.96;
   for (const side of [1, -1] as const) {
     const ex = side * EYE_CX, ey = EYE_CY;
     b.add('Head', 'paper', patchGeo(ex, ey, ea, eb, f.n, LIFT_SCLERA));
-    // pupil: big, slightly toward the nose = focused forward gaze
+    // brown iris + black pupil + sparks: a natural dark eye instead of one
+    // flat black disc. Slightly toward the nose = focused forward gaze.
     const px = ex - side * 0.0010, py = ey - 0.0004;
-    b.add('Head', 'ink', patchGeo(px, py, epa, epb, 2.0, LIFT_PUPIL));
+    b.add('Head', 'iris', patchGeo(px, py, epa * 1.28, epb * 1.26, 2.0, LIFT_PUPIL));
+    b.add('Head', 'ink', patchGeo(px, py, epa * 0.64, epb * 0.66, 2.0, LIFT_PUPIL + 0.0012));
     // one big upper dot + one tiny lower dot (classic cel eye spark)
-    b.add('Head', 'spark', patchGeo(px - 0.0040, py + 0.0066, 0.0040, 0.0043, 2.0, LIFT_SPARK));
-    b.add('Head', 'spark', patchGeo(px + 0.0042, py - 0.0046, 0.0017, 0.0019, 2.0, LIFT_SPARK));
+    b.add('Head', 'spark', patchGeo(px - 0.0040, py + 0.0060, 0.0036, 0.0039, 2.0, LIFT_SPARK));
+    b.add('Head', 'spark', patchGeo(px + 0.0040, py - 0.0042, 0.0016, 0.0018, 2.0, LIFT_SPARK));
 
     // upper lash: thick drawn arc over the top of the sclera, flicked at the
     // outer corner. Sampled in local +x and mirrored for the right eye.
@@ -496,7 +500,7 @@ function addFace(b: PlanBuilder, style: number): void {
 
     // brow: tapered ink stroke, inner -> outer, per-style angle
     const browPts: [number, number][] = [];
-    for (let i = 0; i < 4; i++) browPts.push([side * BROW_X[i]!, f.brow[i]!]);
+    for (let i = 0; i < 4; i++) browPts.push([side * BROW_X[i]!, f.brow[i]! - 0.0042]);
     b.add('Head', 'brow', strokeGeo(browPts, ebrowT, LIFT_BROW, 0.62));
   }
 
@@ -544,6 +548,11 @@ function addFace(b: PlanBuilder, style: number): void {
     b.add('Head', 'ink', strokeGeo([[0.0202, MY + 0.0054], [0.0242, MY + 0.0102]], 0.0048, LIFT_INK, 0.6));
   } else if (f.mouth === 'smile') {
     b.add('Head', 'ink', strokeGeo([[-0.0216, MY + 0.0042], [-0.0104, MY - 0.0032], [0.0040, MY - 0.0040], [0.0216, MY + 0.0042]], 0.0072, LIFT_INK, 0.52));
+  } else if (f.mouth === 'teeth') {
+    // confident closed-lip smile showing a white row: ink crescent with a
+    // paper band inside (no dark open-mouth hole)
+    b.add('Head', 'ink', patchGeo(0, MY - 0.0008, 0.0232, 0.0082, 2.35, LIFT_INK));
+    b.add('Head', 'paper', patchGeo(0, MY + 0.0026, 0.0188, 0.0039, 3.0, LIFT_INK + 0.0034));
   } else {
     b.add('Head', 'ink', strokeGeo([[-0.0172, MY + 0.0012], [-0.0064, MY - 0.0018], [0.0064, MY - 0.0018], [0.0172, MY + 0.0012]], 0.0072, LIFT_INK, 0.58));
   }
@@ -606,7 +615,7 @@ interface HairStyleCfg {
 }
 
 const HAIR_CFG: HairStyleCfg[] = [
-  { base: 0.010, top: 0.011, topY: 1.828, sideburn: true, sideburnY: [1.640, 1.682] },     // 0 short crop
+  { base: 0.008, top: 0.016, topY: 1.836, sideburn: true, sideburnY: [1.640, 1.682] },     // 0 side-swept quiff
   { base: 0.011, top: 0.015, topY: 1.836, sideburn: true, sideburnY: [1.638, 1.684] },     // 1 side part
   { base: 0.013, top: 0.026, topY: 1.850, sideburn: false, sideburnY: [1.64, 1.66] },      // 2 curls
   { base: 0.006, top: 0.006, topY: 1.818, sideburn: true, sideburnY: [1.646, 1.680] },     // 3 buzz
@@ -699,16 +708,17 @@ function addHair(b: PlanBuilder, style: number): void {
 
   switch (style) {
     case 0: {
-      // short crop: a flat swept fringe band across the forehead (above the
-      // brows, sweeping toward character-right) + low, wide crown ridges
-      clump(b, 0.048, 1.720, 0.106, 0.042, 0.020, 0.030, 0, 0.32, -0.28);
-      clump(b, 0.008, 1.724, 0.120, 0.050, 0.021, 0.030, 0, 0.06, -0.20);
-      clump(b, -0.040, 1.722, 0.108, 0.046, 0.020, 0.028, 0, -0.28, -0.36);
-      clump(b, -0.078, 1.704, 0.072, 0.028, 0.021, 0.028, 0, -0.62, -0.48);
-      clump(b, 0.080, 1.706, 0.060, 0.028, 0.021, 0.030, 0, 0.74, -0.22);
-      clump(b, 0.030, 1.792, 0.030, 0.060, 0.022, 0.078, -0.20, 0.25, 0.16);
-      clump(b, -0.030, 1.782, -0.020, 0.060, 0.022, 0.074, 0.08, -0.28, -0.14);
-      clump(b, 0.000, 1.800, -0.055, 0.062, 0.022, 0.062, 0.32, 0, 0.0);
+      // side-swept short quiff: a wide, low front wave parted on the
+      // character-right and swept across to the left, a modest lift at the
+      // crest and tight sides — the reference sporty cut, not a tall bun.
+      clump(b, 0.010, 1.792, 0.082, 0.070, 0.030, 0.050, -0.28, 0.15, -0.20); // wide front wave
+      clump(b, -0.030, 1.808, 0.046, 0.062, 0.030, 0.062, -0.12, -0.25, -0.26); // sweep up to the left
+      clump(b, 0.044, 1.806, 0.020, 0.052, 0.026, 0.058, -0.06, 0.35, 0.16); // right-side part ridge
+      clump(b, -0.052, 1.762, 0.084, 0.036, 0.020, 0.026, -0.25, -0.30, -0.35); // left fringe lock
+      clump(b, 0.000, 1.795, -0.050, 0.064, 0.028, 0.066, 0.22, 0, 0); // back mass
+      clump(b, 0.000, 1.735, -0.078, 0.060, 0.040, 0.040, 0.15, 0, 0); // nape fill
+      clump(b, 0.078, 1.752, 0.015, 0.024, 0.036, 0.042, 0, 0.50, -0.10); // short right side
+      clump(b, -0.078, 1.752, 0.015, 0.024, 0.036, 0.042, 0, -0.50, 0.10); // short left side
       break;
     }
     case 1: {
@@ -1052,7 +1062,7 @@ function addGkDetails(b: PlanBuilder): void {
 // plan builder + variant cache
 // ---------------------------------------------------------------------------
 
-type MatKey = 'hair' | 'skin' | 'skinShade' | 'ink' | 'paper' | 'spark' | 'brow' | 'trim' | 'trimShorts' | 'trimSocks' | 'numeral' | 'gold' | 'kit' | 'glove';
+type MatKey = 'hair' | 'skin' | 'skinShade' | 'ink' | 'paper' | 'spark' | 'brow' | 'iris' | 'trim' | 'trimShorts' | 'trimSocks' | 'numeral' | 'gold' | 'kit' | 'glove';
 
 interface Part { bone: string; mat: MatKey; geo: BufferGeometry }
 
@@ -1192,6 +1202,7 @@ export function buildCharacterDetail(ctx: CharacterDetailContext): CharacterDeta
   make('paper', 0xfffaf2, { unlit: true, double: true });
   make('spark', 0xffffff, { unlit: true, double: true });
   make('brow', browHex, { unlit: true, double: true });
+  make('iris', 0x4a2c1c, { unlit: true, double: true });
   const trimRamp = [0.64, 0.82, 0.94, 1.0];
   kitMatList.push({ mat: make('trim', contrastOn(kitHex), { rim: 0.34, spec: 0.12, ramp: trimRamp }), kind: 'trim' });
   kitMatList.push({ mat: make('trimShorts', contrastOn(shortsHex), { rim: 0.34, spec: 0.12, ramp: trimRamp }), kind: 'trimShorts' });

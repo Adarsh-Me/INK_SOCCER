@@ -380,6 +380,7 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   const thighL = B('thigh_l'), calfL = B('calf_l'), footL = B('foot_l');
   const thighR = B('thigh_r'), calfR = B('calf_r'), footR = B('foot_r');
   const head = B('Head');
+  const clavL = B('clavicle_l'), clavR = B('clavicle_r');
 
   // ---- rest orientations of the PARENT frames ----------------------------
   // A delta authored about the character's own axes (X = left, Y = up,
@@ -1054,6 +1055,21 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
         }
       }
     }
+
+    // ---- proportions (presentation only) ----------------------------------
+    // The mannequin reads a little top-heavy and short next to the reference
+    // sporty build: smaller head, broader shoulders, longer legs. The clips
+    // carry scale tracks (all 1), so the mixer would undo these every frame —
+    // re-apply them here after sampling. Legs are 5% longer; the hips rise by
+    // the extra leg length so the feet stay planted on the turf.
+    if (head) head.scale.setScalar(0.90);
+    if (clavL) clavL.scale.set(1, 1.10, 1);
+    if (clavR) clavR.scale.set(1, 1.10, 1);
+    if (thighL) thighL.scale.set(1, 1.05, 1);
+    if (thighR) thighR.scale.set(1, 1.05, 1);
+    if (calfL) calfL.scale.set(1, 1.05, 1);
+    if (calfR) calfR.scale.set(1, 1.05, 1);
+    if (hips) hips.position.addScaledVector(hipsUpLocal, 0.0415 / tpl.scale);
   }
 
   function setKitColor(kit: number, shorts: number, socks: number): void {
