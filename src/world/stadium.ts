@@ -53,18 +53,18 @@ export const STADIUM_FLOODLIGHTS: Array<[number, number]> = [
 
 // ── Local colour constants ────────────────────────────────────────────────────
 // Explicit cel ramps are absolute band colours (shadow → lit).
-const RAMP_CONCRETE = [0x3c3760, 0x5a5684, 0x8485b0, 0xaeafd6];
-const RAMP_SNOW = [0x9f95c8, 0xcbc4e9, 0xefecff, 0xffffff];
-const RAMP_DARK = [0x15111d, 0x241d33, 0x3a3052, 0x50446c];
+const RAMP_CONCRETE = [0x2e3a56, 0x4b5a7c, 0x7c8db0, 0xc0cfe4];
+const RAMP_SNOW = [0x8aa4d8, 0xccd8ef, 0xfff5e2, 0xffffff];
+const RAMP_DARK = [0x111827, 0x1c2a42, 0x2c3e5e, 0x40577e];
 
 const FAN_SKIN = [0xf5c39c, 0xffdcb0, 0xd9a173, 0xc98a5e, 0x8a5a3c, 0x6e4530];
-const FAN_HAT = [0x383148, 0xdddded, 0xdab366, 0xce4d58, 0x4375d8, 0x4595a0, 0xe48db7, 0x4e403f];
+const FAN_HAT = [0x2c283a, 0xe6eaf5, 0xe3bb5d, 0xd5474d, 0x3874de, 0x3a999e, 0xee90b8, 0x453930];
 
 type Tint = 'blue' | 'red' | 'mixed';
 const FAN_COLS: Record<Tint, number[]> = {
-  blue: [0x4375d8, 0x4375d8, 0x4375d8, 0x4375d8, 0x4375d8, 0x3850af, 0x3850af, 0x5d8aed, 0x6b8ddc, 0xdddded, 0xdddded, 0xdab366, 0x4595a0, 0xe48db7],
-  red: [0xce4d58, 0xce4d58, 0xce4d58, 0xce4d58, 0xce4d58, 0x9a3c50, 0x9a3c50, 0xe46566, 0xe47d71, 0xdddded, 0xdddded, 0xdab366, 0x4595a0, 0xe48db7],
-  mixed: [0xdab366, 0xdab366, 0xe4c594, 0xdddded, 0xdddded, 0x4595a0, 0x8eb9ed, 0xe48db7, 0xe4895a, 0x4375d8, 0xce4d58, 0x383148],
+  blue: [0x3874de, 0x3874de, 0x3874de, 0x3874de, 0x3874de, 0x2c4baf, 0x2c4baf, 0x558cf5, 0x6490e1, 0xe6eaf5, 0xe6eaf5, 0xe3bb5d, 0x3a999e, 0xee90b8],
+  red: [0xd5474d, 0xd5474d, 0xd5474d, 0xd5474d, 0xd5474d, 0x9b3443, 0x9b3443, 0xee625d, 0xee7e69, 0xe6eaf5, 0xe6eaf5, 0xe3bb5d, 0x3a999e, 0xee90b8],
+  mixed: [0xe3bb5d, 0xe3bb5d, 0xeecf90, 0xe6eaf5, 0xe6eaf5, 0x3a999e, 0x8dc2f5, 0xee90b8, 0xee8b4e, 0x3874de, 0xd5474d, 0x2c283a],
 };
 
 // ── Atlas layout ──────────────────────────────────────────────────────────────
@@ -97,7 +97,7 @@ const ATLAS = {
 
 const SWATCH_HEX = [
   0x2b6fe4, 0x1d3fae, 0xe23b3b, 0x9e2430, 0xf2c14e, 0xf6f2e4, 0x1d1626, 0x2e8f96,
-  0x4a3f6b, 0x8a7fb5, 0x8ec9ff, 0xff8fb8, 0x2f6047, 0xff8a3d, 0xffffff, 0x5d6187,
+  0x46508f, 0x8d97cf, 0x8ec9ff, 0xff8fb8, 0x2f6047, 0xff8a3d, 0xffffff, 0x5d6187,
 ];
 
 interface UV {
@@ -121,16 +121,16 @@ function swatchUV(i: number): UV {
 }
 
 // ── Atlas artwork ─────────────────────────────────────────────────────────────
-const INK = '#1d1626';
-const INK_SOFT = '#2f2540';
-const CREAM = '#f6f2e4';
-const GOLD = '#f2c14e';
-const BLUE = '#2b6fe4';
-const BLUE_D = '#1d3fae';
-const RED = '#e23b3b';
-const RED_D = '#9e2430';
+const INK = '#16202f';
+const INK_SOFT = '#233148';
+const CREAM = '#fff4df';
+const GOLD = '#ffc63f';
+const BLUE = '#2f6bff';
+const BLUE_D = '#1b3fd0';
+const RED = '#ff4034';
+const RED_D = '#b01f2a';
 const TEAL = '#1f7f86';
-const VIOLET = '#4a3f6b';
+const VIOLET = '#3d4fa8';
 const WHITE = '#f7f9ff';
 
 function keyline(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, col: string, lw: number): void {
@@ -315,7 +315,7 @@ function drawBoardCell(ctx: CanvasRenderingContext2D, r: Rect, style: number): v
     }
     default: { // 7 — deep violet/ink with gold INK STRIKER + sparkles
       ctx.fillStyle = INK; ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = '#2f2540';
+      ctx.fillStyle = '#233148';
       ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + w * 0.28, y); ctx.lineTo(x + w * 0.46, y); ctx.lineTo(x + w * 0.18, y + h); ctx.closePath(); ctx.fill();
       ctx.fillStyle = BLUE_D;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.10, y); ctx.lineTo(x, y + h * 0.55); ctx.closePath(); ctx.fill();
@@ -382,7 +382,7 @@ function drawBannerCell(ctx: CanvasRenderingContext2D, r: Rect, kind: 'ink' | 's
 
 function drawLampCell(ctx: CanvasRenderingContext2D, r: Rect): void {
   const { x, y, w, h } = r;
-  ctx.fillStyle = '#14101c'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#101826'; ctx.fillRect(x, y, w, h);
   const cols = 3, rows = 2, pad = 22, gap = 20;
   const lw = (w - pad * 2 - gap * (cols - 1)) / cols;
   const lh = (h - pad * 2 - gap * (rows - 1)) / rows;
@@ -1287,7 +1287,7 @@ export function buildStadium(): StadiumRefs {
       const mesh = new THREE.Mesh(geo);
       mesh.name = 'stadium-concrete';
       applyCel(mesh, {
-        color: 0xaeafd6, ramp: RAMP_CONCRETE, outlinePx: 1.8, specStrength: 0.06, fog: true,
+        color: 0xc0cfe4, ramp: RAMP_CONCRETE, outlinePx: 1.8, specStrength: 0.06, fog: true,
       } satisfies CelOptions);
       group.add(mesh);
     }
@@ -1299,7 +1299,7 @@ export function buildStadium(): StadiumRefs {
       const mesh = new THREE.Mesh(geo);
       mesh.name = 'stadium-snow';
       applyCel(mesh, {
-        color: 0xf4f1ff, ramp: RAMP_SNOW, outlinePx: 1.5, specStrength: 0.04, fog: true,
+        color: 0xfff5e2, ramp: RAMP_SNOW, outlinePx: 1.5, specStrength: 0.04, fog: true,
       } satisfies CelOptions);
       group.add(mesh);
     }
@@ -1311,7 +1311,7 @@ export function buildStadium(): StadiumRefs {
       const mesh = new THREE.Mesh(geo);
       mesh.name = 'stadium-steel';
       applyCel(mesh, {
-        color: 0x3a3052, ramp: RAMP_DARK, outlinePx: 1.8, specStrength: 0.16, fog: true,
+        color: 0x2c3e5e, ramp: RAMP_DARK, outlinePx: 1.8, specStrength: 0.16, fog: true,
       } satisfies CelOptions);
       group.add(mesh);
     }

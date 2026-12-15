@@ -521,7 +521,7 @@ export class Fx {
    * and a single quick star at the goal mouth — no double-ring medallion.
    */
   goalBurst(x: number, z: number, team: number): void {
-    const teamCol = team === 0 ? 0x4db8ff : 0xff5a5a;
+    const teamCol = team === 0 ? 0x49b6ff : 0xff5b4c;
 
     // Start the celebration on a clean frame: drop any kick/dodge ring + flash
     // still live from the play that produced the goal.
@@ -558,8 +558,8 @@ export class Fx {
    * the chase camera instead of vanishing into 12-pixel specks at the goal mouth.
    */
   private emitGoalConfetti(x: number, z: number, team: number, count: number): void {
-    const cTeam = team === 0 ? 0x4db8ff : 0xff5a5a;
-    const cTeam2 = team === 0 ? 0x2b6fe4 : 0xe23b3b;
+    const cTeam = team === 0 ? 0x49b6ff : 0xff5b4c;
+    const cTeam2 = team === 0 ? 0x2f6bff : 0xff4034;
     const sign = x >= 0 ? -1 : 1; // drift back toward the pitch
     for (let k = 0; k < count; k++) {
       const ox = x + sign * (0.15 + Math.random() * 1.9);

@@ -461,7 +461,7 @@ export function buildWorld(): WorldRefs {
   addFoliage(pineB, mergeOrThrow([coneAt(1.25, 2.2, 1.9), coneAt(1.0, 1.9, 3.0), coneAt(0.75, 1.7, 4.0), coneAt(0.5, 1.5, 4.9)], 'pine B'),
     paletteColor(0x1f3a3c, 'pineDark'));
   addFoliage(pineC, mergeOrThrow([coneAt(1.85, 2.4, 1.9), coneAt(1.3, 2.2, 3.3), coneAt(0.7, 1.6, 4.85)], 'pine C'),
-    paletteColor(0x2e6f6a, 'pineBlueGreen'));
+    paletteColor(0x1f7a72, 'pineBlueGreen'));
   { // snow-loaded tips on ~40% of pines (same local space / instance matrices)
     const tip = new THREE.ConeGeometry(0.52, 1.15, 8);
     tip.translate(0, 5.15, 0);
@@ -514,25 +514,25 @@ export function buildWorld(): WorldRefs {
     if (rockGeoms.length) {
       addCel(group, new THREE.Mesh(mergeOrThrow(rockGeoms, 'mountains')), {
         color: paletteColor(0x3e3854, 'rockDark', 'rock'),
-        ramp: [0x2b2642, 0x3e3854, 0x554b73, 0x6a6180], outlinePx: 1.7, fog: false,
+        ramp: [0x222b56, 0x34447c, 0x5a669a, 0x8c88b8], outlinePx: 1.7, fog: false,
       });
     }
     if (rockDarkGeoms.length) {
       addCel(group, new THREE.Mesh(mergeOrThrow(rockDarkGeoms, 'dark mountains')), {
         color: paletteColor(0x2f2a44, 'rockDark'),
-        ramp: [0x211c33, 0x2f2a44, 0x3e3854, 0x4a4266], outlinePx: 1.7, fog: false,
+        ramp: [0x1a2146, 0x28335e, 0x3a4878, 0x4e5b8a], outlinePx: 1.7, fog: false,
       });
     }
     if (nearGeoms.length) {
       addCel(group, new THREE.Mesh(mergeOrThrow(nearGeoms, 'near ridge')), {
         color: paletteColor(0x27223a, 'rockDark'),
-        ramp: [0x1b1829, 0x27223a, 0x332d4a, 0x3e3854], outlinePx: 1.7, fog: false,
+        ramp: [0x161c3c, 0x222c4e, 0x303c66, 0x3e4a76], outlinePx: 1.7, fog: false,
       });
     }
     if (capGeoms.length) {
       addCel(group, new THREE.Mesh(mergeOrThrow(capGeoms, 'snow caps')), {
         color: paletteColor(0xf4f1ff, 'snowLit', 'snowCap', 'snowTop', 'snowMid'),
-        ramp: [0xb3a8d9, 0xdcd6f2, 0xf4f1ff, 0xffffff], outlinePx: 1.7, fog: false,
+        ramp: [0x8fa8db, 0xcdd8ef, 0xfff4e0, 0xffffff], outlinePx: 1.7, fog: false,
       });
     }
   }
@@ -572,7 +572,7 @@ export function buildWorld(): WorldRefs {
       }
     }
     addCel(group, new THREE.Mesh(mergeOrThrow(postGeoms, 'banner posts')), {
-      color: paletteColor(0x3a334d, 'postDark', 'darkPurple', 'poleDark'), fog: true,
+    color: paletteColor(0x243250, 'postDark', 'darkPurple', 'poleDark'), fog: true,
     });
   }
 

@@ -7,15 +7,18 @@
  * an explicit convertSRGBToLinear() on top — that double-decodes and crushes
  * mid-tones (the Wave-Racer bug this file exists to avoid).
  *
- * Art direction: snowy dusk. Snow is lavender-lit, shadows are chromatic
- * violet (never grey/black), the sky is pink at the horizon under a cobalt
- * zenith, and team colours are the two pure accents on the pitch.
+ * Art direction: golden-hour alpine. Snow is lit warm cream by a low amber
+ * sun, shadows are chromatic azure (never grey/black), the sky runs from deep
+ * cobalt through bright azure to a gold-peach horizon, and the team colours
+ * are the two pure accents on the pitch. Re-tuned from the old lavender dusk
+ * after a colour study: hue-shifted ramps (warm highlights, cool shade),
+ * saturated but limited world hues, vivid accents.
  *
  * Lighting notes (task-4): values were tuned as one key/fill system, not as
  * isolated colours —
  *  - key light is warm (sun/sunGlow); shadows lean into a deeper violetShadow
  *    so lit snow and shaded snow separate in value AND hue;
- *  - snowMid deliberately equals the pitch texture's base snow (#ddd5f2) so
+ *  - snowMid deliberately equals the pitch texture's base snow (#f2e9da) so
  *    the far snowfield and the pitch meet without a value seam: both are
  *    that base multiplied by the cel shader's snowLitSoft band;
  *  - snowDeep / snowLitSoft / snowHighlight are the authored cel band colours
@@ -28,51 +31,54 @@
 import * as THREE from 'three';
 
 export const HEX = {
-  ink: 0x17121f,
-  inkSoft: 0x2a2039,
-  violetShadow: 0x3c2f68,
-  paper: 0xf8eed8,
-  snowLit: 0xf7f3ff,
-  snowMid: 0xddd5f2, // = pitch texture base, so far snowfield meets pitch seamlessly
-  snowShade: 0xa093d3,
+  ink: 0x131824,
+  inkSoft: 0x242b3d,
+  // Kept under the historical name (shared uniform / helper reads it): this is
+  // the deep azure-blue shadow tint now, not violet.
+  violetShadow: 0x2f4c96,
+  paper: 0xfff8ee,
+  snowLit: 0xfffbf3,
+  snowMid: 0xf7f2ea, // = pitch texture base, so far snowfield meets pitch seamlessly
+  snowShade: 0x93aadf,
   // Cel band tones for white/snow materials (derived ramp, see celMaterial.ts):
-  snowDeep: 0x655a90, // deepest violet snow shadow
-  snowLitSoft: 0xe9e5f8, // lit-snow band (multiplicative; pitch map rides this)
-  snowHighlight: 0xfff4e2, // warm sunlit snow / key band
-  rimCool: 0xc8ccff, // cool sky-side rim (warm sun-side rim is `sun`)
-  linePurple: 0x3d2b63,
-  stripePurple: 0xb0a0d8,
-  skyZenith: 0x35549c,
-  skyUpper: 0x5c86c9,
-  skyHorizon: 0xf7a8b8,
-  skyBelow: 0x7d6aa8,
-  sun: 0xfff0c2,
-  sunGlow: 0xffbe6e,
-  cloudLit: 0xfff2dc,
-  cloudMid: 0xe8d8ec,
-  cloudShade: 0x857ab8,
-  pine: 0x2c6449,
-  pineDark: 0x1b363a,
-  autumn: 0xf0802f,
-  autumnRed: 0xd14438,
-  rock: 0x696184,
-  rockDark: 0x37314f,
-  trunk: 0x543c2b,
-  teamBlue: 0x2368ee,
-  teamBlueDark: 0x17339e,
-  teamRed: 0xea3338,
-  teamRedDark: 0x9c1f30,
+  snowDeep: 0x3a5798, // deepest azure snow shadow
+  snowLitSoft: 0xfff8f1, // lit-snow band (multiplicative; pitch map rides this) — warm
+  snowHighlight: 0xfffcf6, // warm sunlit snow / key band
+  rimCool: 0x9fc0ff, // cool sky-side rim (warm sun-side rim is `sun`)
+  linePurple: 0x2a4a8f,
+  stripePurple: 0xb9c4e8,
+  skyZenith: 0x1a3fa8,
+  skyUpper: 0x2e78da,
+  skyMid: 0x6aa9ec,
+  skyHorizon: 0xffab55,
+  skyBelow: 0x7a6a8c,
+  sun: 0xfff4cf,
+  sunGlow: 0xff9b3f,
+  cloudLit: 0xfff5e2,
+  cloudMid: 0xffd2a4,
+  cloudShade: 0x897cb8,
+  pine: 0x2c7d54,
+  pineDark: 0x1a4a45,
+  autumn: 0xff8a2b,
+  autumnRed: 0xee4a33,
+  rock: 0x6d6a9c,
+  rockDark: 0x34416e,
+  trunk: 0x6a4630,
+  teamBlue: 0x1f6bff,
+  teamBlueDark: 0x1238b8,
+  teamRed: 0xff3d30,
+  teamRedDark: 0xa81f2b,
   gkYellow: 0xffc22e,
   skin: 0xf8bd92,
   skinShade: 0x7c4356,
   hairDark: 0x221a30,
   white: 0xffffff,
-  black: 0x1f1629,
+  black: 0x151a26,
   gold: 0xffc23c,
   pinkTrail: 0xff5fa8,
   warn: 0xff5a5a,
-  grassLineGlowBlue: 0x3fb4ff,
-  grassLineGlowPink: 0xff6fbe,
+  grassLineGlowBlue: 0x2fc4ff,
+  grassLineGlowPink: 0xff6fa8,
 } as const;
 
 /** Linear-working-space colours, keyed exactly like HEX. Safe to use in shaders/uniforms. */

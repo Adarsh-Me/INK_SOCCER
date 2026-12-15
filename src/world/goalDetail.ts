@@ -44,16 +44,16 @@ export interface GoalDressingRefs {
 // Explicit cel ramps (shadow → lit), authored to sit with the stadium bowl:
 // violet-shadowed snow, ink-violet cage, saturated team accents with a warm
 // key band, gold ferrule details.
-const RAMP_FRAME = [0x7d73ab, 0xb6aedc, 0xebe7fb, 0xfff8ea];
-const RAMP_SNOW = [0x9a8fc8, 0xcdc6eb, 0xf1eeff, 0xffffff];
-const RAMP_CAGE = [0x171326, 0x28213f, 0x3c335b, 0x574b7d];
+const RAMP_FRAME = [0x6f86b8, 0xb8c8e6, 0xfff6e8, 0xffffff];
+const RAMP_SNOW = [0x8aa4d8, 0xcdd8ef, 0xfff5e2, 0xffffff];
+const RAMP_CAGE = [0x111827, 0x1c2a42, 0x2c3e5e, 0x40577e];
 const RAMP_GOLD = [0x7a3c2a, 0xc1772b, 0xf2b437, 0xffe491];
-const RAMP_RED = [0x4a1b4c, 0x8d1c37, 0xd72b37, 0xff6b54];
-const RAMP_BLUE = [0x1b2462, 0x24409c, 0x2a66ea, 0x71acff];
+const RAMP_RED = [0x4a1b2c, 0x8d1c2c, 0xe62f2f, 0xff7a55];
+const RAMP_BLUE = [0x14207a, 0x1b3ab0, 0x2466ff, 0x7ab4ff];
 
-const FRAME_COLOR = 0xf1edff;
+const FRAME_COLOR = 0xfff6e8;
 const SNOW_COLOR = HEX.snowLit;
-const CAGE_COLOR = 0x322a4e;
+const CAGE_COLOR = 0x1c2a42;
 const TAPE_COLOR = 0xffe8b4;
 
 interface TeamLook {

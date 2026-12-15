@@ -52,8 +52,8 @@ export class SprintPuffs {
     // Soft snow ramp (violet shadow → lavender → cool white) with a 1.2 px ink
     // hull: at clump scale anything heavier turns them back into paper rocks.
     applyCel(mesh, {
-      color: 0xdfe0f7,
-      ramp: [0x8d86bc, 0xbdb6e2, 0xe4e3f8, 0xfbfbff],
+      color: 0xfff2df,
+      ramp: [0x8aa4d8, 0xc8d6ee, 0xfff3de, 0xffffff],
       outlinePx: 1.2,
       rimStrength: 0.22,
       specStrength: 0.06,

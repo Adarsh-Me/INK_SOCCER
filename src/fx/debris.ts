@@ -65,8 +65,8 @@ export class SnowChunks {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // Snow-white with a violet shadow wedge and a crisp ink hull (2 px).
     applyCel(mesh, {
-      color: 0xf6f3ff,
-      ramp: [0x8f86c0, 0xc9c0ec, 0xf6f3ff, 0xffffff],
+      color: 0xfff5e4,
+      ramp: [0x8aa4d8, 0xcbd8ef, 0xfff4e2, 0xffffff],
       outlinePx: 2.0,
       rimStrength: 0.22,
       specStrength: 0.10,

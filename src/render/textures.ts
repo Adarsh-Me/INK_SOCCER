@@ -57,13 +57,13 @@ export function makePitchTexture(): THREE.CanvasTexture {
   if (!ctx) throw new Error('makePitchTexture: 2d context unavailable');
 
   // Snow base.
-  ctx.fillStyle = '#ddd5f2';
+  ctx.fillStyle = '#f7f2ea';
   ctx.fillRect(0, 0, W, H);
 
   // Longitudinal mowing stripes: narrow ~2.9m bands along X, alternating
   // across Z, one band centred on z=0. Saturated violet-lavender step
   // against the snow base (was near-white, read as a blank diagram).
-  ctx.fillStyle = '#bfb1e4';
+  ctx.fillStyle = '#e8dfcf';
   const bandM = 2.9;
   for (let k = -20; k <= 20; k++) {
     if (k % 2 !== 0) continue;
@@ -73,7 +73,7 @@ export function makePitchTexture(): THREE.CanvasTexture {
 
   // Subtle snow speckle.
   const rng = mulberry32(20261210);
-  const speckCols = ['rgba(255,255,255,0.10)', 'rgba(122,106,168,0.10)', 'rgba(179,168,217,0.12)'];
+  const speckCols = ['rgba(255,255,255,0.10)', 'rgba(84,120,176,0.10)', 'rgba(160,186,228,0.12)'];
   for (let i = 0; i < 9000; i++) {
     ctx.fillStyle = speckCols[Math.floor(rng() * speckCols.length)];
     const s = 1 + rng() * 2;
@@ -88,9 +88,9 @@ export function makePitchTexture(): THREE.CanvasTexture {
     ctx.translate(X(cx), Y(cz));
     ctx.scale(rxM * sx, rzM * sz);
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, 'rgba(74,63,107,' + alpha + ')');
-    g.addColorStop(0.65, 'rgba(90,74,140,' + alpha * 0.55 + ')');
-    g.addColorStop(1, 'rgba(90,74,140,0)');
+    g.addColorStop(0, 'rgba(47,74,126,' + alpha + ')');
+    g.addColorStop(0.65, 'rgba(58,96,158,' + alpha * 0.55 + ')');
+    g.addColorStop(1, 'rgba(58,96,158,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(0, 0, 1, 0, Math.PI * 2);
@@ -133,7 +133,7 @@ export function makePitchTexture(): THREE.CanvasTexture {
     const rPx = 5 + srng() * 16;
     const a0 = srng() * Math.PI * 2;
     const a1 = a0 + 0.5 + srng() * 1.4;
-    ctx.strokeStyle = srng() < 0.5 ? 'rgba(90,74,140,0.14)' : 'rgba(122,106,168,0.12)';
+    ctx.strokeStyle = srng() < 0.5 ? 'rgba(58,96,158,0.14)' : 'rgba(84,120,176,0.12)';
     ctx.lineWidth = 1.6 + srng() * 1.8;
     ctx.beginPath();
     ctx.arc(X(mx), Y(mz), rPx, a0, a1);
@@ -152,7 +152,7 @@ export function makePitchTexture(): THREE.CanvasTexture {
     }
     const ang = srng() * Math.PI * 2;
     const steps = 4 + Math.floor(srng() * 4);
-    ctx.fillStyle = 'rgba(90,74,140,0.13)';
+    ctx.fillStyle = 'rgba(58,96,158,0.13)';
     for (let s = 0; s < steps; s++) {
       const side = s % 2 === 0 ? -0.12 : 0.12;
       const mx = cxM + Math.cos(ang) * s * 0.55 - Math.sin(ang) * side;
@@ -167,7 +167,7 @@ export function makePitchTexture(): THREE.CanvasTexture {
   // glints instead of sitting as flat tint blocks.
   const krng = mulberry32(777001);
   for (let i = 0; i < 650; i++) {
-    ctx.fillStyle = krng() < 0.6 ? 'rgba(255,255,255,0.55)' : 'rgba(240,236,255,0.5)';
+    ctx.fillStyle = krng() < 0.6 ? 'rgba(255,255,255,0.55)' : 'rgba(255,246,230,0.5)';
     const s = 1 + krng() * 1.4;
     ctx.fillRect(krng() * W, krng() * H, s, s);
   }
@@ -188,8 +188,8 @@ export function makePitchTexture(): THREE.CanvasTexture {
   // Apron vignette: gentle violet darkening toward the plane edges.
   const edgeFade = (x0: number, y0: number, x1: number, y1: number, rx: number, ry: number, rw: number, rh: number): void => {
     const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    g.addColorStop(0, 'rgba(74,63,107,0.20)');
-    g.addColorStop(1, 'rgba(74,63,107,0)');
+    g.addColorStop(0, 'rgba(47,74,126,0.20)');
+    g.addColorStop(1, 'rgba(47,74,126,0)');
     ctx.fillStyle = g;
     ctx.fillRect(rx, ry, rw, rh);
   };
@@ -213,7 +213,7 @@ export function makePitchTexture(): THREE.CanvasTexture {
     ctx.clip();
     // Soft dark blobs (canopy shade pooling).
     const brng = mulberry32(sign < 0 ? 7717 : 9133);
-    ctx.fillStyle = 'rgba(90,74,140,0.08)';
+    ctx.fillStyle = 'rgba(58,96,158,0.08)';
     for (let i = 0; i < 26; i++) {
       const bx = brng() * W;
       const by = yA + brng() * (yB - yA);
@@ -228,9 +228,9 @@ export function makePitchTexture(): THREE.CanvasTexture {
     const slope = 0.55 * sign;
     // Stepped soft edge: wide/faint -> narrow/stronger, core alpha ~0.18.
     const passes: Array<[number, string]> = [
-      [110, 'rgba(90,74,140,0.04)'],
-      [72, 'rgba(90,74,140,0.07)'],
-      [44, 'rgba(90,74,140,0.09)'],
+      [110, 'rgba(58,96,158,0.04)'],
+      [72, 'rgba(58,96,158,0.07)'],
+      [44, 'rgba(58,96,158,0.09)'],
     ];
     ctx.lineCap = 'butt';
     for (const [lw, col] of passes) {
@@ -459,7 +459,7 @@ export function makeBallTexture(): THREE.CanvasTexture {
   const { vx, vy, vz, fx, fy, fz, vertFaces, arcs, h, c } = ballPatternData();
 
   // ── sRGB bytes. Ink panels, snow-white hexagons, cool-blue shade. ──
-  const SEAM = [29, 22, 38];       // palette ink #1d1626
+  const SEAM = [22, 26, 38];       // palette ink #1d1626
   const PENT_EDGE = [21, 15, 29];
   const PENT_MID = [43, 33, 59];   // faint indigo sheen at the centre of each ink panel
   const SHADE = [128, 144, 202];   // cool-blue cast shadow beside ink pentagons
@@ -644,7 +644,7 @@ export function makeNetTexture(): THREE.CanvasTexture {
     }
     ctx.stroke();
   };
-  drawGrid(1.5, 1.5, 'rgba(190,185,220,0.35)', 3);
+  drawGrid(1.5, 1.5, 'rgba(170,195,235,0.35)', 3);
   drawGrid(0, 0, '#ffffff', 3);
 
   ctx.fillStyle = '#ffffff';
@@ -670,9 +670,9 @@ export function makeBlobTexture(): THREE.CanvasTexture {
   if (!ctx) throw new Error('makeBlobTexture: 2d context unavailable');
 
   const g = ctx.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  g.addColorStop(0, 'rgba(36,26,46,0.85)');
-  g.addColorStop(0.55, 'rgba(58,44,84,0.45)');
-  g.addColorStop(1, 'rgba(58,44,84,0)');
+  g.addColorStop(0, 'rgba(24,32,48,0.85)');
+  g.addColorStop(0.55, 'rgba(34,54,86,0.45)');
+  g.addColorStop(1, 'rgba(34,54,86,0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, S, S);
 

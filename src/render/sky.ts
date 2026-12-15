@@ -519,7 +519,7 @@ export function createSky(): THREE.Mesh {
       uZenith: { value: PAL.skyZenith.clone() },
       uUpper: { value: PAL.skyUpper.clone() },
       // Pale lilac step between upper blue and the pink horizon band.
-      uMid: { value: PAL.skyUpper.clone().lerp(PAL.skyHorizon, 0.32) },
+    uMid: { value: PAL.skyMid.clone() },
       uHorizon: { value: PAL.skyHorizon.clone() },
       uBelow: { value: PAL.skyBelow.clone() },
       uDeepBelow: { value: PAL.skyBelow.clone().lerp(PAL.violetShadow, 0.45) },
