@@ -4,9 +4,17 @@
  * WebGL2), ending each fragment with tonemapping + colorspace includes.
  *
  * Look:
- *  - 3-4 hard ramp bands on half-lambert NdotL, edges anti-aliased with fwidth
- *  - shadow band shifted chromatically toward violetShadow (never to black)
- *  - banded specular (hard step on pow(NdotH)) and a stepped fresnel rim
+ *  - 4 hard ramp bands on half-lambert NdotL, edges anti-aliased with fwidth.
+ *    Thresholds are tuned against the 24-degree dusk sun so the flat pitch
+ *    (band 2) sits below faces that turn into the key light (band 3): that
+ *    value step is what lifts characters off the snow.
+ *  - white/snow-family bases use an authored violet→snow→cream ramp; coloured
+ *    bases keep their chroma on the lit side and pull their shadow bands into
+ *    violetShadow (never to grey/black)
+ *  - banded specular (hard core + soft shoulder on pow(NdotH))
+ *  - two-tone stepped fresnel rim: warm sun-side edge (rimColor) and cool
+ *    sky-side edge (rimCoolColor), plus a small cool sky fill on up-facing
+ *    surfaces
  *  - quantised 4-plateau fog by camera distance (near 35, far 260;
  *    strengths 0 / 0.22 / 0.50 / 0.82 toward skyHorizon) — stacked-paper depth
  *
@@ -36,6 +44,10 @@ export interface CelOptions {
   outlinePx?: number;
   rimStrength?: number;
   rimColor?: number;
+  /** Cool sky-side rim colour (paired with the warm sun-side rimColor). */
+  rimCoolColor?: number;
+  /** Fresnel exponent for the stepped rim; lower = wider edge. Default 3.0. */
+  rimPower?: number;
   specStrength?: number;
   specPower?: number;
   map?: THREE.Texture | null;
@@ -68,17 +80,61 @@ const WHITE_TEX = ((): THREE.Texture => {
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /**
- * Build the 4-entry band ladder (shadow -> lit) plus the count actually used.
- * Entry colors are linear-working-space THREE.Color (plain new Color(hex)).
+ * sRGB-space saturation / luma of an authored hex colour. Used only to pick
+ * the ramp family: near-neutral bright bases (white, snow, paper...) ride the
+ * authored snow ramp, everything else gets the chroma-preserving colour ramp.
+ */
+function rampFamily(hex: number): { neutral: boolean; luma: number } {
+  const r = ((hex >> 16) & 255) / 255;
+  const g = ((hex >> 8) & 255) / 255;
+  const b = (hex & 255) / 255;
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const sat = mx > 0 ? (mx - mn) / mx : 0;
+  const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return { neutral: sat < 0.3 && luma > 0.62, luma };
+}
+
+/**
+ * Build the 4-entry band ladder (deep shadow -> shadow -> lit -> key) plus
+ * the count actually used. Entry colors are linear-working-space THREE.Color
+ * (plain new Color(hex)).
+ *
+ * The thresholds in the shader (0.44 / 0.62 / 0.80) sit on half-lambert:
+ *   0.44 -> NdotL -0.12 (surfaces turned away from the sun)
+ *   0.62 -> NdotL  0.24 (shadow side -> lit side)
+ *   0.80 -> NdotL  0.60 (lit -> warm key highlight)
+ * The flat pitch / snowfield (NdotL ~0.41, band 2) therefore sits one step
+ * below a sun-facing character face (band 3), which is the value separation
+ * the old ramp lacked. Band 1 is a readable half-shadow, band 0 the deep
+ * chromatic wedge.
  */
 function buildRamp(baseHex: number, rampOpt: number[] | undefined): { colors: THREE.Color[]; count: number } {
   const base = new THREE.Color(baseHex);
   const violet = PAL.violetShadow;
+  const sun = PAL.sun;
+  const { neutral, luma } = rampFamily(baseHex);
   const derived = (): THREE.Color[] => {
-    const b0 = base.clone().lerp(violet, 0.62).multiplyScalar(0.52).add(violet.clone().multiplyScalar(0.12));
-    const b1 = base.clone().lerp(violet, 0.30).multiplyScalar(0.78);
-    const b2 = base.clone().lerp(PAL.sun, 0.03);
-    const b3 = base.clone().lerp(PAL.sun, 0.10).multiplyScalar(1.0);
+    if (neutral) {
+      // Authored snow/white ladder: deep violet → violet → lit snow → warm key.
+      // Band 2 multiplies the base by snowLitSoft: a mapped surface (the pitch
+      // texture, ball) and a flat snow colour (snowMid far field) stay matched
+      // because snowMid was chosen to equal the pitch texture's base snow.
+      return [
+        PAL.snowDeep.clone(),
+        PAL.snowShade.clone(),
+        base.clone().multiply(PAL.snowLitSoft),
+        PAL.snowHighlight.clone(),
+      ];
+    }
+    // Coloured surfaces: keep chroma when lit, push shadow into violet.
+    // Light lift toward the warm sun is scaled by base luma so dark colours
+    // (ink, hair, deep blue) keep their hue instead of going muddy brown.
+    const warm = Math.min(1, luma * 2.5);
+    const b0 = base.clone().lerp(violet, 0.62).multiplyScalar(0.40).add(violet.clone().multiplyScalar(0.12));
+    const b1 = base.clone().lerp(violet, 0.34).multiplyScalar(0.62);
+    const b2 = base.clone().multiplyScalar(0.94).lerp(sun, 0.02 * warm);
+    const b3 = base.clone().multiplyScalar(1.12).lerp(sun, 0.05 * warm);
     return [b0, b1, b2, b3];
   };
 
@@ -176,6 +232,7 @@ uniform vec3 uSunDir;
 uniform vec3 uVioletShadow;
 uniform vec3 uFogColor;
 uniform vec3 uRimColor;
+uniform vec3 uRimCoolColor;
 uniform float uRimStrength;
 uniform float uRimPower;
 uniform vec3 uSpecColor;
@@ -210,14 +267,18 @@ void main() {
   vec3 lit = uColor;
 
   if (uUnlit < 0.5) {
-    // Half-lambert: terminator pushed past geometric so the lit band owns
-    // most of the form and the shadow bands read as a drawn wedge.
-    float ndl = dot(N, uSunDir) * 0.5 + 0.5;
+    // Half-lambert key light: terminator sits just past geometric so the
+    // shadow reads as a drawn wedge. Thresholds are tuned to the 24-degree
+    // dusk sun: the flat pitch (~0.70) lands in band 2, while faces that turn
+    // toward the sun (~0.75-0.95) reach band 3 — the value step that lifts
+    // characters off the snow. Faces turned away (~0.25) drop to band 0.
+    float nl = dot(N, uSunDir);
+    float ndl = nl * 0.5 + 0.5;
     float aa = max(fwidth(ndl), 0.0015);
 
     float t1; float t2; float t3;
-    if (uRampCount >= 4) { t1 = 0.30; t2 = 0.56; t3 = 0.84; }
-    else { t1 = 0.36; t2 = 0.66; t3 = 2.0; }
+    if (uRampCount >= 4) { t1 = 0.44; t2 = 0.62; t3 = 0.80; }
+    else { t1 = 0.44; t2 = 0.68; t3 = 2.0; }
 
     vec3 band = uRamp[0];
     band = mix(band, uRamp[1], smoothstep(t1 - aa, t1 + aa, ndl));
@@ -229,27 +290,37 @@ void main() {
     float shAmt = 1.0 - smoothstep(t1 - aa, t1 + aa, ndl);
     float bl = max(celLuma(band), 0.001);
     float vl = max(celLuma(uVioletShadow), 0.001);
-    band = mix(band, uVioletShadow * (bl / vl), shAmt * 0.45);
+    band = mix(band, uVioletShadow * (bl / vl), shAmt * 0.34);
 
     lit = band * texRgb;
 
-    // Banded specular: a drawn highlight shape, hard steps on pow(NdotH).
+    // Banded specular: a crisp drawn highlight (hard core + soft shoulder on
+    // pow(NdotH)). The 1.55 gain keeps a 0.2 kit/boot spot readable against
+    // the snow; the ball's 0.5 saturates at a clean warm core.
     if (uSpecStrength > 0.001) {
       vec3 H = normalize(uSunDir + V);
-      float sp = pow(max(dot(N, H), 0.0), uSpecPower);
-      float saa = max(fwidth(sp), 0.002);
-      float core = smoothstep(0.38 - saa, 0.38 + saa, sp);
-      float shoulder = smoothstep(0.12 - saa, 0.12 + saa, sp) * 0.30;
-      lit += uSpecColor * uSpecStrength * clamp(core + shoulder, 0.0, 1.0);
+      float sp = pow(max(dot(N, H), 0.0), max(uSpecPower, 1.0));
+      float saa = max(fwidth(sp), 0.0025);
+      float core = smoothstep(0.42 - saa, 0.42 + saa, sp);
+      float shoulder = smoothstep(0.13 - saa, 0.13 + saa, sp) * 0.28;
+      lit += uSpecColor * (uSpecStrength * 1.55) * clamp(core + shoulder, 0.0, 1.15);
     }
 
-    // Stepped fresnel rim.
+    // Two-tone stepped fresnel rim. The hard fresnel band marks the
+    // silhouette; it turns warm where the edge catches the sun and cool on
+    // the shadow side, so a character carries a cream edge on the lit turn
+    // and a periwinkle edge on the dark one. The two rim colours are
+    // pre-scaled at material creation (warm 1.45x, cool 0.85x) so the
+    // per-pixel path is one fresnel band + one linear sun-edge blend.
     if (uRimStrength > 0.001) {
-      float fres = 1.0 - max(dot(N, V), 0.0);
+      float fres = 1.0 - clamp(dot(N, V), 0.0, 1.0);
       float rp = pow(fres, uRimPower);
-      float raa = max(fwidth(rp), 0.002);
+      float raa = max(fwidth(rp), 0.0025);
       float rimBand = smoothstep(0.40 - raa, 0.40 + raa, rp);
-      lit += uRimColor * rimBand * uRimStrength;
+      float sunEdge = clamp(nl * 1.8 + 0.05, 0.0, 1.0);
+      float rim = rimBand * uRimStrength;
+      lit += uRimColor * (rim * sunEdge);
+      lit += uRimCoolColor * (rim * (1.0 - sunEdge));
     }
   } else {
     lit = uColor * texRgb;
@@ -393,9 +464,13 @@ export function createCelMaterial(opts: CelOptions = {}): THREE.ShaderMaterial {
       uColor: { value: base },
       uRamp: { value: ramp.colors },
       uRampCount: { value: ramp.count },
-      uRimColor: { value: new THREE.Color(opts.rimColor ?? HEX.sun) },
+      // Warm / cool rim colours carry their gains here (1.45x sun-side,
+      // 0.85x sky-side) so the fragment shader only blends two pre-scaled
+      // colours; option values stay in the documented 0..1 colour space.
+      uRimColor: { value: new THREE.Color(opts.rimColor ?? HEX.sun).multiplyScalar(1.45) },
+      uRimCoolColor: { value: new THREE.Color(opts.rimCoolColor ?? HEX.rimCool).multiplyScalar(0.85) },
       uRimStrength: { value: clamp01(opts.rimStrength ?? 0) },
-      uRimPower: { value: 3.0 },
+      uRimPower: { value: Math.max(opts.rimPower ?? 3.0, 0.5) },
       uSpecColor: { value: PAL.sun.clone() },
       uSpecStrength: { value: clamp01(opts.specStrength ?? 0.2) },
       uSpecPower: { value: Math.max(opts.specPower ?? 28, 1) },

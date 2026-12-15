@@ -15,15 +15,20 @@
              /* CrazyGames: tablets long-press/magnify unless text selection is off */
              -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
              -webkit-touch-callout:none; }
-      /* First-run onboarding: shown inside gameplay, one tap (or 7 s) to skip. */
-      #onboard { position:absolute; left:50%; bottom:12%; transform:translateX(-50%);
-                 z-index:25; padding:14px 22px; background:rgba(26,18,52,.94); color:#f6ecd7;
-                 border:2px solid #ffd43b; border-radius:2px; text-align:center; letter-spacing:.08em;
-                 font-size:13px; font-weight:800; line-height:1.9; pointer-events:none;
-                 transition:opacity .35s ease; white-space:nowrap; }
+      /* First-run onboarding: a slim strip tucked under the scoreboard so it
+         never covers the play area. One tap (or 7 s) dismisses it. */
+      #onboard { position:absolute; left:50%; top:106px; transform:translateX(-50%);
+                 z-index:25; padding:6px 16px 7px; background:rgba(7,9,13,.9); color:#f2f6fb;
+                 border:2px solid #ffc21e; border-radius:10px; text-align:center;
+                 letter-spacing:.06em; font-size:11px; font-weight:800; line-height:1.5;
+                 pointer-events:none; white-space:nowrap;
+                 box-shadow:0 6px 18px rgba(0,0,0,.45);
+                 transition:opacity .35s ease; }
       #onboard.hidden { opacity:0; }
-      #onboard b { color:#ffd43b; }
-      #onboard small { display:block; margin-top:4px; font-size:10px; letter-spacing:.22em; color:#b9aed6; }
+      #onboard b { color:#ffc21e; }
+      #onboard small { display:inline-block; margin-left:12px; padding-left:12px;
+                       border-left:1px solid rgba(255,194,30,.4);
+                       font-size:9px; letter-spacing:.18em; color:#93a1b3; }
       /* End-of-run card: season result / daily challenge summary. */
       #runcard { position:absolute; inset:0; display:none; place-items:center; z-index:26;
                  background:rgba(12,8,26,.55); }
@@ -42,7 +47,7 @@
       /* Every other menu screen sits over a dimmed, cooler version of the pitch
          so the dark panels read as foreground. Never applied in gameplay. */
       body.menu-open:not(.menu-showcase) #gl {
-        filter: brightness(0.58) saturate(0.84) contrast(1.06) hue-rotate(-11deg);
+        filter: brightness(0.84) saturate(0.94) contrast(1.05) hue-rotate(-8deg);
         transition: filter 240ms ease;
       }
       body.scorecard-open #gl {
@@ -82,8 +87,8 @@
       #k-jump { right:124px; bottom:168px; width:62px; height:62px; font-size:11px; background:rgba(234,179,8,.7); }
       #k-dive-r { right:34px; bottom:198px; width:64px; height:64px; font-size:10px; background:rgba(147,51,234,.65); }
       #k-dive-l { right:196px; bottom:96px; width:64px; height:64px; font-size:10px; background:rgba(14,165,183,.65); }
-      #t-cam { left:16px; top:64px; width:52px; height:52px; font-size:10px; border-radius:14px; }
-      #t-pause { right:16px; top:64px; width:52px; height:52px; font-size:16px; border-radius:14px; }
+      #t-cam { left:16px; top:122px; width:52px; height:52px; font-size:10px; border-radius:14px; }
+      #t-pause { right:16px; top:122px; width:52px; height:52px; font-size:16px; border-radius:14px; }
     </style>
   </head>
   <body>

@@ -43,6 +43,11 @@ export class InputManager {
   queueTouchFlick(){ this.touchEdges.flick = true; }
   queueTouchTackle(){ this.touchEdges.tackle = true; }
   queueTouchJump(){ this.touchEdges.jump = true; }
+  /** One-frame SPACE from the on-screen DODGE chip. `dribble` is rebuilt from
+   *  the held Space key every update, so a chip has to pulse it once instead of
+   *  writing the intent directly (which the next update would overwrite). */
+  queueTouchDodge(){ this.touchDodgePulse = true; }
+  private touchDodgePulse = false;
 
   constructor(private canvas: HTMLElement){
     window.addEventListener('keydown', this.onKeyDown);
@@ -113,7 +118,7 @@ export class InputManager {
     it.aimYaw = Math.atan2(fx, fz); // heading-convention yaw of camera forward (idle facing)
 
     it.sprint = this.any('ShiftLeft','ShiftRight') || this.touchSprint || padSprint;
-    it.dribble = this.any('Space') || this.touchDribble || padDribble;
+    it.dribble = this.any('Space') || this.touchDribble || padDribble || this.touchDodgePulse;
     it.kickHeld = this.mouseKickHeld || padKick || this.touchKickHeld;
     // Synthesise the release edge for the on-screen KICK/PUNCH button.
     if(this.prevTouchKick && !this.touchKickHeld) it.kickReleased = true;
@@ -136,6 +141,9 @@ export class InputManager {
     if(this.pressed('KeyC')) this.onCameraToggle?.();
     if(this.pressed('Escape','KeyP')) this.onPauseToggle?.();
     this.pressedFrame.clear();
+    // The dodge pulse lives for exactly this frame: gameplay reads the rising
+    // edge on `dribble` below, then the held state must fall back to the key.
+    this.touchDodgePulse = false;
   }
   clearEdges(){ const it=this.intent; it.kickReleased=false; it.pass=false; it.flick=false; it.lob=false; it.tackle=false; it.requestBall=false; it.jump=false; }
   dispose(){

@@ -1,18 +1,22 @@
 /**
- * Sprint dust puffs — chunky cel smoke balls kicked up at sprint speed,
- * in the BMX/Wave dust language: low-poly icosphere puffs, lavender-snow
- * cel material with ink outline, grown/faded by scale (no alpha — cel pops
- * read better solid). One InstancedMesh pool for the whole match.
+ * INK STRIKER — sprint snow puffs.
  *
- * Emission: two puffs per foot strike while sprinting (stride-parity side),
- * plus a spray along the body while sliding. Purely cosmetic: seeded RNG,
- * no gameplay effect, no per-frame allocation (flat typed arrays).
+ * Small cel snow clumps kicked up at sprint speed: low-poly icosahedra with a
+ * thin ink hull and a soft violet→snow ramp so they read as spray on the
+ * lavender pitch rather than as rocks. They pop in fast, hold their shape,
+ * then shrink out briskly (no soft alpha) — a short, low burst off the boot.
+ *
+ * Emission: two small clumps per foot strike while sprinting (stride-parity
+ * side), plus a spray along the body while sliding. Purely cosmetic: seeded RNG,
+ * no gameplay effect, no per-frame allocation (flat typed arrays, one pool).
  */
-import { DynamicDrawUsage, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
+import { DynamicDrawUsage, IcosahedronGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { applyCel } from './celMaterial';
 
-const MAX = 260;
+const MAX = 320;
 const UP_Y = new Vector3(0, 1, 0);
+const DEAD_Y = -60;
+const TAU = Math.PI * 2;
 
 export class SprintPuffs {
   readonly mesh: InstancedMesh;
@@ -37,20 +41,30 @@ export class SprintPuffs {
   }
 
   constructor() {
-    const geo = new IcosahedronGeometry(1, 1);
+    // detail 0 = 20 flat faces: chunky drawn snow clod, not a smooth ball
+    const geo = new IcosahedronGeometry(1, 0);
     const mesh = new InstancedMesh(geo, new MeshBasicMaterial(), MAX);
-    applyCel(mesh, { color: 0xc9bce8, outlinePx: 2.2, rimStrength: 0.25, specStrength: 0.05 });
-    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    mesh.name = 'sprintPuffs';
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = false;
-    mesh.name = 'sprintPuffs';
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    // Soft snow ramp (violet shadow → lavender → cool white) with a 1.2 px ink
+    // hull: at clump scale anything heavier turns them back into paper rocks.
+    applyCel(mesh, {
+      color: 0xdfe0f7,
+      ramp: [0x8d86bc, 0xbdb6e2, 0xe4e3f8, 0xfbfbff],
+      outlinePx: 1.2,
+      rimStrength: 0.22,
+      specStrength: 0.06,
+      fog: false,
+    });
     this.mesh = mesh;
-    // all instances start dead (zero scale)
+    // all instances start dead (zero scale, parked below the pitch)
     this._m.makeScale(0, 0, 0);
+    this._m.setPosition(0, DEAD_Y, 0);
     for (let i = 0; i < MAX; i++) { this.life[i] = 0; mesh.setMatrixAt(i, this._m); }
     mesh.instanceMatrix.needsUpdate = true;
-    void Float32BufferAttribute;
   }
 
   private emit(x: number, y: number, z: number, heading: number, strength: number): void {
@@ -58,19 +72,23 @@ export class SprintPuffs {
     this.cursor = (this.cursor + 1) % MAX;
     const fx = Math.sin(heading), fz = Math.cos(heading);
     const rx = Math.cos(heading), rz = -Math.sin(heading);
-    const back = 0.9 + this.rnd() * 0.9;
-    const lat = (this.rnd() - 0.5) * 0.7;
+    // kicked back and out, with a small pop upward — kept low and tight so the
+    // clumps stay a spray off the boot instead of littering the pitch
+    const back = (0.34 + this.rnd() * 0.62) * strength;
+    const lat = (this.rnd() - 0.5) * 0.55 * strength;
     this.px[i] = x + (this.rnd() - 0.5) * 0.12;
     this.py[i] = y + this.rnd() * 0.06;
     this.pz[i] = z + (this.rnd() - 0.5) * 0.12;
     this.vx[i] = -fx * back + rx * lat;
     this.vz[i] = -fz * back + rz * lat;
-    this.vy[i] = 0.7 + this.rnd() * 0.7;
+    this.vy[i] = 0.34 + this.rnd() * 0.42;
     this.age[i] = 0;
-    this.life[i] = 0.85 + this.rnd() * 0.6;
-    this.base[i] = (0.21 + this.rnd() * 0.19) * strength;
-    this.spin[i] = (this.rnd() - 0.5) * 2.2;
-    this.rot[i] = this.rnd() * Math.PI * 2;
+    this.life[i] = 0.22 + this.rnd() * 0.16;               // short: 0.22–0.38 s
+    // Small snow clump, 13–23 cm across at full strength (halved from the
+    // 0.20–0.50 m boulders that read as paper debris at chase distance).
+    this.base[i] = (0.065 + this.rnd() * 0.05) * (0.72 + 0.28 * strength);
+    this.spin[i] = (this.rnd() - 0.5) * 2.6;
+    this.rot[i] = this.rnd() * TAU;
   }
 
   /** Per-player emission test, called from the render loop next to setPose. */
@@ -79,22 +97,25 @@ export class SprintPuffs {
     while (this.lastStride.length <= index) { this.lastStride.push(-1); this.slideAcc.push(0); }
     const fx = Math.sin(heading), fz = Math.cos(heading);
     const rx = Math.cos(heading), rz = -Math.sin(heading);
-    if (sprintBlend > 0.45 && speed > 8) {
+    if (sprintBlend > 0.4 && speed > 9.0) {
       const strideIdx = Math.floor(runPhase / Math.PI);
       if (strideIdx !== this.lastStride[index]) {
         this.lastStride[index] = strideIdx;
         const side = strideIdx % 2 === 0 ? 1 : -1;
-        this.emit(x + rx * 0.14 * side - fx * 0.15, 0.12, z + rz * 0.14 * side - fz * 0.15, heading, 1);
-        this.emit(x + rx * 0.22 * side - fx * 0.32, 0.16, z + rz * 0.22 * side - fz * 0.32, heading, 0.8);
-        this.emit(x - fx * 0.1, 0.1, z - fz * 0.1, heading, 0.6);
+        // trailing foot: the bigger clump
+        this.emit(x + rx * 0.17 * side - fx * 0.22, 0.08, z + rz * 0.17 * side - fz * 0.22, heading, 1);
+        // second clump kicked out behind (opens the spray, stays near the boot)
+        this.emit(x + rx * 0.09 * side - fx * 0.50, 0.10, z + rz * 0.09 * side - fz * 0.50, heading, 0.82);
       }
     }
     if (sliding) {
-      this.slideAcc[index] += dt * 26;
+      this.slideAcc[index] += dt * 24;
       while (this.slideAcc[index] >= 1) {
         this.slideAcc[index] -= 1;
-        const lat = (this.rnd() - 0.5) * 0.55;
-        this.emit(x + fx * 0.5 + rx * lat, 0.12, z + fz * 0.5 + rz * lat, heading, 1.15);
+        const lat = (this.rnd() - 0.5) * 0.9;
+        const side = lat >= 0 ? 1 : -1;
+        this.emit(x + fx * 0.55 + rx * lat, 0.11, z + fz * 0.55 + rz * lat, heading, 1.05);
+        this.emit(x + fx * 0.18 + rx * side * 0.3, 0.09, z + fz * 0.18 + rz * side * 0.3, heading, 0.85);
       }
     }
   }
@@ -110,22 +131,31 @@ export class SprintPuffs {
       if (t >= 1) {
         this.life[i] = 0;
         this._m.makeScale(0, 0, 0);
+        this._m.setPosition(0, DEAD_Y, 0);
         this.mesh.setMatrixAt(i, this._m);
         continue;
       }
-      const drag = Math.max(0, 1 - 1.5 * d);
+      // strong drag + gentle gravity: the clod kicks out, then hangs and settles
+      const drag = Math.max(0, 1 - 2.6 * d);
       this.vx[i] *= drag; this.vz[i] *= drag;
-      this.vy[i] += -0.55 * d; // snow dust settles back down
+      this.vy[i] += -0.9 * d;
       this.px[i] += this.vx[i] * d;
       this.py[i] += this.vy[i] * d;
-      if (this.py[i] < 0.05) { this.py[i] = 0.05; this.vy[i] *= -0.2; }
       this.pz[i] += this.vz[i] * d;
+      const floorY = this.base[i] * 0.42;
+      if (this.py[i] < floorY) { this.py[i] = floorY; this.vy[i] *= -0.18; }
       this.rot[i] += this.spin[i] * d;
-      const grow = t < 0.7 ? 0.45 + 0.8 * (t / 0.7) : Math.max(0, (1 - t) / 0.3) * 1.25;
-      const s = this.base[i] * grow;
+
+      // chunky pop-in (0.55 -> 1.05 over the first 14%), hold, then a brisk
+      // shrink-out over the last 48% — solid, never a soft alpha fade.
+      let g: number;
+      if (t < 0.14) g = 0.55 + 0.5 * (t / 0.14);
+      else if (t < 0.52) g = 1.05;
+      else g = Math.max(0, (1 - t) / 0.48) * 1.05;
+      const s = this.base[i] * g;
       this._p.set(this.px[i], this.py[i], this.pz[i]);
       this._q.setFromAxisAngle(UP_Y, this.rot[i]);
-      this._s.set(s, s * 0.75, s);
+      this._s.set(s, s * 0.82, s);
       this._m.compose(this._p, this._q, this._s);
       this.mesh.setMatrixAt(i, this._m);
     }

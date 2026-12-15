@@ -45,11 +45,13 @@ import {
   AnimationAction, AnimationClip, AnimationMixer, Bone, Box3, Color, Euler, Group, LoopRepeat,
   Material, Quaternion, SkinnedMesh, Vector3,
 } from 'three';
+import type { Camera } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from '../core/config';
 import { clamp, clamp01, damp, smooth01 } from '../core/mathx';
 import { createCelMaterial, setCelColor } from '../render/celMaterial';
+import { buildCharacterDetail, SKIN_RAMP } from './characterDetail';
 import type { CharacterTemplate, PlayerMeshOpts, PlayerRig, PoseParams } from './rigTypes';
 
 // ---------------------------------------------------------------------------
@@ -257,6 +259,13 @@ const THROW_RELEASE_P = 0.27;
 
 const CHARACTER_HEIGHT_M = 1.74;
 
+// Squad numbers in creation order (rigs 0..7 = home outfield, home GK, away
+// outfield, away GK). characterDetail.ts prints them on the chest and back.
+// A caller may override with opts.number / opts.captain; the first rig built
+// (the human player) is the captain by default.
+const SQUAD_NUMBERS = [7, 1, 4, 3, 1, 9, 5, 2];
+let rigSerial = 0;
+
 /** Bones the procedural delta layer can drive. */
 const ANIMATED = [
   'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head',
@@ -318,6 +327,31 @@ const _qWorld = new Quaternion();
 const _qIn = new Quaternion();
 const _eul = new Euler();
 const _v3 = new Vector3();
+
+// ---------------------------------------------------------------------------
+// detail LOD — distance-to-camera culling of the procedural detail meshes
+// ---------------------------------------------------------------------------
+// setPose has no camera argument and main.ts is not ours to edit, so the
+// always-drawn skinned body meshes capture the camera in onBeforeRender (three
+// passes the active camera to every renderable). setPose then reads that
+// position; it is at most one frame stale, which the hysteresis band below
+// absorbs. The details are 180 tiny rigid meshes in total, 20-30 per rig (face,
+// hair, kit trim, numbers, boots): they read at showcase/chase range and are
+// sub-pixel at 25 m+, so rigs beyond DETAIL_HIDE_DIST fall back to the base
+// skinned body only.
+// Chase framing keeps details out to ~24 m; the human (6-8 m from the camera,
+// or 4.3 m in the kit showcase) is never anywhere near the threshold.
+const DETAIL_HIDE_DIST = 24;
+const DETAIL_SHOW_DIST = 21;
+const DETAIL_HIDE_DIST2 = DETAIL_HIDE_DIST * DETAIL_HIDE_DIST;
+const DETAIL_SHOW_DIST2 = DETAIL_SHOW_DIST * DETAIL_SHOW_DIST;
+const _lodCam = new Vector3();
+let _lodCamValid = false;
+const _lodRigPos = new Vector3();
+const captureLodCamera = (_renderer: unknown, _scene: unknown, camera: Camera): void => {
+  _lodCam.copy(camera.position);
+  _lodCamValid = true;
+};
 
 interface Slot { a: AnimationAction; d: number; w: number }
 
@@ -416,6 +450,11 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     const mesh = o as SkinnedMesh;
     if (!(o as { isMesh?: boolean }).isMesh) return;
     const orig: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    // The painted mannequin ships a tall "swim-cap" hair shell and two eye
+    // patches buried inside it. Both are replaced by the procedural face and
+    // hairstyles in characterDetail.ts, so hide those skinned meshes.
+    const slot0 = (orig[0] as (Material & { name?: string }) | undefined)?.name ?? '';
+    if (slot0 === 'K_Hair' || slot0 === 'K_Eyes') mesh.visible = false;
     const cel = orig.map((m, i) => {
       const src = m as Material & { color?: Color };
       const fallback = i === 0 ? opts.skin : shadeHex;
@@ -425,6 +464,9 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
         : (src?.color ? src.color.getHex() : fallback);
       const mat = createCelMaterial({
         color,
+        // Face-skin ramp for the body skin slots too, so the procedural head
+        // and the neck / arms / legs shade as one material.
+        ramp: src?.name === 'K_Skin' ? SKIN_RAMP : undefined,
         outlinePx: 0,
         rimStrength: 0.42,
         specStrength: i === 0 ? 0.13 : 0.11,
@@ -443,7 +485,48 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     // A posed limb leaves the bind-pose bounds far behind during a slide or a
     // knockback; six characters is cheap to always submit.
     mesh.frustumCulled = false;
+    // The always-drawn skinned body is also the LOD's camera feed: one hook on
+    // each visible body mesh records where the camera is for the next setPose.
+    if (mesh.visible) mesh.onBeforeRender = captureLodCamera;
   });
+
+  // ---- procedural face / hair / kit detail ---------------------------------
+  // Parented to the bones (Head, spine_03, arms, thighs, calves, feet) in the
+  // GLB's bind-pose space; see characterDetail.ts for the coordinate trick.
+  const rawStyle = opts.style ?? 0;
+  const style = Number.isFinite(rawStyle) ? Math.max(0, Math.min(5, Math.floor(rawStyle))) : 0;
+  const serial = rigSerial++;
+  const detailOpts = opts as PlayerMeshOpts & { captain?: boolean; number?: number };
+  const detail = buildCharacterDetail({
+    opts,
+    style,
+    gk: opts.gk === true,
+    captain: detailOpts.captain ?? serial === 0,
+    number: detailOpts.number ?? SQUAD_NUMBERS[Math.min(serial, SQUAD_NUMBERS.length - 1)]!,
+    bones,
+    root,
+    scale: tpl.scale,
+    groundOffset: tpl.groundOffset,
+  });
+
+  // ---- detail LOD state ---------------------------------------------------
+  // The 180 detail meshes (20-30 per rig) are the bulk of the scene's draw
+  // calls. Hide them when the rig is far from the camera; show them again
+  // inside the hysteresis band.
+  let detailVisible = true;
+  const updateDetailLod = (): void => {
+    if (!_lodCamValid) return;
+    root.getWorldPosition(_lodRigPos);
+    const dx = _lodRigPos.x - _lodCam.x;
+    const dy = _lodRigPos.y + 1.0 - _lodCam.y; // chest height, not the feet
+    const dz = _lodRigPos.z - _lodCam.z;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    if (detailVisible) {
+      if (d2 > DETAIL_HIDE_DIST2) { detailVisible = false; detail.setDetailVisible(false); }
+    } else if (d2 < DETAIL_SHOW_DIST2) {
+      detailVisible = true; detail.setDetailVisible(true);
+    }
+  };
 
   // ---- mixer + clip slots ------------------------------------------------
   let lastPose: Record<string, unknown> = {};
@@ -516,7 +599,24 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     dodgeSide: 1,     // +1 right, -1 left; flipped on every fresh dodge
     wasDodge: false,
     kickW: 0,         // smoothed "the swing owns the body" factor
+    standW: 0,        // smoothed "standing still" weight for the idle-life layer
   };
+
+  // ---- additive layers vs. three's "skip unchanged bindings" optimisation ---
+  // PropertyMixer.apply() only writes a property when the blended clip value
+  // differs from the value it applied last time. The procedural layers below
+  // sit ON TOP of the clip pose (quaternion premultiply + hips offset), so when
+  // a clip is re-sampled at an unchanged time (a paused frame, or a harness
+  // `simulate()` that only renders once) the mixer leaves the modified pose in
+  // place and the delta stacks every call: the GK ready-stance hip drop sank
+  // the keeper through the pitch. Restore the pure clip pose of every bone the
+  // deltas touch before sampling, then re-snapshot it: if the clip moves, the
+  // mixer overwrites the pose anyway; if it does not, the restored pose is the
+  // correct clip pose.
+  const deltaBones: Bone[] = [hips, spine, head, armL, armR, foreL, foreR, thighL, thighR, calfL, calfR, footL, footR]
+    .filter((b): b is Bone => b != null);
+  const clipQ = deltaBones.map((b) => b.quaternion.clone());
+  const clipHips = hips ? hips.position.clone() : null;
 
   /** Damped weight for an override slot (no side effect on the mixer). */
   function dampW(s: Slot | null, target: number, dt: number, rate: number): number {
@@ -547,6 +647,7 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   }
 
   function setPose(p: PoseParams): void {
+    updateDetailLod();
     lastPose = { dt: p.dt, simTime: p.simTime, sliding: p.sliding, stunned: p.stunned, slideElapsed: p.slideElapsed, stunElapsed: p.stunElapsed, jumpT: p.jumpT, diveT: p.diveT, celebrate: p.celebrate, dodge: p.dodge, speed01: p.speed01 };
     const rawDt = p.dt ?? 1 / 60;
     const dt = Number.isFinite(rawDt) ? clamp(rawDt, 1e-4, 0.05) : 1 / 60;
@@ -695,7 +796,11 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     if (S_run) put(S_run, runW, S.phase * S_run.d);
 
     // ---- sample (times were assigned by hand, no time advance) ------------
+    for (let i = 0; i < deltaBones.length; i++) deltaBones[i]!.quaternion.copy(clipQ[i]!);
+    if (hips && clipHips) hips.position.copy(clipHips);
     mixer.update(0);
+    for (let i = 0; i < deltaBones.length; i++) clipQ[i]!.copy(deltaBones[i]!.quaternion);
+    if (hips && clipHips) clipHips.copy(hips.position);
 
     // =====================================================================
     // 3. airborne lift — every player's jump (clips pose, physics-free)
@@ -735,6 +840,17 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     S.dodgeW = damp(S.dodgeW, dodgeLive ? 1 : 0, dodgeLive ? 26 : 9, dt);
     S.kickW = damp(S.kickW, p.kickT >= 0 && p.kickT < 0.34 ? 1 : 0, 30, dt);
 
+    // Standing-idle life: the library Idle clip stares at the floor (head
+    // pitched 16-38 deg down) and pins the arms to the ribs, which made the
+    // menu showcase read as a lifeless mannequin. Whenever the player is
+    // standing still and not in an action, lift the gaze and add a little
+    // breathing sway / soft elbows so the face is visible and the pose is alive.
+    const standOk = speed < 0.6 && !p.sliding && !p.stunned && !p.celebrate && !p.charging
+      && !(p.kickT >= 0 && p.kickT < 0.34)
+      && !(p.jumpT !== undefined && p.jumpT >= 0 && p.jumpT < JUMP_TOTAL)
+      && !p.ready && !p.dodge && !p.heldBall && !throwing;
+    S.standW = damp(S.standW, standOk ? 1 : 0, standOk ? 5 : 10, dt);
+
     // The jump layer owns the limbs during a leap, but the ball does not leave
     // the keeper's hands: the cradle rides whichever of the two owns the body
     // (loco + jump = 1), so it is already at full strength when the landing
@@ -742,6 +858,21 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     const armW = Math.min(1, dw + wJumpRaw * kOver);
 
     if (dw > 0.001 || S.holdW > 0.001) {
+      // -- standing idle: head up, slow sway, soft arms ---------------------
+      // Runs underneath everything else (standW drops to 0 as soon as the body
+      // runs, kicks, slides, dives, celebrates or holds the ball).
+      const wStand = S.standW * dw;
+      if (wStand > 0.001) {
+        const br = Math.sin(p.idleT * 1.35);
+        const sw = Math.sin(p.idleT * 0.62);
+        const gl = Math.sin(p.idleT * 0.44 + 0.7);
+        delta(head, -0.42 + 0.018 * br, gl * 0.11, sw * 0.035, wStand);
+        delta(armL, -0.05 + 0.025 * br, 0, 0.09 + 0.02 * sw, wStand);
+        delta(armR, -0.05 + 0.025 * br, 0, -0.09 - 0.02 * sw, wStand);
+        delta(foreL, -0.20, 0, 0, wStand);
+        delta(foreR, -0.20, 0, 0, wStand);
+        delta(spine, 0.012 * br, 0.022 * sw, 0.014 * sw, wStand);
+      }
       // -- GK cradling the ball -------------------------------------------
       // The hands have to meet ON the ball: the Idle clip leaves them a metre
       // apart, so the upper arms swing forward and inward and the elbows fold
@@ -933,6 +1064,7 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     apply('K_Jersey', kit);
     apply('K_Shorts', shorts);
     apply('K_Socks', socks);
+    detail.setKitColor(kit, shorts, socks);
   }
 
   setPose({

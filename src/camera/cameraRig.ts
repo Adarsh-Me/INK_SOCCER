@@ -1,32 +1,55 @@
-
 /**
- * INK STRIKER — chase camera: PURE ORBIT rig (spec-exact).
+ * INK STRIKER — camera rig: spring-damped chase + adaptive broadcast.
  *
- * Data flow is ONE WAY ONLY: mouse delta -> yaw/pitch (plain variables)
- * -> camera position (spherical around player pivot) + player facing +
- * movement basis. The camera NEVER reads player rotation/velocity, so
- * there is no feedback loop to oscillate.
+ * CHASE (player follow)
+ *  - Mouse-look (applyDelta) only moves the yaw/pitch TARGETS. The orbit the
+ *    camera actually uses eases toward them at YAW_DAMP_K / PITCH_DAMP_K, so a
+ *    flick of the mouse swings the shot round instead of teleporting it.
+ *    yawValue()/pitchValue() still report the TARGETS: aim and camera-relative
+ *    movement must be exact the instant the mouse moves (fixed-step physics
+ *    reads them before the render even runs, e.g. under simulate()).
+ *  - The camera position is a damped spring behind the player with a little
+ *    velocity feed-forward, so running feels weighted without dragging.
+ *  - The look point leads the player's velocity and is pulled toward the ball,
+ *    so the player sits low in frame and you see where you are going / where
+ *    the ball is.
+ *  - Speed feel: orbiting radius stretches ~12% at full sprint and the FOV
+ *    kicks a few degrees; the camera banks subtly into turns (roll from yaw
+ *    rate + a little lean from sideways run). The ground clamp keeps the
+ *    camera above the pitch; near the goal line the striker camera lifts to
+ *    look over the net instead of clipping it.
+ *  - Zoom (wheel / zoomBy / setZoom) still touches ONLY the orbit radius, and
+ *    the keeper rig keeps its own base distance / range.
+ *  - KEEPER: its own stance (chaseKeeper) — a low, wide camera INSIDE the goal
+ *    mouth looking up-field over the keeper's shoulder. The goal net is a real
+ *    mesh + roof in this build, so the old behind-goal camera looked through
+ *    it; inside the mouth the net is behind/above the lens, the keeper reads
+ *    big in the lower centre and the whole approach stays in the upper frame.
  *
- *  pivot = player.position + (0, PIVOT_HEIGHT, 0)
- *  pos   = pivot + spherical(dist, yaw, pitch) + right * SHOULDER
- *  look  = pivot + (0, AIM_OFFSET_Y, 0)   (player sits bottom-centre)
- * dist = baseDist * zoomFactor (striker 6 m, keeper 7.5 m), eased at ZOOM_DAMP_K.
- * Zoom moves ONLY that radius: the pivot, SHOULDER and the look point are
- * identical at every zoom, so the player stays bottom-centre, the horizon stays
- * level and the shot never re-centres — it only gets closer/further.
- * Pitch clamped [-35deg, +60deg]; yaw unlimited (wrapped).
- * Smoothing: the final camera position (25/s) and the zoom distance (8/s),
- * both frame-rate independent damp 1-exp(-k*dt). Yaw/pitch input itself is
- * never smoothed or dt-scaled.
- * Forward (spec): (-sin(yaw), 0, -cos(yaw)); right: (cos(yaw), 0, -sin(yaw)).
+ * BROADCAST
+ *  - High side-on TV camera that pans with the ball (damped, with a small
+ *    velocity lead). Adaptive framing: wide in midfield, tight near either
+ *    goal / in the box, plus a small bias toward the goal mouth. Damped camera
+ *    + look so the shot never jitters.
+ *
+ * KICKOFF SWOOP
+ *  - ~1 s ease from a wider, higher, slightly side-on angle into the normal
+ *    framing. Fires when kickoff() is called, or automatically when snap()
+ *    lands on the kickoff formation (startCountdown() resets the sides to
+ *    their spots and calls rig.snap()). Broadcast gets a mild wide -> tight
+ *    settle instead.
+ *
+ * Data flow for rotation stays one-way: mouse delta -> yaw/pitch targets ->
+ * applied orbit (yawCur/pitchCur) -> camera position. No feedback loop.
  */
 import { PerspectiveCamera, Vector3 } from 'three';
-import { CONFIG } from '../core/config';
-import { clamp, damp } from '../core/mathx';
+import { CONFIG, HALF_L } from '../core/config';
+import { clamp, clamp01, damp, dampAngle, lerp, smooth01 } from '../core/mathx';
 import type { CameraCtx } from '../core/types';
 
 export type CameraMode = 'chase' | 'broadcast';
 
+// ---- shared / chase geometry (spec) ----------------------------------------
 const DIST = 6;
 const PIVOT_HEIGHT = 1.6;
 const AIM_OFFSET_Y = 0.85;
@@ -34,17 +57,47 @@ const SHOULDER = 0.35;
 const SENS = 0.0022;                       // rad per pixel, both axes
 const PITCH_MIN = -0.6109;                 // -35deg (looking up)
 const PITCH_MAX = 1.0472;                  // +60deg (looking down)
-const POS_DAMP_K = 25;                     // 1/s exp damp on final position only
-const CHASE_FOV = 60;
-const BROADCAST_HEIGHT = 24;
-const BROADCAST_FOV = 46;
-const BROADCAST_RATE = 3.5;
+const STRIKER_PITCH = 0.32;                // ~18deg above horizontal
+const CHASE_FOV = CONFIG.render.fov;       // 58 (global FOV from CONFIG)
 const FOV_RATE = 4;
+const MIN_CAM_Y = 0.5;                     // never dip under the pitch
 
-// --- zoom (wheel / keeper) ---------------------------------------------------
-// dist = baseDist * zoomFactor. Distance is the ONE thing zoom touches: the
-// pivot, the shoulder offset and the look point are unchanged, so zooming never
-// tilts, rolls or re-centres the shot.
+// ---- chase feel -------------------------------------------------------------
+const POS_DAMP_K = 22;                     // 1/s spring on the camera position
+const YAW_DAMP_K = 20;                     // 1/s ease of the applied orbit yaw
+const PITCH_DAMP_K = 20;                   // 1/s ease of the applied pitch
+const LOOK_DAMP_K = 8.5;                   // 1/s ease of the look point
+const ROLL_DAMP_K = 6.5;                   // 1/s ease of the bank
+const ROLL_GAIN = 0.03;                    // rad of bank per rad/s of orbit yaw
+const ROLL_MAX = 0.055;                    // ~3.2deg cap
+const ROLL_LEAN = 0.0028;                  // rad of lean per m/s of sideways run
+const ROLL_LEAN_MAX = 0.038;               // strafe lean cap
+const SPEED_LOW = 4.5;                     // m/s where the speed feel starts
+const SPEED_HIGH = 11.6;                   // m/s full sprint (CONFIG.player.sprintSpeed)
+const SPEED_DAMP_K = 3.4;                  // 1/s ease of the speed blend
+const SPRINT_STRETCH = 0.12;               // +12% orbit radius at full sprint
+const SPRINT_FOV_KICK = 4.5;               // +4.5deg FOV at full sprint
+const FOLLOW_LEAD = 0.045;                 // s of velocity feed-forward on the spring
+const LOOK_VEL_TIME = 0.20;                // s of run velocity used as look-ahead
+const LOOK_VEL_FWD_MAX = 1.85;
+const LOOK_VEL_FWD_MIN = -0.35;
+const LOOK_VEL_LAT = 0.125;
+const LOOK_VEL_LAT_MAX = 0.85;
+const LOOK_BALL_FWD = 0.085;               // fraction of ball distance when ahead
+const LOOK_BALL_FWD_MAX = 0.9;
+const LOOK_BALL_LAT = 0.10;
+const LOOK_BALL_LAT_MAX = 0.7;
+const LOOK_LAT_CAP = 1.25;                 // total sideways look-ahead cap
+const LOOK_FWD_CAP = 2.6;                  // total forward look-ahead cap
+const LOOK_BALL_Y = 0.10;                  // look up a little for a lofted ball
+const GOAL_CLEAR_X = HALF_L - 1.0;         // past here the striker camera lifts
+const GOAL_CLEAR_GAIN = 1.7;               // +m height per m behind the goal line
+const GOAL_CLEAR_MAX = 7.5;
+
+// ---- zoom (wheel / keeper) --------------------------------------------------
+// dist = baseDist * zoomFactor. Zoom touches ONLY this radius: the pivot, the
+// shoulder offset and the look point are unchanged, so zooming never tilts,
+// rolls or re-centres the shot.
 const ZOOM_MIN = 0.55;          // striker: 6.0 * 0.55 = 3.3 m (tight on the shoulder)
 const ZOOM_MAX = 1.9;           // striker: 6.0 * 1.9  = 11.4 m
 const ZOOM_DEFAULT = 1;         // the framing each role starts on
@@ -55,6 +108,82 @@ const KEEPER_BASE_DIST = 7.5;   // keeper reads the whole approach, not the ball
 const KEEPER_ZOOM_MIN = 0.8;    // keeper: 7.5 * 0.8 =  6.0 m
 const KEEPER_ZOOM_MAX = 2.6;    // keeper: 7.5 * 2.6 = 19.5 m
 
+// ---- keeper stance ----------------------------------------------------------
+// The goal in this build is a real net (mesh + roof + crossbar), so the old
+// eye-level camera behind the goal looked straight THROUGH the net and the
+// keeper disappeared behind the roof. The keeper rig now sits INSIDE the goal
+// mouth — low under the roof, in front of the back net — looking up-field over
+// the keeper's shoulder with a wide lens: the keeper reads big in the lower
+// centre and the whole approach + far goal stay in the upper frame. Zoom maps
+// to how far back / high / wide the lens is, always kept inside the mouth.
+const KEEPER_PITCH = STRIKER_PITCH; // default vertical look for the keeper lens
+const KEEPER_BACK = 3.3;            // m behind the keeper at zoom 1
+const KEEPER_BACK_TIGHT = 2.9;      // at zoom 0.8
+const KEEPER_BACK_WIDE = 4.2;       // at zoom 2.6 (still in front of the back net)
+const KEEPER_HEIGHT = 2.8;          // eye height (m) at zoom 1
+const KEEPER_H_TIGHT = 2.62;
+const KEEPER_H_WIDE = 3.3;          // still under the net roof (~3.9 m)
+const KEEPER_MIN_H = 2.2;
+const KEEPER_MAX_H = 3.45;          // stays under the net roof (~3.9 m)
+const KEEPER_FOV = 62;
+const KEEPER_FOV_TIGHT = 58;
+const KEEPER_FOV_WIDE = 68;
+const KEEPER_LOOK_AHEAD = 3.3;      // look target ahead of the keeper at zoom 1
+const KEEPER_AHEAD_TIGHT = 2.23;
+const KEEPER_AHEAD_WIDE = 5.25;
+const KEEPER_LOOK_Y = 1.15;
+const KEEPER_BALL_FWD = 0.035;      // small pull toward the ball up-field
+const KEEPER_BALL_LAT = 0.18;       // look toward the ball's side...
+const KEEPER_BALL_LAT_MAX = 2.0;    // ...capped so the keeper stays framed
+const KEEPER_BALL_Y = 0.12;
+const KEEPER_NET_CLEAR = 2.6;       // camera x >= -(HALF_L + 2.6): 0.4 m inside the back net
+
+// ---- broadcast --------------------------------------------------------------
+const BC_FOV_WIDE = 37;
+const BC_FOV_TIGHT = 34;
+const BC_Z_WIDE = 23;           // camera offset on the +Z side of the ball (m)
+const BC_Z_TIGHT = 16.5;
+const BC_H_WIDE = 12;           // camera height (m)
+const BC_H_TIGHT = 9.5;
+// Raised from 1.35 so the stadium (roof, crowd, scoreboard) fills the top of
+// the broadcast frame instead of a thin strip of empty snow.
+const BC_LOOK_Y = 3.0;
+const BC_PAN_K = 6.5;           // 1/s pan anchor follow
+const BC_POS_K = 6.5;           // 1/s camera position follow
+const BC_LOOK_K = 9;            // 1/s look point follow
+const BC_GOAL_NEAR = 27;        // |ball.x| where the tight framing starts
+const BC_GOAL_FAR = 58;         // |ball.x| where the tight framing is full
+const BC_LEAD_X = 0.26;         // s of ball velocity used to anticipate the play
+const BC_LEAD_X_MAX = 5.5;
+const BC_LEAD_Z = 0.16;
+const BC_LEAD_Z_MAX = 3.0;
+const BC_GOAL_BIAS_X = 2.4;     // look a little toward the goal mouth when near it
+const BC_GOAL_BIAS_Z = 0.22;
+const BC_CAM_Z_MIN = -16;       // keep the camera over / around the pitch
+const BC_CAM_Z_MAX = 52;
+
+// ---- kickoff swoop ----------------------------------------------------------
+const SWOOP_DUR = 1.05;         // 0.8..1.2 s spec window
+const SWOOP_YAW = 0.58;         // rad of side-on orbit offset at the start
+const SWOOP_DIST = 0.62;        // +62% orbit radius at the start
+const SWOOP_HEIGHT = 2.7;       // +m camera height at the start
+const SWOOP_FOV = 6;            // +deg FOV at the start
+const SWOOP_LOOK_PULL = 0.34;   // start aimed toward the ball / centre of the pitch
+const SWOOP_BC_WIDE = 1.30;     // broadcast opens 30% wider...
+const SWOOP_BC_HIGH = 1.24;     // ...and higher...
+const SWOOP_BC_FOV = 5;         // ...with a little extra FOV
+const SWOOP_KEEPER_HEIGHT = 0.55; // keeper opens a touch higher...
+const SWOOP_KEEPER_FOV = 9;       // ...and wider, tucked under the roof
+const SWOOP_KEEPER_AHEAD = 3.5;   // ...aimed further up-field before settling on the keeper
+
+// Kickoff formation spots (see resetKickoff() in soccer/match.ts): blue striker
+// at (-12, 0), blue keeper at (-HALF_L + 1.6, 0), ball on the centre mark.
+const KICKOFF_STRIKER_X = -12;
+const KICKOFF_KEEPER_X = -(HALF_L - 1.6);
+const KICKOFF_SPOT_R = 2.4;
+const KICKOFF_BALL_R = 1.6;
+const KICKOFF_STILL = 0.8;
+
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class CameraRig {
@@ -63,33 +192,61 @@ export class CameraRig {
   mouseLook = false;
 
   // plain input state — the ONLY source of camera rotation
-  private yaw = -Math.PI / 2;   // behind player at kickoff (player faces +X)
-  private pitch = 0.32;         // ~18deg above horizontal
+  private yaw = -Math.PI / 2;   // target orbit yaw (behind player at kickoff; player faces +X)
+  private pitch = STRIKER_PITCH; // target pitch (~18deg above horizontal)
 
-  // zoom state — the ONLY thing that changes the shot's distance
+  // applied orbit rotation (eased toward the targets; a snap lands on them)
+  private yawCur = -Math.PI / 2;
+  private pitchCur = STRIKER_PITCH;
+
+  // zoom state — the ONLY thing that changes the shot's zoom radius
   private _zoom = ZOOM_DEFAULT; // target multiplier, clamped to the role's range
-  private _dist = DIST;         // effective distance (m) this frame, eased
+  private _dist = DIST;         // effective zoom distance (m) this frame, eased
   private baseDist = DIST;      // 6 m striker / 7.5 m keeper
   private zoomMin = ZOOM_MIN;
   private zoomMax = ZOOM_MAX;
   private keeperMode = false;
+  // per-role vertical-look memory: mouse-look pitch is kept separately per role
+  private strikerPitch = STRIKER_PITCH;
+  private keeperPitch = KEEPER_PITCH;
 
+  // spring state (preallocated — update() allocates nothing)
   private posSmooth = new Vector3();
   private lookPoint = new Vector3();
-  private snapNext = true;
   private desiredPos = new Vector3();
+  private desiredLook = new Vector3();
+  private snapNext = true;
+  private roll = 0;
+  private prevYawUsed = -Math.PI / 2;
+  private speedBlend = 0;       // 0..1 sprint blend for stretch + FOV kick
+  private bcX = 0;
+  private bcZ = 0;
+  private bcInitDone = false;
+
+  // kickoff swoop
+  private swoopT = -1;          // elapsed seconds, -1 = inactive
+  private swoopQueued = false;  // explicit kickoff() request for the next update
 
   constructor(camera: PerspectiveCamera) {
     this.camera = camera;
     this.posSmooth.copy(camera.position);
+    this.lookPoint.set(0, 1, 0);
+    this.bcInitDone = false;
   }
 
-  toggleMode(): void { this.mode = this.mode === 'chase' ? 'broadcast' : 'chase'; }
-  setMode(m: CameraMode): void { this.mode = m; }
+  toggleMode(): void { this.setMode(this.mode === 'chase' ? 'broadcast' : 'chase'); }
+  setMode(m: CameraMode): void {
+    if (m === this.mode) return;
+    this.mode = m;
+    // a mode switch is a shot change: don't carry a half-played kickoff swoop over
+    this.swoopT = -1;
+    this.swoopQueued = false;
+    if (m === 'broadcast') this.bcInitDone = false;   // pan anchor re-seats on the ball
+  }
 
   /** Current zoom multiplier (1 = the active role's default framing). */
   get zoomFactor(): number { return this._zoom; }
-  /** Effective chase distance in metres, as used by the last update(). */
+  /** Zoom-eased base distance in metres (before the sprint stretch / keeper stance). */
   get dist(): number { return this._dist; }
   /** Distance the zoom is currently easing toward (metres). */
   get distTarget(): number { return this.baseDist * this._zoom; }
@@ -109,6 +266,8 @@ export class CameraRig {
    * Keeper rig: 7.5 m base and a range that reaches much further out
    * (0.8..2.6 => 6.0..19.5 m), because the keeper reads the whole approach
    * rather than the ball at their feet. Leaving it restores striker defaults.
+   * The keeper also gets its own stance (see chaseKeeper): low inside the goal
+   * mouth looking up-field, so the view is not blocked by the goal net.
    */
   setKeeperMode(on: boolean): void {
     if (on === this.keeperMode) return;
@@ -117,88 +276,378 @@ export class CameraRig {
     this.zoomMin = on ? KEEPER_ZOOM_MIN : ZOOM_MIN;
     this.zoomMax = on ? KEEPER_ZOOM_MAX : ZOOM_MAX;
     this._zoom = ZOOM_DEFAULT;   // the new role always starts on its own default
+    // remember the pitch each role was last looking at, restore the other's
+    if (on) { this.strikerPitch = this.pitch; this.pitch = this.keeperPitch; }
+    else { this.keeperPitch = this.pitch; this.pitch = this.strikerPitch; }
   }
   getKeeperMode(): boolean { return this.keeperMode; }
 
-  /** Mouse delta -> yaw/pitch. NOT multiplied by dt. Spikes >200px ignored per axis. */
+  /** Mouse delta -> yaw/pitch targets. NOT multiplied by dt. Spikes >200px ignored per axis. */
   applyDelta(dxPx: number, dyPx: number): void {
     if (Math.abs(dxPx) <= 200) this.yaw = wrapAngle(this.yaw - dxPx * SENS);
     if (Math.abs(dyPx) <= 200) this.pitch = clamp(this.pitch + dyPx * SENS, PITCH_MIN, PITCH_MAX);
   }
 
-  /** Spec yaw: forward = (-sin(yaw), 0, -cos(yaw)). Broadcast looks -Z => yaw 0. */
+  /**
+   * Aim / movement yaw. This is the mouse TARGET (not the eased orbit) so a
+   * kick or camera-relative step is exact the moment the mouse moves, even
+   * before the render pass has swung the camera round. Broadcast looks -Z => 0.
+   */
   yawValue(): number { return this.mode === 'broadcast' ? 0 : this.yaw; }
   pitchValue(): number { return this.pitch; }
 
-  /** Next update() copies the desired position directly (kickoff/teleports). Yaw/pitch unchanged. */
+  /**
+   * Next update() cuts straight to the desired pose (kickoff/teleports). Also
+   * ends any swoop in progress; if this cut lands on the kickoff formation the
+   * kickoff swoop starts automatically (see update()).
+   */
   snap(): void {
     this.snapNext = true;
     this._dist = this.distTarget;   // a cut must not fly in from the old zoom
+    this.yawCur = this.yaw;
+    this.pitchCur = this.pitch;
+    this.roll = 0;
+    this.prevYawUsed = this.yaw;
+    this.swoopT = -1;
+    this.bcInitDone = false;
+  }
+
+  /**
+   * Start the kickoff swoop on the next update: ~1 s ease from a wider, higher,
+   * slightly side-on angle into the normal framing. startCountdown() calls it
+   * right after snap(); a snap() into the kickoff formation also triggers the
+   * same swoop on its own, so the call is a convenience (and a clear intent).
+   * Either way the swoop only fires if the scene still IS a kickoff on the next
+   * update — ball on the centre mark, human on their kickoff spot, both still —
+   * so a harness that teleports players/ball away before the first frame never
+   * gets a swoop it did not ask for.
+   */
+  kickoff(): void {
+    this.swoopQueued = true;
+    this.snapNext = true;
+    this._dist = this.distTarget;
   }
 
   update(dt: number, ctx: CameraCtx): void {
     const step = dt > 0 ? Math.min(dt, 0.1) : 0;
+
+    // Kickoff: explicit request, or a fresh snap that lands on the kickoff
+    // formation (startCountdown resets the sides to their spots + calls snap()).
+    // Only fire while the scene still IS a kickoff: if players/ball were moved
+    // before this update (harness teleports), drop the request and cut normally.
+    if (this.swoopQueued) {
+      this.swoopQueued = false;
+      if (this.kickoffFormation(ctx)) this.startSwoop();
+    } else if (this.snapNext && this.kickoffFormation(ctx)) {
+      this.startSwoop();
+    }
+
+    // Swoop clock: 1 at the wide start -> 0 at the end (fast-out, soft landing).
+    let swoopArc = 0;
+    if (this.swoopT >= 0) {
+      swoopArc = Math.pow(1 - clamp01(this.swoopT / SWOOP_DUR), 2.4);
+      this.swoopT += step;
+      if (this.swoopT >= SWOOP_DUR) this.swoopT = -1;
+    }
+
     // Zoom: eased in ONE place, so the chase offset always sees a settled radius.
     // A snap lands on the target immediately (no kickoff fly-in from the old zoom).
     if (this.snapNext) this._dist = this.distTarget;
     else this._dist = damp(this._dist, this.distTarget, ZOOM_DAMP_K, step);
 
     let targetFov: number;
-    if (this.mode === 'broadcast') targetFov = this.updateBroadcast(ctx, step);
-    else targetFov = this.updateChase(ctx, step);
+    if (this.mode === 'broadcast') targetFov = this.updateBroadcast(ctx, step, swoopArc);
+    else targetFov = this.updateChase(ctx, step, swoopArc);
 
     const fovBefore = this.camera.fov;
     this.camera.fov = this.snapNext ? targetFov : damp(this.camera.fov, targetFov, FOV_RATE, step);
     if (Math.abs(this.camera.fov - fovBefore) > 1e-4) this.camera.updateProjectionMatrix();
 
     this.camera.position.copy(this.posSmooth);
-    if (this.camera.position.y < 0.5) this.camera.position.y = 0.5;
+    if (this.camera.position.y < MIN_CAM_Y) this.camera.position.y = MIN_CAM_Y;
     this.camera.lookAt(this.lookPoint);
+    // subtle bank into turns (chase only; rotateZ happens in camera space so
+    // the aim direction / position probe are untouched)
+    if (this.mode === 'chase' && Math.abs(this.roll) > 1e-5) this.camera.rotateZ(this.roll);
     this.snapNext = false;
   }
 
-  private updateChase(ctx: CameraCtx, dt: number): number {
-    const pivotY = ctx.playerPos.y + PIVOT_HEIGHT;
-    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    // spherical offset behind the player opposite the aim forward:
-    // forward = (-sin yaw, 0, -cos yaw)  =>  behind = (sin yaw, 0, cos yaw)
-    // Zoom touches ONLY this radius: yaw/pitch/pivot/shoulder stay untouched.
-    const d = this._dist;
-    const ox = Math.sin(this.yaw) * cp * d;
-    const oz = Math.cos(this.yaw) * cp * d;
-    const oy = sp * d;
-    // tiny right-shoulder offset: right = (cos yaw, 0, -sin yaw)
-    const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
-    this.desiredPos.set(
-      ctx.playerPos.x + ox + rx * SHOULDER,
-      pivotY + oy,
-      ctx.playerPos.z + oz + rz * SHOULDER,
-    );
-    this.lookPoint.set(ctx.playerPos.x, pivotY + AIM_OFFSET_Y, ctx.playerPos.z);
+  // ---------------------------------------------------------------------------
+  // CHASE
+  // ---------------------------------------------------------------------------
+  private updateChase(ctx: CameraCtx, dt: number, swoopArc: number): number {
+    const snap = this.snapNext;
 
-    if (this.snapNext) {
-      this.posSmooth.copy(this.desiredPos);
+    // 1) applied orbit rotation chases the mouse targets
+    if (snap) {
+      this.yawCur = this.yaw;
+      this.pitchCur = this.pitch;
     } else {
-      // the ONLY smoothing in the rig: final position, frame-rate independent
+      this.yawCur = dampAngle(this.yawCur, this.yaw, YAW_DAMP_K, dt);
+      this.pitchCur = damp(this.pitchCur, this.pitch, PITCH_DAMP_K, dt);
+    }
+
+    // 2) velocity read + speed blend (0 jogging .. 1 full sprint)
+    const vx = ctx.playerVel.x, vz = ctx.playerVel.z;
+    const speed = Math.hypot(vx, vz);
+    const sprintTarget = clamp01((speed - SPEED_LOW) / (SPEED_HIGH - SPEED_LOW));
+    this.speedBlend = snap ? sprintTarget : damp(this.speedBlend, sprintTarget, SPEED_DAMP_K, dt);
+    const sprint = this.speedBlend;
+
+    // 3) target pose + FOV: keeper stance or striker orbit
+    const targetFov = this.keeperMode
+      ? this.chaseKeeper(ctx, dt, snap, swoopArc)
+      : this.chaseStriker(ctx, dt, snap, sprint, swoopArc);
+
+    // 4) bank subtly into turns: orbit yaw rate + a little lean from strafing
+    const yawOrbit = this.yawCur + SWOOP_YAW * swoopArc;
+    if (snap) {
+      this.roll = 0;
+      this.prevYawUsed = yawOrbit;
+    } else {
+      const rate = dt > 1e-4 ? (yawOrbit - this.prevYawUsed) / dt : 0;
+      this.prevYawUsed = yawOrbit;
+      const rtx = Math.cos(this.yawCur), rtz = -Math.sin(this.yawCur);
+      const latVel = vx * rtx + vz * rtz;
+      const bank = clamp(rate * ROLL_GAIN, -ROLL_MAX, ROLL_MAX);
+      const lean = this.keeperMode ? 0 : clamp(-latVel * ROLL_LEAN, -ROLL_LEAN_MAX, ROLL_LEAN_MAX);
+      const rollTarget = clamp(bank + lean, -ROLL_MAX, ROLL_MAX);
+      this.roll = damp(this.roll, rollTarget, ROLL_DAMP_K, dt);
+    }
+    return targetFov;
+  }
+
+  /** Striker chase: spring orbit behind the player, lead-the-run look, speed stretch. */
+  private chaseStriker(ctx: CameraCtx, dt: number, snap: boolean, sprint: number, swoopArc: number): number {
+    const vx = ctx.playerVel.x, vz = ctx.playerVel.z;
+
+    // orbit radius: zoom distance, speed stretch, kickoff swoop
+    const d = this._dist * (1 + SPRINT_STRETCH * sprint) * (1 + SWOOP_DIST * swoopArc);
+    const cp = Math.cos(this.pitchCur), sp = Math.sin(this.pitchCur);
+    const yawOrbit = this.yawCur + SWOOP_YAW * swoopArc;
+    const sy = Math.sin(yawOrbit), cy = Math.cos(yawOrbit);
+    // right = (cos yaw, 0, -sin yaw), behind = (sin yaw, 0, cos yaw)
+    const rx = cy, rz = -sy;
+
+    // damped spring follow: player position + velocity feed-forward
+    const targetX = ctx.playerPos.x + vx * FOLLOW_LEAD;
+    const targetZ = ctx.playerPos.z + vz * FOLLOW_LEAD;
+    const pivotY = ctx.playerPos.y + PIVOT_HEIGHT;
+    this.desiredPos.set(
+      targetX + sy * cp * d + rx * SHOULDER,
+      pivotY + sp * d + SWOOP_HEIGHT * swoopArc,
+      targetZ + cy * cp * d + rz * SHOULDER,
+    );
+    // if the orbit would sit behind the goal frame (player on the goal line
+    // with their back to the pitch), lift the camera so it looks over the net
+    // instead of clipping through it
+    const over = Math.abs(this.desiredPos.x) - GOAL_CLEAR_X;
+    if (over > 0) this.desiredPos.y += Math.min(over * GOAL_CLEAR_GAIN, GOAL_CLEAR_MAX);
+
+    if (snap) this.posSmooth.copy(this.desiredPos);
+    else {
       const f = 1 - Math.exp(-POS_DAMP_K * dt);
       this.posSmooth.x += (this.desiredPos.x - this.posSmooth.x) * f;
       this.posSmooth.y += (this.desiredPos.y - this.posSmooth.y) * f;
       this.posSmooth.z += (this.desiredPos.z - this.posSmooth.z) * f;
     }
-    return CHASE_FOV;
+
+    // look point: lead the run and keep the ball framed
+    // axes of the smooth orbit yaw (not the swoop-skewed one) so look-ahead
+    // stays in the player's own aiming frame
+    const fyaw = this.yawCur;
+    const fx = -Math.sin(fyaw), fz = -Math.cos(fyaw);
+    const rtx = Math.cos(fyaw), rtz = -Math.sin(fyaw);
+    const fwdVel = vx * fx + vz * fz;
+    const latVel = vx * rtx + vz * rtz;
+    const bx = ctx.ballPos.x - ctx.playerPos.x;
+    const bz = ctx.ballPos.z - ctx.playerPos.z;
+    const bFwd = bx * fx + bz * fz;
+    const bLat = bx * rtx + bz * rtz;
+
+    let leadFwd = clamp(fwdVel * LOOK_VEL_TIME, LOOK_VEL_FWD_MIN, LOOK_VEL_FWD_MAX)
+      + Math.min(clamp(bFwd, 0, 12) * LOOK_BALL_FWD, LOOK_BALL_FWD_MAX);
+    let leadLat = clamp(latVel * LOOK_VEL_LAT, -LOOK_VEL_LAT_MAX, LOOK_VEL_LAT_MAX)
+      + clamp(clamp(bLat, -8, 8) * LOOK_BALL_LAT, -LOOK_BALL_LAT_MAX, LOOK_BALL_LAT_MAX);
+    if (leadFwd > LOOK_FWD_CAP) leadFwd = LOOK_FWD_CAP;
+    if (leadLat > LOOK_LAT_CAP) leadLat = LOOK_LAT_CAP;
+    else if (leadLat < -LOOK_LAT_CAP) leadLat = -LOOK_LAT_CAP;
+    const lookY = pivotY + AIM_OFFSET_Y + clamp((ctx.ballPos.y - 0.22) * LOOK_BALL_Y, 0, 0.9);
+
+    // kickoff swoop: start aimed toward the ball / centre of the pitch and
+    // settle onto the normal chase framing
+    const pull = SWOOP_LOOK_PULL * swoopArc;
+    this.desiredLook.set(
+      ctx.playerPos.x + fx * leadFwd + rtx * leadLat + bx * pull,
+      lookY,
+      ctx.playerPos.z + fz * leadFwd + rtz * leadLat + bz * pull,
+    );
+
+    if (snap) this.lookPoint.copy(this.desiredLook);
+    else {
+      const lf = 1 - Math.exp(-LOOK_DAMP_K * dt);
+      this.lookPoint.x += (this.desiredLook.x - this.lookPoint.x) * lf;
+      this.lookPoint.y += (this.desiredLook.y - this.lookPoint.y) * lf;
+      this.lookPoint.z += (this.desiredLook.z - this.lookPoint.z) * lf;
+    }
+
+    return CHASE_FOV + SPRINT_FOV_KICK * sprint + SWOOP_FOV * swoopArc;
   }
 
-  private updateBroadcast(ctx: CameraCtx, dt: number): number {
-    const anchor = clamp(ctx.ballPos.x * 0.45 + ctx.playerPos.x * 0.2, -22, 22);
-    this.desiredPos.set(anchor, BROADCAST_HEIGHT, CONFIG.camera.broadcastDist);
-    this.lookPoint.set(anchor * 0.6, 0, ctx.ballPos.z * 0.3);
-    if (this.snapNext) this.posSmooth.copy(this.desiredPos);
+  /**
+   * Keeper stance: a low, wide camera INSIDE the goal mouth looking up-field
+   * over the keeper's shoulder. The net (mesh + roof + crossbar) is behind and
+   * above the lens, so the view is clean; the keeper sits big in the lower
+   * centre and the whole approach + far goal stay in the upper frame. Zoom maps
+   * to how far back / high / wide the lens is, always kept inside the mouth.
+   */
+  private chaseKeeper(ctx: CameraCtx, dt: number, snap: boolean, swoopArc: number): number {
+    const z = this._zoom;
+    const tight = clamp01((z - KEEPER_ZOOM_MIN) / (1 - KEEPER_ZOOM_MIN)); // 1 at zoom 1.0, 0 at min
+    const wide = clamp01((z - 1) / (KEEPER_ZOOM_MAX - 1));                // 0 at zoom 1.0, 1 at max
+    const back = KEEPER_BACK + (KEEPER_BACK_TIGHT - KEEPER_BACK) * (1 - tight)
+      + (KEEPER_BACK_WIDE - KEEPER_BACK) * wide;
+    const pitchOff = this.pitchCur - KEEPER_PITCH;
+    const height = clamp(
+      KEEPER_HEIGHT + (KEEPER_H_TIGHT - KEEPER_HEIGHT) * (1 - tight) + (KEEPER_H_WIDE - KEEPER_HEIGHT) * wide
+      + pitchOff * 1.2 + SWOOP_KEEPER_HEIGHT * swoopArc,
+      KEEPER_MIN_H, KEEPER_MAX_H);
+    const fov = KEEPER_FOV + (KEEPER_FOV_TIGHT - KEEPER_FOV) * (1 - tight) + (KEEPER_FOV_WIDE - KEEPER_FOV) * wide
+      + SWOOP_KEEPER_FOV * swoopArc;
+    const ahead = KEEPER_LOOK_AHEAD + (KEEPER_AHEAD_TIGHT - KEEPER_LOOK_AHEAD) * (1 - tight)
+      + (KEEPER_AHEAD_WIDE - KEEPER_LOOK_AHEAD) * wide + SWOOP_KEEPER_AHEAD * swoopArc;
+
+    const yawOrbit = this.yawCur + SWOOP_YAW * swoopArc;
+    const sy = Math.sin(yawOrbit), cy = Math.cos(yawOrbit);
+    const rx = cy, rz = -sy;
+    const px = ctx.playerPos.x + ctx.playerVel.x * FOLLOW_LEAD;
+    const pz = ctx.playerPos.z + ctx.playerVel.z * FOLLOW_LEAD;
+    // sit behind the keeper, inside the goal mouth: never through the back net
+    const camX = Math.max(px + sy * back + rx * SHOULDER, -(HALF_L + KEEPER_NET_CLEAR));
+    const camZ = pz + cy * back + rz * SHOULDER;
+    this.desiredPos.set(camX, height, camZ);
+    if (snap) this.posSmooth.copy(this.desiredPos);
     else {
-      const f = 1 - Math.exp(-BROADCAST_RATE * dt);
+      const f = 1 - Math.exp(-POS_DAMP_K * dt);
       this.posSmooth.x += (this.desiredPos.x - this.posSmooth.x) * f;
       this.posSmooth.y += (this.desiredPos.y - this.posSmooth.y) * f;
       this.posSmooth.z += (this.desiredPos.z - this.posSmooth.z) * f;
     }
-    return BROADCAST_FOV;
+
+    // look up-field over the keeper, pulled toward the ball's side / height
+    const fx = -Math.sin(this.yawCur), fz = -Math.cos(this.yawCur);
+    const rtx = Math.cos(this.yawCur), rtz = -Math.sin(this.yawCur);
+    const bx = ctx.ballPos.x - ctx.playerPos.x;
+    const bz = ctx.ballPos.z - ctx.playerPos.z;
+    const bFwd = bx * fx + bz * fz;
+    const bLat = bx * rtx + bz * rtz;
+    let leadLat = clamp(bLat, -10, 10) * KEEPER_BALL_LAT;
+    if (leadLat > KEEPER_BALL_LAT_MAX) leadLat = KEEPER_BALL_LAT_MAX;
+    else if (leadLat < -KEEPER_BALL_LAT_MAX) leadLat = -KEEPER_BALL_LAT_MAX;
+    const leadFwd = ahead + clamp(bFwd, 0, 25) * KEEPER_BALL_FWD;
+    const lookY = clamp(
+      KEEPER_LOOK_Y - pitchOff * 3.0 + clamp((ctx.ballPos.y - 0.22) * KEEPER_BALL_Y, 0, 1.4),
+      0.3, 6);
+    // kickoff swoop: start aimed further up-field / toward the ball, settle on the keeper
+    const pull = SWOOP_LOOK_PULL * 0.55 * swoopArc;
+    this.desiredLook.set(
+      ctx.playerPos.x + fx * leadFwd + rtx * leadLat + bx * pull,
+      lookY,
+      ctx.playerPos.z + fz * leadFwd + rtz * leadLat + bz * pull,
+    );
+    if (snap) this.lookPoint.copy(this.desiredLook);
+    else {
+      const lf = 1 - Math.exp(-LOOK_DAMP_K * dt);
+      this.lookPoint.x += (this.desiredLook.x - this.lookPoint.x) * lf;
+      this.lookPoint.y += (this.desiredLook.y - this.lookPoint.y) * lf;
+      this.lookPoint.z += (this.desiredLook.z - this.lookPoint.z) * lf;
+    }
+    return fov;
+  }
+
+  // ---------------------------------------------------------------------------
+  // BROADCAST
+  // ---------------------------------------------------------------------------
+  private updateBroadcast(ctx: CameraCtx, dt: number, swoopArc: number): number {
+    const snap = this.snapNext;
+    const bx = ctx.ballPos.x, bz = ctx.ballPos.z, by = ctx.ballPos.y;
+
+    // pan anchor: follows the ball without copying every bounce
+    if (snap || !this.bcInitDone) {
+      this.bcInitDone = true;
+      this.bcX = bx;
+      this.bcZ = bz;
+    } else {
+      this.bcX = damp(this.bcX, bx, BC_PAN_K, dt);
+      this.bcZ = damp(this.bcZ, bz, BC_PAN_K, dt);
+    }
+
+    // adaptive framing: wide in midfield, tight in the final third / box;
+    // the kickoff swoop opens wider still and eases into the TV framing
+    const goalProx = smooth01((Math.abs(this.bcX) - BC_GOAL_NEAR) / (BC_GOAL_FAR - BC_GOAL_NEAR));
+    const zOff = lerp(BC_Z_WIDE, BC_Z_TIGHT, goalProx) * (1 + (SWOOP_BC_WIDE - 1) * swoopArc);
+    const height = lerp(BC_H_WIDE, BC_H_TIGHT, goalProx) * (1 + (SWOOP_BC_HIGH - 1) * swoopArc);
+    const fov = lerp(BC_FOV_WIDE, BC_FOV_TIGHT, goalProx) + SWOOP_BC_FOV * swoopArc;
+
+    // anticipate fast ball travel so the ball stays near the middle of the frame
+    const leadX = clamp(ctx.ballVel.x * BC_LEAD_X, -BC_LEAD_X_MAX, BC_LEAD_X_MAX);
+    const leadZ = clamp(ctx.ballVel.z * BC_LEAD_Z, -BC_LEAD_Z_MAX, BC_LEAD_Z_MAX);
+    const signX = this.bcX >= 0 ? 1 : -1;
+
+    this.desiredPos.set(
+      this.bcX + leadX * 0.5,
+      height,
+      clamp(this.bcZ + leadZ * 0.35 + zOff, BC_CAM_Z_MIN, BC_CAM_Z_MAX),
+    );
+    this.desiredLook.set(
+      this.bcX + leadX * 0.85 + signX * BC_GOAL_BIAS_X * goalProx,
+      BC_LOOK_Y + clamp((by - 0.22) * 0.5, 0, 4.5),
+      this.bcZ + leadZ * 0.7 - this.bcZ * BC_GOAL_BIAS_Z * goalProx,
+    );
+
+    if (snap) {
+      this.posSmooth.copy(this.desiredPos);
+      this.lookPoint.copy(this.desiredLook);
+    } else {
+      const pf = 1 - Math.exp(-BC_POS_K * dt);
+      this.posSmooth.x += (this.desiredPos.x - this.posSmooth.x) * pf;
+      this.posSmooth.y += (this.desiredPos.y - this.posSmooth.y) * pf;
+      this.posSmooth.z += (this.desiredPos.z - this.posSmooth.z) * pf;
+      const lf = 1 - Math.exp(-BC_LOOK_K * dt);
+      this.lookPoint.x += (this.desiredLook.x - this.lookPoint.x) * lf;
+      this.lookPoint.y += (this.desiredLook.y - this.lookPoint.y) * lf;
+      this.lookPoint.z += (this.desiredLook.z - this.lookPoint.z) * lf;
+    }
+
+    // broadcast never banks; ease any residual chase roll out
+    this.roll = snap ? 0 : damp(this.roll, 0, ROLL_DAMP_K, dt);
+    return fov;
+  }
+
+  // ---------------------------------------------------------------------------
+  // KICKOFF
+  // ---------------------------------------------------------------------------
+  private startSwoop(): void {
+    this.swoopQueued = false;
+    this.swoopT = 0;
+    this.snapNext = true;
+    this._dist = this.distTarget;
+    this.yawCur = this.yaw;
+    this.pitchCur = this.pitch;
+    this.roll = 0;
+    this.prevYawUsed = this.yaw;
+    this.bcInitDone = false;
+  }
+
+  /** True while the human is parked on their kickoff spot and the ball is on the centre mark. */
+  private kickoffFormation(ctx: CameraCtx): boolean {
+    const b = ctx.ballPos;
+    if (Math.abs(b.x) > KICKOFF_BALL_R || Math.abs(b.z) > KICKOFF_BALL_R) return false;
+    const p = ctx.playerPos;
+    const atStrikerSpot = Math.abs(p.x - KICKOFF_STRIKER_X) < KICKOFF_SPOT_R && Math.abs(p.z) < KICKOFF_SPOT_R;
+    const atKeeperSpot = Math.abs(p.x - KICKOFF_KEEPER_X) < KICKOFF_SPOT_R && Math.abs(p.z) < KICKOFF_SPOT_R;
+    if (!atStrikerSpot && !atKeeperSpot) return false;
+    return Math.hypot(ctx.playerVel.x, ctx.playerVel.z) < KICKOFF_STILL
+      && Math.hypot(ctx.ballVel.x, ctx.ballVel.z) < KICKOFF_STILL;
   }
 }

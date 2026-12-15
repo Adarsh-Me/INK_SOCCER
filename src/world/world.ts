@@ -4,7 +4,9 @@ import { CONFIG } from '../core/config';
 import { Rng } from '../core/rng';
 import { HEX, PAL, SUN_DIR } from '../render/palette';
 import { applyCel } from '../render/celMaterial';
-import { makeBlobTexture, makeGlowTexture, makeNetTexture, makePitchTexture } from '../render/textures';
+import { makeBlobTexture, makeNetTexture, makePitchTexture } from '../render/textures';
+import { buildStadium, relocateTreesForStadium, STADIUM_FLOODLIGHTS } from './stadium';
+import { buildGoalDressing } from './goalDetail';
 
 /** INK STRIKER world — procedural cel scenery. All geometry is generated here; the
  *  render module owns materials/textures/palette, this module owns placement. */
@@ -136,24 +138,6 @@ function transformed(
   return g;
 }
 
-function quadGeometry(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3): THREE.BufferGeometry {
-  const geo = new THREE.BufferGeometry();
-  const positions = new Float32Array([
-    a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z,
-    a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z,
-  ]);
-  // Net texture tiles seamlessly with 16 cells per repeat; scale UVs by the
-  // quad's physical edges (tile = 7.2m at ~0.45m cells) so cells stay square
-  // on the back, top and side planes alike.
-  const uMax = a.distanceTo(b) / 7.2;
-  const vMax = a.distanceTo(d) / 7.2;
-  const uvs = new Float32Array([0, 0, uMax, 0, uMax, vMax, 0, 0, uMax, vMax, 0, vMax]);
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.computeVertexNormals();
-  return geo;
-}
-
 /** Deterministic radial jitter keyed by rounded position, so duplicated seam
  *  vertices in a cone displace identically (no cracks). */
 function jitterCone(geo: THREE.BufferGeometry, amount: number): void {
@@ -197,7 +181,7 @@ interface FlutterRef {
   obj: THREE.Object3D;
   phase: number;
   baseY: number;
-  kind: 'corner' | 'banner';
+  kind: 'banner';
 }
 
 interface TreePlacement {
@@ -248,14 +232,9 @@ export function buildWorld(): WorldRefs {
 
   const halfL = CONFIG.pitch.length / 2; // 35
   const halfW = CONFIG.pitch.width / 2; // 23
-  const goalWidth = CONFIG.pitch.goalWidth;
-  const goalHeight = CONFIG.pitch.goalHeight;
-  const goalDepth = CONFIG.pitch.goalDepth;
-  const halfGW = goalWidth / 2;
 
   const pitchTex = makePitchTexture();
   const netTex = makeNetTexture();
-  const glowTex = makeGlowTexture();
   const sun = sunDirection();
   const sunHoriz = Math.hypot(sun.x, sun.z);
   const sunAwayX = sunHoriz > 0.001 ? (-sun.x / sunHoriz) : 0;
@@ -302,109 +281,34 @@ export function buildWorld(): WorldRefs {
     }
   }
 
-  // ---- 4. Goals -----------------------------------------------------------
+  // ---- 4. Goals, nets & corner flags ---------------------------------------
+  // Chunky cel frame + wraps + snow load, sagging nets with a dark recess
+  // backdrop and rim tape, goal-mouth glow/crease and the four waving corner
+  // pennants all live in goalDetail.ts. Every gameplay axis (posts at the goal
+  // line ±halfGW, bar at goalHeight, recess = goalDepth) is unchanged.
+  const goalDressing = buildGoalDressing(netTex);
+  group.add(goalDressing.group);
+
+  // ---- 5. Historical snow-bank RNG burn ------------------------------------
+  // The old flat snow discs sat inside the new run-off and read as white blobs;
+  // they are gone, and the ploughed perimeter banks are built in stadium.ts.
+  // These rng.range() draws are kept verbatim so every seeded tree/rock/cloud
+  // downstream lands exactly where it did before this file learned about stands.
   {
-    const frameColor = paletteColor(0xf7faff, 'goalWhite', 'lineWhite', 'white');
-    const buildGoal = (sign: 1 | -1, accent: number, netTint: number) => {
-      const frontX = sign * halfL;
-      const backX = sign * (halfL + goalDepth);
-      const backTopY = goalHeight - 0.15;
-      const ext = halfGW + 0.09;
-
-      const frameGeoms: THREE.BufferGeometry[] = [];
-      // front posts + crossbar (crossbar overhangs posts by 0.09 each end)
-      frameGeoms.push(tubeGeometry(v3(frontX, 0, -halfGW), v3(frontX, goalHeight, -halfGW), 0.13, 12));
-      frameGeoms.push(tubeGeometry(v3(frontX, 0, halfGW), v3(frontX, goalHeight, halfGW), 0.13, 12));
-      frameGeoms.push(tubeGeometry(v3(frontX, goalHeight, -ext), v3(frontX, goalHeight, ext), 0.13, 12));
-      // back verticals
-      frameGeoms.push(tubeGeometry(v3(backX, 0, -halfGW), v3(backX, backTopY, -halfGW), 0.07, 8));
-      frameGeoms.push(tubeGeometry(v3(backX, 0, halfGW), v3(backX, backTopY, halfGW), 0.07, 8));
-      // diagonal back stanchions, top side rails, bottom side rails
-      for (const zs of [-1, 1]) {
-        const z = zs * halfGW;
-        frameGeoms.push(tubeGeometry(v3(frontX, goalHeight, z), v3(backX, 0, z), 0.07, 8));
-        frameGeoms.push(tubeGeometry(v3(frontX, goalHeight, z), v3(backX, backTopY, z), 0.07, 8));
-        frameGeoms.push(tubeGeometry(v3(frontX, 0, z), v3(backX, 0, z), 0.07, 8));
-      }
-      // joint spheres
-      const joint = new THREE.SphereGeometry(0.15, 10, 8);
-      for (const zs of [-1, 1]) {
-        frameGeoms.push(transformed(joint, frontX, goalHeight, zs * halfGW));
-        frameGeoms.push(transformed(joint, frontX, 0.05, zs * halfGW));
-      }
-      const frame = new THREE.Mesh(mergeOrThrow(frameGeoms, 'goal frame'));
-      addCel(group, frame, { color: frameColor, outlinePx: 2, fog: true });
-
-      // team-colour wraps: top 0.55m of each post, full crossbar centre band + end caps
-      const accentGeoms: THREE.BufferGeometry[] = [];
-      accentGeoms.push(tubeGeometry(v3(frontX, goalHeight, -1.2), v3(frontX, goalHeight, 1.2), 0.155, 12));
-      for (const zs of [-1, 1]) {
-        const zEnd = zs * ext;
-        const zIn = zs * (halfGW - 0.36);
-        accentGeoms.push(tubeGeometry(v3(frontX, goalHeight, zEnd), v3(frontX, goalHeight, zIn), 0.155, 12));
-        accentGeoms.push(tubeGeometry(v3(frontX, goalHeight - 0.55, zs * halfGW), v3(frontX, goalHeight, zs * halfGW), 0.155, 12));
-      }
-      const wraps = new THREE.Mesh(mergeOrThrow(accentGeoms, 'goal wraps'));
-      addCel(group, wraps, { color: accent, fog: true });
-
-      // nets: back, sloping top, two sides (recess sits outside the goal line)
-      const netGeoms: THREE.BufferGeometry[] = [
-        quadGeometry(v3(backX, 0, -halfGW), v3(backX, 0, halfGW), v3(backX, backTopY, halfGW), v3(backX, backTopY, -halfGW)),
-        quadGeometry(v3(frontX, goalHeight, -halfGW), v3(backX, backTopY, -halfGW), v3(backX, backTopY, halfGW), v3(frontX, goalHeight, halfGW)),
-        quadGeometry(v3(frontX, 0, halfGW), v3(backX, 0, halfGW), v3(backX, backTopY, halfGW), v3(frontX, goalHeight, halfGW)),
-        quadGeometry(v3(backX, 0, -halfGW), v3(frontX, 0, -halfGW), v3(frontX, goalHeight, -halfGW), v3(backX, backTopY, -halfGW)),
-      ];
-      const nets = new THREE.Mesh(mergeOrThrow(netGeoms, 'goal nets'));
-      addCel(group, nets, {
-        color: netTint,
-        map: netTex,
-        transparent: true,
-        alphaTest: 0.15,
-        side: THREE.DoubleSide,
-        unlit: true,
-        fog: true,
-      });
-    };
-    buildGoal(1, paletteColor(0x9e2430, 'teamRedDark', 'teamRed'), 0xd94f4f);
-    buildGoal(-1, paletteColor(0x1d3fae, 'teamBlueDark', 'teamBlue'), 0x5f8fe8);
-  }
-
-  // ---- 5. Snow banks -------------------------------------------------------
-  {
-    const base = new THREE.SphereGeometry(1, 18, 12);
-    { // jitter vertices so banks read as irregular mounds, not smooth discs
-      const pa = base.attributes.position;
-      for(let vi=0; vi<pa.count; vi++){
-        const h = Math.abs(Math.sin(vi*12.9898)*43758.5453)%1;
-        const f = 0.84 + h*0.3;
-        pa.setXYZ(vi, pa.getX(vi)*f, pa.getY(vi)*f, pa.getZ(vi)*f);
-      }
-      base.computeVertexNormals();
-    }
-    const geoms: THREE.BufferGeometry[] = [];
-    // Rounder mounds: radius 2.2-3.4m, visible height ~0.5-0.8m (sphere
-    // scaleY 0.36-0.52 with the base sunk 0.25m), ring pushed outward.
-    const addBank = (x: number, z: number, ry: number) => {
-      const sy = rng.range(0.5, 0.72);
-      geoms.push(transformed(base, x, sy - 0.25, z, ry, rng.range(2.2, 3.4), sy, rng.range(1.4, 2.0)));
-    };
-    for (const side of [-1, 1]) {
+    for (let side = 0; side < 2; side++) {
       for (let i = 0; i < 10; i++) {
-        addBank(-29.25 + i * 6.5, side * 29.5, rng.range(-0.06, 0.06));
+        rng.range(-0.06, 0.06); rng.range(0.5, 0.72); rng.range(2.2, 3.4); rng.range(1.4, 2.0);
       }
     }
-    for (const side of [-1, 1]) {
-      for (const z of [-13, -6.5, 0, 6.5, 13]) {
-        addBank(side * 42.5, z, Math.PI / 2 + rng.range(-0.06, 0.06));
+    for (let side = 0; side < 2; side++) {
+      for (let i = 0; i < 5; i++) {
+        rng.range(-0.06, 0.06); rng.range(0.5, 0.72); rng.range(2.2, 3.4); rng.range(1.4, 2.0);
       }
     }
-    const mesh = new THREE.Mesh(mergeOrThrow(geoms, 'snow banks'));
-    mesh.receiveShadow = true;
-    void mesh; // banks removed: read as white discs from broadcast/topdown; trees/rocks carry the edges
   }
 
   // ---- 6. Trees ------------------------------------------------------------
-  const floodSpots: Array<[number, number]> = [[86, 54], [86, -54], [-86, 54], [-86, -54]];
+  const floodSpots: Array<[number, number]> = STADIUM_FLOODLIGHTS;
   const nearFloodlight = (x: number, z: number) => floodSpots.some(([fx, fz]) => (x - fx) ** 2 + (z - fz) ** 2 < 30);
 
   const ringPoint = (minRx: number, maxRx: number, minRz: number, maxRz: number): { x: number; z: number } => {
@@ -494,6 +398,9 @@ export function buildWorld(): WorldRefs {
     }
   }
   const allTrees = [...pineA, ...pineB, ...pineC, ...autumnA, ...autumnB];
+  // Keep every tree, but shift the ones seeded inside the new stadium bowl out
+  // to the flanking corner groves / tree line behind the open terrace.
+  relocateTreesForStadium(allTrees);
 
   const setInstance = (mesh: THREE.InstancedMesh, index: number, p: TreePlacement) => {
     const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, p.rotY, 0));
@@ -630,48 +537,9 @@ export function buildWorld(): WorldRefs {
     }
   }
 
-  // ---- 8. Corner flags ------------------------------------------------------
-  {
-    const poleGeoms: THREE.BufferGeometry[] = [];
-    const topGeoms: THREE.BufferGeometry[] = [];
-    const topSphere = new THREE.SphereGeometry(0.075, 8, 6);
-    const pennantShape = new THREE.Shape();
-    pennantShape.moveTo(0, 0);
-    pennantShape.lineTo(0.62, -0.14);
-    pennantShape.lineTo(0, -0.28);
-    pennantShape.closePath();
-    const pennantGeo = new THREE.ShapeGeometry(pennantShape);
-    const pennantColor = paletteColor(0xffc933, 'gold', 'flagYellow', 'cornerFlag');
-
-    let idx = 0;
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const x = sx * halfL;
-        const z = sz * halfW;
-        poleGeoms.push(tubeGeometry(v3(x, 0, z), v3(x, 1.55, z), 0.035, 6));
-        topGeoms.push(transformed(topSphere, x, 1.62, z));
-        const pivot = new THREE.Group();
-        pivot.position.set(x, 1.55, z);
-        // pennant flies toward pitch centre (diagonal inward)
-        const dirX = -sx;
-        const dirZ = -sz;
-        const baseY = Math.atan2(-dirZ, dirX);
-        pivot.rotation.y = baseY;
-        const pennant = new THREE.Mesh(pennantGeo);
-        cel(pennant, { color: pennantColor, side: THREE.DoubleSide, fog: true });
-        pivot.add(pennant);
-        group.add(pivot);
-        flutters.push({ obj: pivot, phase: idx * 1.31, baseY, kind: 'corner' });
-        idx++;
-      }
-    }
-    addCel(group, new THREE.Mesh(mergeOrThrow(poleGeoms, 'corner poles')), {
-      color: paletteColor(0xf2e9c9, 'poleLight', 'lineWhite', 'white'), fog: true,
-    });
-    addCel(group, new THREE.Mesh(mergeOrThrow(topGeoms, 'corner tops')), {
-      color: paletteColor(0xffd23f, 'gold', 'goldTop'), fog: true,
-    });
-  }
+  // ---- 8. Corner flags: built by goalDetail.ts together with the goals ----
+  // (taller tapered poles, gold finials, team sleeves and a vertex-animated
+  //  waving pennant at each of the four corners; see group 'goal-dressing'.)
 
   // ---- 9. Sideline banner posts + flags -------------------------------------
   {
@@ -708,63 +576,9 @@ export function buildWorld(): WorldRefs {
     });
   }
 
-  // ---- 10. Floodlights -------------------------------------------------------
-  {
-    const poleGeoms: THREE.BufferGeometry[] = [];
-    const darkColor = paletteColor(0x2e2a3d, 'floodlightPole', 'poleDark', 'darkMetal');
-    const lampColor = paletteColor(0xfff3cf, 'sun', 'sunGlow');
-    for (const [fx, fz] of floodSpots) {
-      const pole = new THREE.CylinderGeometry(0.16, 0.3, 13.4, 10);
-      pole.translate(fx, 6.7, fz);
-      poleGeoms.push(pole);
-      const base = new THREE.CylinderGeometry(0.55, 0.72, 0.7, 10);
-      base.translate(fx, 0.35, fz);
-      poleGeoms.push(base);
-    }
-    addCel(group, new THREE.Mesh(mergeOrThrow(poleGeoms, 'floodlight poles')), { color: darkColor, fog: true });
-
-    for (const [fx, fz] of floodSpots) {
-      const head = new THREE.Group();
-      head.position.set(fx, 14.05, fz);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.5, 0.45));
-      cel(box, { color: darkColor, fog: true });
-      head.add(box);
-
-      const lampGeoms: THREE.BufferGeometry[] = [];
-      for (const colX of [-1.08, 0, 1.08]) {
-        for (const rowY of [0.36, -0.36]) {
-          const lamp = new THREE.PlaneGeometry(0.82, 0.48);
-          lamp.translate(colX, rowY, 0.24);
-          lampGeoms.push(lamp);
-        }
-      }
-      const lamps = new THREE.Mesh(mergeOrThrow(lampGeoms, 'floodlight lamps'));
-      cel(lamps, { color: lampColor, unlit: true, fog: false });
-      head.add(lamps);
-
-      const glow = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 3.2));
-      glow.position.set(0, 0, 0.55);
-      glow.renderOrder = 10;
-      cel(glow, {
-        color: lampColor,
-        map: glowTex,
-        transparent: true,
-        opacity: 0.32,
-        unlit: true,
-        fog: false,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      const glowMat = glow.material as THREE.Material & { blending: THREE.Blending; depthWrite: boolean };
-      glowMat.blending = THREE.AdditiveBlending;
-      glowMat.depthWrite = false;
-      glowMat.needsUpdate = true;
-      head.add(glow);
-
-      head.lookAt(0, 3.5, 0);
-      group.add(head);
-    }
-  }
+  // ---- 10. (Floodlight towers now live in stadium.ts: four 23 m masts with
+  //          glowing lamp arrays, additive halos and snow-spill pools at the
+  //          same corner positions as the old 14 m poles.) ---------------------
 
   // ---- 11. Scattered snow rocks ----------------------------------------------
   {
@@ -804,47 +618,29 @@ export function buildWorld(): WorldRefs {
     group.add(rocks);
   }
 
-  // ---- 12. Geometric cel clouds (flat silhouettes, drift slowly) -------------
-  const cloudGroup = new THREE.Group();
-  {
-    const geo = new THREE.SphereGeometry(1, 18, 10);
-    for(let i=0;i<14;i++){
-      const a = (i/14)*Math.PI*2 + rng.range(-0.16,0.16);
-      const rad = rng.range(260,380);
-      const len = rng.range(24,52);
-      const cy = rng.range(70,115);
-      const cx = Math.cos(a)*rad, cz = Math.sin(a)*rad;
-      const tangX = -Math.sin(a), tangZ = Math.cos(a);
-      for(const puffOff of [-0.3, 0, 0.3]){
-        const px0 = cx + tangX*puffOff*len, pz0 = cz + tangZ*puffOff*len;
-        const pr = len * (puffOff===0? 0.30 : 0.22);
-        const shade = new THREE.Mesh(geo);
-        shade.position.set(px0, cy-1.5, pz0);
-        shade.scale.set(pr, pr*0.42, pr*0.62);
-        shade.rotation.y = -(a + Math.PI/2) + rng.range(-0.18,0.18);
-        cel(shade, { color: paletteColor(0x9d92c4, 'cloudShade'), unlit: true, fog: false });
-        const lit = new THREE.Mesh(geo);
-        lit.position.set(px0, cy+1.1, pz0);
-        lit.scale.set(pr*0.92, pr*0.44, pr*0.58);
-        lit.rotation.y = shade.rotation.y;
-        cel(lit, { color: paletteColor(0xfff5e2, 'cloudLit', 'white'), unlit: true, fog: false });
-        }
-    }
-  }
-  group.add(cloudGroup);
+  // ---- 12. (Removed) geometric cel clouds ------------------------------------
+  // This block used to build 14 x 3 x 2 = 84 cloud meshes and 84 unlit
+  // ShaderMaterials, but it never added a single mesh to `cloudGroup` (the
+  // group stayed empty), so it only leaked ~84 materials at boot and rotated
+  // nothing. The sky's own cloud layer (src/render/sky.ts) is what actually
+  // draws. Do not restore the meshes one-by-one: 84 draws for ~30k tris.
+  // Nothing after this point reads the seeded world rng (buildStadium uses its
+  // own Rng(90210)), so removing these draws does not move any other prop.
+
+  // ---- 13. Stadium bowl ------------------------------------------------------
+  // Stands, crowd, ad boards, floodlights, snow banks, bunting, scoreboard —
+  // see stadium.ts. The update hook below drives its crowd bob + glow pulse.
+  const stadium = buildStadium();
+  group.add(stadium.group);
 
   return {
     group,
-    update(_dt: number, t: number, _camPos: THREE.Vector3): void {
-      cloudGroup.rotation.y = t * 0.0025;
+    update(_dt: number, t: number, camPos: THREE.Vector3): void {
+      stadium.update(_dt, t, camPos);
+      goalDressing.update(t);
       for (const f of flutters) {
-        if (f.kind === 'corner') {
-          f.obj.rotation.y = f.baseY + Math.sin(t * 3 + f.phase) * 0.38;
-          f.obj.rotation.z = Math.sin(t * 4.3 + f.phase * 1.7) * 0.08;
-        } else {
-          f.obj.rotation.z = Math.sin(t * 2.4 + f.phase) * 0.14;
-          f.obj.rotation.y = f.baseY + Math.sin(t * 1.9 + f.phase * 1.3) * 0.1;
-        }
+        f.obj.rotation.z = Math.sin(t * 2.4 + f.phase) * 0.14;
+        f.obj.rotation.y = f.baseY + Math.sin(t * 1.9 + f.phase * 1.3) * 0.1;
       }
     },
   };

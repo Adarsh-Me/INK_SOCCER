@@ -19,7 +19,9 @@ import { applyCel, createCelMaterial, updateCelGlobals } from './render/celMater
 import { createSky } from './render/sky';
 import { SprintPuffs } from './render/puffs';
 import { makeBallTexture, makeBlobTexture, makeGlowTexture } from './render/textures';
+import { createBallVisual } from './fx/ballVisual';
 import { buildWorld } from './world/world';
+import { createWeather } from './world/weather';
 import { createPlayerMesh, loadCharacterTemplate } from './players/playerMesh';
 import type { PlayerRig } from './players/playerMesh';
 import { CameraRig } from './camera/cameraRig';
@@ -65,6 +67,7 @@ camera.position.set(-16, 6, -12);
 
 const sky = createSky(); scene.add(sky);
 const world = buildWorld(); scene.add(world.group);
+const weather = createWeather(); scene.add(weather.group);
 
 // ---------- game state ----------
 const players = createPlayers();
@@ -132,6 +135,8 @@ const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(CONFIG.ball.radius, 30,
   createCelMaterial({ color: 0xffffff, map: makeBallTexture(), outlinePx: 2.6, rimStrength: 0.35, specStrength: 0.5, specPower: 24 }));
 ballMesh.scale.setScalar(1.32); // visual readability cheat: physics radius stays 0.22
 scene.add(ballMesh);
+// Ball presentation: rolling spin, bounce squash/stretch, contact blob + ring thump.
+const ballVisual = createBallVisual({ mesh: ballMesh, ring: ballRing, blob: ballBlob });
 // dotted trajectory preview (shown while LMB charge held — length grows with power)
 const TRAJ_MAX = 26;
 const trajMesh = new THREE.InstancedMesh(
@@ -159,7 +164,9 @@ const _tcol = new THREE.Color(), _trajFade = new THREE.Color(0xb9a9dc);
 const TRAIL_MAX = 48;                              // flight samples per kick; oldest is dropped
 const TRAIL_FADE = 0.15;                           // s of ink fade once the ball touches down
 const TRAIL_GROUND_Y = CONFIG.ball.radius + 0.05;  // SPEC §2 visibility rule: ball.pos.y > radius + 5 cm
-const TRAIL_W = 0.14, TRAIL_W_BACK = 0.26;         // ribbon width (m); the dark underlay is wider
+// Slimmer than the original 0.14 / 0.26: the fx ink ribbon now draws on the
+// same shot, and two wide ribbons stacked read as a golden pillar.
+const TRAIL_W = 0.10, TRAIL_W_BACK = 0.18;         // ribbon width (m); the dark underlay is wider
 const TRAIL_COL = [0x35c8ff, 0xff5fa8];            // team ink = the ground-ring accents (blue / red-pink)
 const TRAIL_COL_YOU = 0xffd23c;                    // the human's own gold ring accent
 const trailMat = new THREE.MeshBasicMaterial({ color: TRAIL_COL_YOU, transparent:true, opacity:0.95, depthWrite:false, side:THREE.DoubleSide });
@@ -299,7 +306,7 @@ function fireAbility(a: AbilityAction): void {
     case 'diveL': input.queueTouchDive(-1); break;
     case 'diveR': input.queueTouchDive(1); break;
     case 'jump': it.jump = true; break;
-    case 'dodge': it.dribble = true; break;
+    case 'dodge': input.queueTouchDodge(); break;
     case 'sprint': break; // sprint is a hold, not a press
   }
 }
@@ -440,9 +447,11 @@ function startCountdown(kickoff: TeamId){
   // next kickoff, and the countdown whistle should land on a clean bed.
   audio.endCelebration(0.6);
   resetKickoff(players, ball, kickoff);
+  ballVisual.reset();
   match.kickoffTeam = kickoff; match.phase = 'countdown'; match.countdownT = CONFIG.match.countdown; match.paused=false;
-  lastCountdownBeep = 99; ai.reset(); gameplay.reset(); rig2.snap();
+  lastCountdownBeep = 99; ai.reset(); gameplay.reset(); rig2.snap(); rig2.kickoff();
   clearFlightTrail(); // a fresh kickoff must not draw last play's ink
+  fx.reset();         // nor last play's confetti / snow bursts
 }
 function onGoal(team: TeamId, scorerId:number){
   match.score[team]++; match.scorerId = scorerId; match.scorerTeam = team;
@@ -699,9 +708,9 @@ function handleEvents(evs: GameEvent[]){
     switch(e.type){
       // every kick event restarts the flight-path recording — same call for all 8 ids, so
       // bots get the trajectory line exactly like the human (SPEC §2)
-      case 'shoot': if(e.playerId===HUMAN.id) match.stats.shots++; audio.kick(e.power); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0, e.power); if(e.power>0.5) hotTrailT=0.7; startFlightTrail(e.playerId); break;
-      case 'pass': if(e.playerId===HUMAN.id) match.stats.passes++; audio.pass(); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0, 0.35); startFlightTrail(e.playerId); break;
-      case 'flick': case 'lob': audio.kick(0.55); fx.snowKick(ball.pos.x, ball.pos.y, ball.pos.z, 0,0,0.6); startFlightTrail(e.playerId); break;
+    case 'shoot': if(e.playerId===HUMAN.id) match.stats.shots++; audio.kick(e.power); fx.kickBurst(ball.pos.x, ball.pos.y, ball.pos.z, ball.vel.x, ball.vel.z, e.power); if(e.power>0.5) hotTrailT=0.7; startFlightTrail(e.playerId); break;
+    case 'pass': if(e.playerId===HUMAN.id) match.stats.passes++; audio.pass(); fx.kickBurst(ball.pos.x, ball.pos.y, ball.pos.z, ball.vel.x, ball.vel.z, 0.35); startFlightTrail(e.playerId); break;
+    case 'flick': case 'lob': audio.kick(0.55); fx.kickBurst(ball.pos.x, ball.pos.y, ball.pos.z, ball.vel.x, ball.vel.z, 0.6); startFlightTrail(e.playerId); break;
       case 'tackleStart': break;
       case 'tackleWin': if(e.playerId===HUMAN.id) match.stats.tacklesWon++; audio.tackle(); fx.tackleBurst(ball.pos.x, ball.pos.z); break;
       case 'save': if(players[e.playerId].team===0) match.stats.saves++; audio.bounce(0.7); break;
@@ -806,6 +815,10 @@ function fixedStep(dt:number){
   }
   if(evs.length) handleEvents(evs);
   sampleFlightTrail(dt); // AFTER the kick events: this step's kick + its first flight sample
+  // Trail samples live on the fixed clock so a ribbon stays continuous under
+  // harness simulate(); Fx.update() (render frame) only ages and draws them.
+  fx.ballTrail(dt, ball.pos, ball.vel.length(), hotTrailT > 0);
+  fx.playerBursts(players); // jump landings + dodge activation (self-tracking)
   if(forcedIntent===null && !scripted){ input.clearEdges(); const hi=humanIntent as Intent; hi.kickReleased=false; hi.pass=false; hi.flick=false; hi.lob=false; hi.tackle=false; hi.requestBall=false; }
 }
 function aimsAdapter(p: (typeof players)[number]){
@@ -903,6 +916,7 @@ function renderFrame(dt:number, alpha:number, t:number){
   sky.position.copy(camera.position);
   gl.style.cursor = (phase==='play' || phase==='countdown') && !document.body.classList.contains('touch') ? 'none' : 'default';
   world.update(dt, t, camera.position);
+  weather.update(dt, camera);
   updateCelGlobals(camera, renderer.domElement.height || window.innerHeight, t);
 
   const winner: TeamId | -1 = phase==='finished'? (match.score[0]>match.score[1]?0:(match.score[1]>match.score[0]?1:-1)) : -1;
@@ -955,12 +969,16 @@ function renderFrame(dt:number, alpha:number, t:number){
     (rg.material as THREE.MeshBasicMaterial).color.setHex(p.shieldT>0 ? 0xffd23c : (i===HUMAN.id ? 0xffd23c : ringMats[i]));
     (rg.material as THREE.MeshBasicMaterial).opacity = p.hasBall? 1: 0.55;
     const sc = (p.hasBall? 1.3: 1.0) * clamp(camera.position.distanceTo(_rp)/16, 1, 2.3); rg.scale.setScalar(sc);
+    // Ground rings read as gameplay state, not as celebration: during the goal
+    // and full-time screens the confetti/star owns the frame, so the stacked
+    // gold hoops around the scorer would just clutter it.
+    rg.visible = phase !== 'goal' && phase !== 'finished';
     fx.chargeRing(i, _rp.x, _rp.z, p.charge>0.04, p.charge, t);
     // invincibility aura (fades with the 1.2 s dodge timer)
     shieldAura.update(i, _rp.x, _rp.z, hd, p.shieldT, dt);
     // pass-target highlight
     const hi = passHi[i];
-    const showHi = carrierIsHuman && i !== HUMAN.id && p.team === 0 && !p.hasBall;
+    const showHi = carrierIsHuman && phase === 'play' && i !== HUMAN.id && p.team === 0 && !p.hasBall;
     hi.visible = showHi;
     if(showHi){
       const isTarget = i === passTargetId;
@@ -972,32 +990,35 @@ function renderFrame(dt:number, alpha:number, t:number){
       hm.color.setHex(isTarget ? 0xffb200 : 0x2ecc40);
       hm.opacity = (isTarget ? 0.95 : 0.85) * (0.72 + 0.28*pulse);
     }
-    // name marker
-    if(phase!=='menu'){
-      const s = projectToScreen(_rp, 1.88);
-      if(s && s.y > 118 && Math.hypot(s.x-window.innerWidth/2, s.y-window.innerHeight/2) < window.innerWidth*0.75){
-    // The player you control is always "YOU", whichever shirt that is.
-    markers.push({ x:s.x, y:s.y, label: i===HUMAN.id ? 'YOU' : p.name, you: i===HUMAN.id, ball: p.hasBall, tone: p.team===0?'blue':'red' });
+    // name marker: NEVER during the goal/finished cinematics (they buried the
+    // far goal), and only on players close enough for the tag to be useful —
+    // eight full-time pills piled up on the far stand was the worst clutter.
+    if(phase==='play' || phase==='countdown'){
+      const isYou = i===HUMAN.id;
+      const camDist = Math.hypot(_rp.x - camera.position.x, _rp.z - camera.position.z);
+      if(isYou || camDist < 30){
+        const s = projectToScreen(_rp, 1.88);
+        if(s && s.y > 118 && Math.hypot(s.x-window.innerWidth/2, s.y-window.innerHeight/2) < window.innerWidth*0.75){
+          // The player you control is always "YOU", whichever shirt that is.
+          const label = isYou ? 'YOU' : p.name;
+          const halfW = Math.max(28, label.length * 4.5 + 15);
+          markers.push({
+            x: clamp(s.x, halfW + 6, window.innerWidth - halfW - 6),
+            y: s.y,
+            label, you: isYou, ball: p.hasBall, tone: p.team===0?'blue':'red',
+          });
+        }
       }
     }
   }
   sprintPuffs.update(dt);
+  shieldAura.group.visible = phase !== 'goal' && phase !== 'finished';
+  // Ages and draws every pooled FX (bursts, rings, trail sprites, flashes).
+  // Nothing in the Fx system animates without this call.
+  fx.update(dt, camera);
   // ball
   _bp.lerpVectors(ball.prevPos, ball.pos, alpha);
-  ballMesh.position.copy(_bp); ballMesh.position.y += (1.32-1)*CONFIG.ball.radius;
-  const hv = Math.hypot(ball.vel.x, ball.vel.z);
-  if(hv>0.05){
-    _vAxis.set(ball.vel.z/hv, 0, -ball.vel.x/hv);
-    _q.setFromAxisAngle(_vAxis, (hv*dt)/CONFIG.ball.radius * (ball.vel.x*0+1));
-    ballMesh.quaternion.premultiply(_q);
-  }
-  const hgt = Math.max(0, _bp.y - CONFIG.ball.radius);
-  ballBlob.position.set(_bp.x + shadowOff.x*hgt*0.75, 0.021, _bp.z + shadowOff.z*hgt*0.75);
-  const bs = 1 + hgt*0.16; ballBlob.scale.set(bs,bs,1);
-  (ballBlob.material as THREE.MeshBasicMaterial).opacity = clamp(0.55 - hgt*0.05, 0.15, 0.55);
-  ballRing.position.set(_bp.x, 0.035, _bp.z);
-  ballRing.scale.setScalar(1 + hgt*0.18);
-  (ballRing.material as THREE.MeshBasicMaterial).opacity = clamp(0.9 - hgt*0.1, 0.35, 0.9);
+  ballVisual.update(dt, _bp, ball.vel, CONFIG.ball.radius);
   // dotted trajectory: simulate the charged shot arc, dash per sample
   {
     const p0 = players[HUMAN.id];
@@ -1104,12 +1125,32 @@ function renderFrame(dt:number, alpha:number, t:number){
       kitName: blueKit.name,
     },
   };
-  // fix minimap positions to render positions (x above approximate for i>0 uses phys pos, fine at 120hz)
-  for(let mi=1; mi<markers.length; mi++){ for(let mj=0; mj<mi; mj++){ if(Math.abs(markers[mi].x-markers[mj].x)<58 && Math.abs(markers[mi].y-markers[mj].y)<26) markers[mi].y = markers[mj].y-26; } }
+  // Name-tag layout: YOU first, then de-overlap using each pill's real width
+  // (the old fixed 58x26 box let long names pile on each other and hide the
+  // goal). A tag pushed up into the scoreboard band is dropped instead.
+  markers.sort((a, b) => (b.you ? 1 : 0) - (a.you ? 1 : 0));
+  for(let mi=1; mi<markers.length; mi++){
+    const a = markers[mi];
+    const aw = Math.max(56, a.label.length * 9 + 30);
+    for(let pass=0; pass<6; pass++){
+      let moved = false;
+      for(let mj=0; mj<mi; mj++){
+        const b = markers[mj];
+        const bw = Math.max(56, b.label.length * 9 + 30);
+        if(Math.abs(a.x - b.x) < (aw + bw) / 2 + 8 && Math.abs(a.y - b.y) < 28){
+          a.y = b.y - 30;
+          moved = true;
+        }
+      }
+      if(!moved) break;
+    }
+  }
+  for(let mi=markers.length-1; mi>=0; mi--){
+    if(markers[mi].y < 124) markers.splice(mi, 1);
+  }
   hud.render(hs, match.stats, markers, dt, t);
   renderer.render(scene, camera);
 }
-const _vAxis = new THREE.Vector3(); const _q = new THREE.Quaternion();
 
 // ---------- main loop (fixed 120Hz + interpolation, BMX pattern) ----------
 let lastNow = performance.now(); let acc = 0; let elapsed = 0; let fpsEst = 60; let firstFrame = true;

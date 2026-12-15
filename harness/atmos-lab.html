@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Atmosphere Lab — INK STRIKER</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#241a3d; }
+  #gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  #tag { position:fixed; left:14px; bottom:12px; padding:7px 11px; border-radius:6px;
+         background:rgba(18,12,32,.72); color:#e9e2ff; font:600 12px/1.4 ui-monospace, monospace;
+         letter-spacing:.05em; border:1px solid rgba(255,255,255,.14); }
+  #tag b { color:#ffd23c; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="tag"><b>ATMOS LAB</b> <span id="tagtext">loading…</span></div>
+<script type="module">
+import * as THREE from 'three';
+import { createSky } from '/src/render/sky.ts';
+import { createWeather } from '/src/world/weather.ts';
+
+const q = new URLSearchParams(location.search);
+const view = q.get('view') ?? 'chase';
+const snowOn = q.get('snow') !== '0';
+const showUi = q.get('ui') !== '0';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+const dpr = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(dpr);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf2b8c6);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.3, 900);
+
+// --- simple stand-in world: snow pitch + faceted dusk ridge + snow caps -----
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(400, 48).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xd9d1f2 }),
+);
+ground.position.y = 0;
+scene.add(ground);
+// a couple of broad stripe bands on the pitch so motion/depth reads
+for (let i = -8; i <= 8; i += 2) {
+  const stripe = new THREE.Mesh(
+    new THREE.PlaneGeometry(120, 2.9).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xc9bdeb }),
+  );
+  stripe.position.set(10, 0.01, i * 2.9);
+  scene.add(stripe);
+}
+
+// ridge: cones on a ring ~150-175 m; heights 26-42 m (matches the real world's scale)
+{
+  const rockMat = new THREE.MeshBasicMaterial({ color: 0x3e3854 });
+  const capMat = new THREE.MeshBasicMaterial({ color: 0xf4f1ff });
+  const peaks = [
+    [-150, -70, 48, 38], [-95, -130, 55, 32], [-20, -165, 60, 42], [70, -150, 52, 36],
+    [145, -85, 48, 30], [160, 35, 55, 40], [110, 125, 50, 34], [20, 170, 58, 38],
+    [-80, 150, 52, 28], [-155, 60, 50, 36],
+  ];
+  for (const [x, z, r, h] of peaks) {
+    const g = new THREE.ConeGeometry(r, h, 6).toNonIndexed();
+    const g2 = g.clone();
+    g2.computeVertexNormals();
+    const m = new THREE.Mesh(g2, rockMat);
+    m.position.set(x, h / 2 - 1.5, z);
+    m.rotation.y = Math.atan2(x, z);
+    m.scale.set(1.45, 1, 0.64);
+    scene.add(m);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.2, h * 0.22, 6), capMat);
+    cap.position.set(x, h - 1.5 - h * 0.11 + 0.35, z);
+    cap.rotation.y = m.rotation.y;
+    cap.scale.set(1.45, 1, 0.64);
+    scene.add(cap);
+  }
+}
+
+const sky = createSky();
+scene.add(sky);
+
+let weather = null;
+if (snowOn) {
+  weather = createWeather();
+  scene.add(weather.group);
+}
+
+// --- camera presets ----------------------------------------------------------
+// +X is the default chase heading; the sun sits at azimuth ~212 deg (-X/-Z);
+// the anti-solar moon sits at azimuth ~32.5 deg (+X/+Z).
+const player = new THREE.Vector3(0, 0, 0);
+function setView(name) {
+  camera.up.set(0, 1, 0);
+  if (name === 'chase') {
+    camera.position.set(player.x - 5.695, 3.487, player.z + 0.35);
+    camera.lookAt(player.x, 1.6 + 0.85, player.z);
+    camera.fov = 58;
+  } else if (name === 'up') {
+    camera.position.set(player.x - 5.35, 0.5, player.z + 0.35);
+    camera.lookAt(player.x, 2.45, player.z);
+    camera.fov = 58;
+  } else if (name === 'sun') {
+    camera.position.set(player.x + 4.5, 0.5, player.z + 2.87);
+    camera.lookAt(player.x, 2.45, player.z);
+    camera.fov = 58;
+  } else if (name === 'level') {
+    camera.position.set(player.x - 5.5, 3.0, player.z + 0.2);
+    camera.lookAt(player.x + 20, 5.0, player.z);
+    camera.fov = 58;
+  } else if (name === 'sunlevel') {
+    camera.position.set(player.x + 4.5, 2.2, player.z + 2.87);
+    camera.lookAt(player.x + 10, 6.0, player.z + 6.5);
+    camera.fov = 58;
+  } else if (name === 'lookdown') {
+    camera.position.set(player.x, 24, player.z + 39);
+    camera.lookAt(player.x, 0, player.z);
+    camera.fov = 46;
+  }
+  camera.updateProjectionMatrix();
+}
+setView(view);
+document.getElementById('tag').style.display = showUi ? 'block' : 'none';
+
+window.addEventListener('resize', () => {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+
+let last = performance.now();
+let frames = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  sky.position.copy(camera.position);
+  if (weather) weather.update(dt, camera);
+  renderer.render(scene, camera);
+  frames++;
+}
+requestAnimationFrame(frame);
+
+const flakeCount = weather ? weather.count : 0;
+document.getElementById('tagtext').textContent = `view=${view}  flakes=${flakeCount}  dpr=${dpr}`;
+window.__LAB__ = {
+  ready: true,
+  view,
+  flakes: flakeCount,
+  stats() {
+    return {
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      points: renderer.info.render.points,
+      frames,
+      camera: { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2), fov: camera.fov },
+    };
+  },
+  setView(name) { setView(name); },
+  setSnow(on) {
+    if (on && !weather) { weather = createWeather(); scene.add(weather.group); }
+    if (!on && weather) { scene.remove(weather.group); weather = null; }
+  },
+};
+</script>
+</body>
+</html>

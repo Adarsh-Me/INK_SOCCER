@@ -10,51 +10,69 @@
  * Art direction: snowy dusk. Snow is lavender-lit, shadows are chromatic
  * violet (never grey/black), the sky is pink at the horizon under a cobalt
  * zenith, and team colours are the two pure accents on the pitch.
+ *
+ * Lighting notes (task-4): values were tuned as one key/fill system, not as
+ * isolated colours —
+ *  - key light is warm (sun/sunGlow); shadows lean into a deeper violetShadow
+ *    so lit snow and shaded snow separate in value AND hue;
+ *  - snowMid deliberately equals the pitch texture's base snow (#ddd5f2) so
+ *    the far snowfield and the pitch meet without a value seam: both are
+ *    that base multiplied by the cel shader's snowLitSoft band;
+ *  - snowDeep / snowLitSoft / snowHighlight are the authored cel band colours
+ *    for white/snow materials (see buildRamp in celMaterial.ts);
+ *  - rimCool is the cool sky-side rim that balances the warm sun-side rim.
+ * Every pre-existing key is kept; only values were adjusted and a few
+ * shader-only keys were added.
  */
 
 import * as THREE from 'three';
 
 export const HEX = {
-  ink: 0x1d1626,
-  inkSoft: 0x2f2540,
-  violetShadow: 0x4a3f6b,
-  paper: 0xf6ead2,
-  snowLit: 0xf4f1ff,
-  snowMid: 0xdcd6f2,
-  snowShade: 0xb3a8d9,
-  linePurple: 0x4a3670,
-  stripePurple: 0xb9a9dc,
-  skyZenith: 0x4a6cb0,
-  skyUpper: 0x6f9fd0,
-  skyHorizon: 0xf2b8c6,
-  skyBelow: 0x8f7fb8,
-  sun: 0xfff3cf,
-  sunGlow: 0xffcf8a,
-  cloudLit: 0xfff5e2,
+  ink: 0x17121f,
+  inkSoft: 0x2a2039,
+  violetShadow: 0x3c2f68,
+  paper: 0xf8eed8,
+  snowLit: 0xf7f3ff,
+  snowMid: 0xddd5f2, // = pitch texture base, so far snowfield meets pitch seamlessly
+  snowShade: 0xa093d3,
+  // Cel band tones for white/snow materials (derived ramp, see celMaterial.ts):
+  snowDeep: 0x655a90, // deepest violet snow shadow
+  snowLitSoft: 0xe9e5f8, // lit-snow band (multiplicative; pitch map rides this)
+  snowHighlight: 0xfff4e2, // warm sunlit snow / key band
+  rimCool: 0xc8ccff, // cool sky-side rim (warm sun-side rim is `sun`)
+  linePurple: 0x3d2b63,
+  stripePurple: 0xb0a0d8,
+  skyZenith: 0x35549c,
+  skyUpper: 0x5c86c9,
+  skyHorizon: 0xf7a8b8,
+  skyBelow: 0x7d6aa8,
+  sun: 0xfff0c2,
+  sunGlow: 0xffbe6e,
+  cloudLit: 0xfff2dc,
   cloudMid: 0xe8d8ec,
-  cloudShade: 0x9d92c4,
-  pine: 0x2f6047,
-  pineDark: 0x1f3a3c,
-  autumn: 0xe07840,
-  autumnRed: 0xc24a3a,
-  rock: 0x6a6180,
-  rockDark: 0x3e3854,
-  trunk: 0x5a4230,
-  teamBlue: 0x2b6fe4,
-  teamBlueDark: 0x1d3fae,
-  teamRed: 0xe23b3b,
-  teamRedDark: 0x9e2430,
-  gkYellow: 0xffc93c,
-  skin: 0xf5c39c,
-  skinShade: 0x8a5560,
-  hairDark: 0x2a2136,
+  cloudShade: 0x857ab8,
+  pine: 0x2c6449,
+  pineDark: 0x1b363a,
+  autumn: 0xf0802f,
+  autumnRed: 0xd14438,
+  rock: 0x696184,
+  rockDark: 0x37314f,
+  trunk: 0x543c2b,
+  teamBlue: 0x2368ee,
+  teamBlueDark: 0x17339e,
+  teamRed: 0xea3338,
+  teamRedDark: 0x9c1f30,
+  gkYellow: 0xffc22e,
+  skin: 0xf8bd92,
+  skinShade: 0x7c4356,
+  hairDark: 0x221a30,
   white: 0xffffff,
-  black: 0x241a2e,
-  gold: 0xf2c14e,
+  black: 0x1f1629,
+  gold: 0xffc23c,
   pinkTrail: 0xff5fa8,
   warn: 0xff5a5a,
-  grassLineGlowBlue: 0x4db8ff,
-  grassLineGlowPink: 0xff7ac2,
+  grassLineGlowBlue: 0x3fb4ff,
+  grassLineGlowPink: 0xff6fbe,
 } as const;
 
 /** Linear-working-space colours, keyed exactly like HEX. Safe to use in shaders/uniforms. */

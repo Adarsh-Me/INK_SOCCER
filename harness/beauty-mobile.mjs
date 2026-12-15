@@ -1,0 +1,20 @@
+﻿import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader','--enable-unsafe-swiftshader'] });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const p = await ctx.newPage();
+const errs = [];
+p.on('pageerror', e => errs.push(String(e).slice(0, 140)));
+await p.goto('http://127.0.0.1:5173/?seed=2247', { waitUntil: 'domcontentloaded', timeout: 60000 });
+await p.waitForFunction(() => window.__STRIKER__?.ready, null, { timeout: 60000 });
+await p.waitForTimeout(1200);
+await p.evaluate(() => {
+  document.body.classList.add('touch');
+  const S = window.__STRIKER__;
+  S.menu.close(); S.setPhase('play');
+  for (let i = 0; i < 90; i++) S.simulate(0.016);
+});
+await p.waitForTimeout(500);
+await p.screenshot({ path: 'shots/beauty/05-mobile-touch.png', timeout: 120000 });
+const info = await p.evaluate(() => ({ touch: document.body.classList.contains('touch'), pads: [...document.querySelectorAll('#touch *')].length }));
+console.log(JSON.stringify({ info, errs }));
+await b.close();
