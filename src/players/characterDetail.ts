@@ -92,6 +92,26 @@ export function contrastOn(hex: number): number {
 }
 
 /**
+ * Keeper kit colour. The old keeper yellow (HEX.gkYellow = 0xffc22e) sat almost
+ * on top of the gold used for the YOU ring, the ball ring and the pass targets,
+ * so the keeper read as "gold = special" and his own ring disappeared into the
+ * shirt. Keepers now wear an acid-lime kit — a keeper-only colour that holds a
+ * clear hue gap from gold (~42°), team blue and team red, and still pops on snow.
+ *
+ * The shift lives at rig level (here for the detail kit materials, and in
+ * ualRig.ts for the skinned base-body slots): main.ts keeps passing
+ * HEX.gkYellow as the "this is the keeper" flag and no other module needs to
+ * know about the palette change.
+ */
+export const GK_KIT_HEX = 0xb4f22a;
+
+/** Map the old amber keeper yellow onto the lime keeper kit; other colours pass through. */
+export function gkKitTint(hex: number): number {
+  const r = (hex >> 16) & 0xff, g = (hex >> 8) & 0xff, b = hex & 0xff;
+  return r > 200 && g > 150 && g < 230 && b < 110 ? GK_KIT_HEX : hex;
+}
+
+/**
  * Skin band multipliers (shadow -> key, all <= 1 so buildRamp reads them as
  * multipliers). Kept light and warm so faces stay readable when the dusk sun
  * is behind the player; ualRig uses the same ramp for the body's K_Skin slots
@@ -580,7 +600,7 @@ interface HairStyleCfg {
 const HAIR_CFG: HairStyleCfg[] = [
   { base: 0.010, top: 0.011, topY: 1.828, sideburn: true, sideburnY: [1.640, 1.682] },     // 0 short crop
   { base: 0.011, top: 0.015, topY: 1.836, sideburn: true, sideburnY: [1.638, 1.684] },     // 1 side part
-  { base: 0.013, top: 0.024, topY: 1.848, sideburn: false, sideburnY: [1.64, 1.66] },      // 2 curls
+  { base: 0.013, top: 0.026, topY: 1.850, sideburn: false, sideburnY: [1.64, 1.66] },      // 2 curls
   { base: 0.006, top: 0.006, topY: 1.818, sideburn: true, sideburnY: [1.646, 1.680] },     // 3 buzz
   { base: 0.011, top: 0.015, topY: 1.832, sideburn: true, sideburnY: [1.638, 1.682] },     // 4 headband
   { base: 0.011, top: 0.018, topY: 1.842, sideburn: true, sideburnY: [1.626, 1.684] },     // 5 longer top
@@ -695,31 +715,32 @@ function addHair(b: PlanBuilder, style: number): void {
       break;
     }
     case 2: {
-      // curly / afro: clustered spheres around the crown, back and sides; the
-      // face cone is kept clear so the fringe rises above the hairline only
-      const add = (x: number, y: number, z: number, r: number): void => {
-        if (z > 0.055 && y < 1.742) return;
-        clump(b, x, y, z, r, r * 0.94, r);
-      };
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.35;
-        add(Math.sin(a) * 0.050, 1.862 + (i % 2 ? -0.008 : 0.006), -0.008 + Math.cos(a) * 0.055, 0.050);
-      }
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2 + 0.15;
-        add(Math.sin(a) * 0.094, 1.814 + (i % 2 ? 0.008 : -0.004), -0.006 + Math.cos(a) * 0.100, 0.050);
-      }
-      for (let i = 0; i < 11; i++) {
-        const a = (i / 11) * Math.PI * 2 + 0.28;
-        add(Math.sin(a) * 0.116, 1.752 + (i % 3 === 0 ? 0.010 : 0), -0.006 + Math.cos(a) * 0.118, 0.048);
-      }
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2 + 0.42;
-        const sa = Math.sin(a), ca = Math.cos(a);
-        if (ca > 0.35) continue;
-        add(sa * 0.112, 1.692, -0.006 + ca * 0.112, 0.044);
-      }
-      for (const x of [-0.070, -0.024, 0.024, 0.070]) add(x, 1.630, -0.118, 0.038);
+      // Curly / afro: layered BLOBS over the cap shell — ten big, heavy-
+      // overlapping curls (each mostly sunk into the mass so only a rounded
+      // cap shows) plus three fringe/tuft locks. Dropped the old 40-sphere
+      // four-ring cluster that read as grapes, and trimmed the envelope
+      // (top ~1.89, half-width ~0.14 vs 1.91 / 0.165) so the head stops
+      // crowding the shoulders. Deliberately no ring symmetry: the lobes sit
+      // at uneven heights/sizes, so the outline is a natural irregular cloud.
+      // [x, y, z, rx, ry, rz, rotX, rotY, rotZ]
+      const curls: [number, number, number, number, number, number, number, number, number][] = [
+        // main mass: left / right / upper-left / upper-right puffs
+        [-0.070, 1.790,  0.004, 0.070, 0.072, 0.084,  0.04, -0.30, -0.12],
+        [ 0.070, 1.786, -0.010, 0.068, 0.070, 0.082,  0.06,  0.32,  0.14],
+        [-0.042, 1.836,  0.010, 0.064, 0.052, 0.070, -0.10, -0.28, -0.22],
+        [ 0.046, 1.832, -0.030, 0.062, 0.052, 0.072,  0.14,  0.32,  0.20],
+        // back of the head + nape, so the hairline stays covered behind the ears
+        [ 0.000, 1.808, -0.088, 0.076, 0.068, 0.062,  0.20,  0.00,  0.00],
+        [ 0.004, 1.724, -0.086, 0.066, 0.056, 0.058,  0.10,  0.00,  0.00],
+        // fringe: two asymmetric swept locks above the brow (clear of the eyes)
+        [-0.048, 1.756, 0.100, 0.060, 0.036, 0.050, -0.14, -0.22, -0.32],
+        [ 0.038, 1.762, 0.098, 0.058, 0.036, 0.048, -0.16,  0.18,  0.24],
+        // crown cap + three tufts that break the outline (uneven on purpose)
+        [ 0.004, 1.852, -0.036, 0.056, 0.044, 0.060,  0.24,  0.10,  0.06],
+        [-0.092, 1.838, -0.050, 0.042, 0.040, 0.046,  0.16, -0.44, -0.42],
+        [ 0.090, 1.820,  0.030, 0.040, 0.042, 0.046,  0.02,  0.42,  0.34],
+      ];
+      for (const [x, y, z, rx, ry, rz, a, c, d] of curls) clump(b, x, y, z, rx, ry, rz, a, c, d);
       break;
     }
     case 3: {
@@ -1109,7 +1130,9 @@ export function buildCharacterDetail(ctx: CharacterDetailContext): CharacterDeta
   };
 
   // ---- materials ----------------------------------------------------------
-  const kitHex = new Color(opts.kit).getHex();
+  // Keepers wear the lime keeper kit (see gkKitTint); outfielders keep the exact
+  // kit colour the editor/save handed in.
+  const kitHex = new Color(gk ? gkKitTint(opts.kit) : opts.kit).getHex();
   const shortsHex = new Color(opts.shorts).getHex();
   const socksHex = new Color(opts.socks).getHex();
   const skinHex = new Color(opts.skin).getHex();
@@ -1151,7 +1174,10 @@ export function buildCharacterDetail(ctx: CharacterDetailContext): CharacterDeta
   // reads when the dusk sun is behind the player (the kit showcase angle).
   // NOTE: buildRamp treats every entry <= 1 as a multiplier and anything > 1
   // as an explicit hex colour, so multiplier ramps MUST stay in 0..1.
-  make('hair', hairHex, { rim: 0.34, spec: 0.06, specPower: 26, ramp: [0.46, 0.70, 0.88, 0.97] });
+  // Hair is matte: a strong rim glow traced a bright outline around every
+  // overlapping curl lobe (and read as glossy "grapes" on the afro), so keep
+  // the rim and spec low and let the value ramp carry the cel shape.
+  make('hair', hairHex, { rim: 0.12, spec: 0.02, specPower: 26, ramp: [0.46, 0.70, 0.88, 0.97] });
   make('skin', skinHex, { rim: 0.40, spec: 0.12, specPower: 26, ramp: SKIN_RAMP });
   make('skinShade', shadeHex, { rim: 0.25, spec: 0.08, ramp: SKIN_RAMP });
   make('ink', HEX.ink, { unlit: true, double: true });
@@ -1190,11 +1216,12 @@ export function buildCharacterDetail(ctx: CharacterDetailContext): CharacterDeta
 
   // ---- setKitColor hook ---------------------------------------------------
   const setKitColor = (kit: number, shorts: number, socks: number): void => {
-    const tKit = contrastOn(kit), tShorts = contrastOn(shorts), tSocks = contrastOn(socks);
+    const kitOut = gk ? gkKitTint(kit) : kit;
+    const tKit = contrastOn(kitOut), tShorts = contrastOn(shorts), tSocks = contrastOn(socks);
     for (const entry of kitMatList) {
       let hex: number;
       switch (entry.kind) {
-        case 'kit': hex = kit; break;
+        case 'kit': hex = kitOut; break;
         case 'trim': case 'numeral': hex = tKit; break;
         case 'trimShorts': hex = tShorts; break;
         case 'trimSocks': hex = tSocks; break;

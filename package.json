@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "INK STRIKER — cel-shaded arcade soccer on a snowy dusk pitch. Zero external assets, everything generated in code.",
+  "description": "INK STRIKER — cel-shaded arcade soccer on a snowy dusk pitch. Bundled CC0 mannequin rig and display fonts; everything else generated in code.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

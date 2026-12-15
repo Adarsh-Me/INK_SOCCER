@@ -51,7 +51,7 @@ import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from '../core/config';
 import { clamp, clamp01, damp, smooth01 } from '../core/mathx';
 import { createCelMaterial, setCelColor } from '../render/celMaterial';
-import { buildCharacterDetail, SKIN_RAMP } from './characterDetail';
+import { buildCharacterDetail, gkKitTint, SKIN_RAMP } from './characterDetail';
 import type { CharacterTemplate, PlayerMeshOpts, PlayerRig, PoseParams } from './rigTypes';
 
 // ---------------------------------------------------------------------------
@@ -427,7 +427,10 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
   // Anything unrecognised (e.g. the old bare mannequin's M_Main/M_Joints) falls
   // back to the per-player skin tone, which is exactly the old behaviour.
   const shadeHex = new Color(opts.skin).multiplyScalar(0.86).getHex();
-  const kitHex = new Color(opts.kit).getHex();
+  // Keepers wear the lime keeper kit instead of the old amber yellow that sat
+  // next to the gold YOU/ball/target cues (see gkKitTint in characterDetail).
+  const isGk = opts.gk === true;
+  const kitHex = new Color(isGk ? gkKitTint(opts.kit) : opts.kit).getHex();
   const shortsHex = new Color(opts.shorts).getHex();
   const socksHex = new Color(opts.socks).getHex();
   const hairHex = new Color(opts.hair).getHex();
@@ -858,20 +861,27 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
     const armW = Math.min(1, dw + wJumpRaw * kOver);
 
     if (dw > 0.001 || S.holdW > 0.001) {
-      // -- standing idle: head up, slow sway, soft arms ---------------------
+      // -- standing idle: confident, relaxed athletic stand -----------------
       // Runs underneath everything else (standW drops to 0 as soon as the body
       // runs, kicks, slides, dives, celebrates or holds the ball).
+      // The old symmetric ±0.09 arm spread matched the Idle clip's abducted
+      // arms and gave the kit showcase its stiff A-pose. Now the arms hang
+      // closer to the ribs, the character-left elbow bends a little more (hand
+      // resting near the hip) while the right arm stays loose, and the hips are
+      // quarter-turned a few degrees so the stance reads staggered/weighted
+      // instead of square-on — the chest counter-rotates so he still faces you.
       const wStand = S.standW * dw;
       if (wStand > 0.001) {
         const br = Math.sin(p.idleT * 1.35);
         const sw = Math.sin(p.idleT * 0.62);
         const gl = Math.sin(p.idleT * 0.44 + 0.7);
         delta(head, -0.42 + 0.018 * br, gl * 0.11, sw * 0.035, wStand);
-        delta(armL, -0.05 + 0.025 * br, 0, 0.09 + 0.02 * sw, wStand);
-        delta(armR, -0.05 + 0.025 * br, 0, -0.09 - 0.02 * sw, wStand);
-        delta(foreL, -0.20, 0, 0, wStand);
-        delta(foreR, -0.20, 0, 0, wStand);
-        delta(spine, 0.012 * br, 0.022 * sw, 0.014 * sw, wStand);
+        delta(armL, -0.16 + 0.025 * br, 0.04, 0.015 + 0.012 * sw, wStand);
+        delta(armR, 0.02 + 0.022 * br, -0.03, -0.020 - 0.010 * sw, wStand);
+        delta(foreL, -0.46, 0, -0.10, wStand);
+        delta(foreR, -0.14, 0, 0.05, wStand);
+        delta(hips, 0, 0.055, 0.012, wStand);
+        delta(spine, 0.004 + 0.012 * br, -0.035 + 0.020 * sw, -0.012 + 0.010 * sw, wStand);
       }
       // -- GK cradling the ball -------------------------------------------
       // The hands have to meet ON the ball: the Idle clip leaves them a metre
@@ -1061,7 +1071,7 @@ export function createUalRig(opts: PlayerMeshOpts, tpl: CharacterTemplate): Play
         else cel.color?.setHex(hex);
       }
     };
-    apply('K_Jersey', kit);
+    apply('K_Jersey', isGk ? gkKitTint(kit) : kit);
     apply('K_Shorts', shorts);
     apply('K_Socks', socks);
     detail.setKitColor(kit, shorts, socks);

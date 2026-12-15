@@ -921,6 +921,10 @@ function renderFrame(dt:number, alpha:number, t:number){
 
   const winner: TeamId | -1 = phase==='finished'? (match.score[0]>match.score[1]?0:(match.score[1]>match.score[0]?1:-1)) : -1;
   markers.length = 0;
+  // HUD scale: the canvas HUD computes the same clamp from its CSS height, and
+  // draws the score bug's bottom edge at 108·s. Name-tag layout lives here, so
+  // it has to know the same factor (was raw px, which under-spaced at 1080p+).
+  const hudS = clamp(window.innerHeight / 810, 0.62, 1.6);
   // Pass options: only the carrier sees their own team-mates, and the one gold
   // ring is exactly the player a right-click would hit right now.
   const carrierIsHuman = ball.ownerId === HUMAN.id;
@@ -967,8 +971,10 @@ function renderFrame(dt:number, alpha:number, t:number){
     const rg = rings[i];
     rg.position.set(_rp.x, 0.03, _rp.z);
     (rg.material as THREE.MeshBasicMaterial).color.setHex(p.shieldT>0 ? 0xffd23c : (i===HUMAN.id ? 0xffd23c : ringMats[i]));
-    (rg.material as THREE.MeshBasicMaterial).opacity = p.hasBall? 1: 0.55;
-    const sc = (p.hasBall? 1.3: 1.0) * clamp(camera.position.distanceTo(_rp)/16, 1, 2.3); rg.scale.setScalar(sc);
+    (rg.material as THREE.MeshBasicMaterial).opacity = p.hasBall? 1: 0.5;
+    // Cap the distance swell at 1.7: at 2.3 the far rings read as big hoops
+    // competing with the pass-target rings (review 2, "ground markers double up").
+    const sc = (p.hasBall? 1.3: 1.0) * clamp(camera.position.distanceTo(_rp)/16, 1, 1.7); rg.scale.setScalar(sc);
     // Ground rings read as gameplay state, not as celebration: during the goal
     // and full-time screens the confetti/star owns the frame, so the stacked
     // gold hoops around the scorer would just clutter it.
@@ -984,11 +990,13 @@ function renderFrame(dt:number, alpha:number, t:number){
       const isTarget = i === passTargetId;
       const pulse = 0.5 + 0.5*Math.sin(t*7 + i*1.3);
       hi.position.set(_rp.x, 0.055, _rp.z);
-      hi.scale.setScalar((isTarget ? 1.42 : 1.12) * (1 + 0.07*pulse));
+      // Only the one a right-click would actually hit gets the loud gold ring;
+      // the other options stay as quiet green hints instead of eight hoops.
+      hi.scale.setScalar((isTarget ? 1.42 : 0.92) * (1 + 0.07*pulse));
       const hm = hi.material as THREE.MeshBasicMaterial;
       // solid green reads on snow; the pass target turns gold and swells
       hm.color.setHex(isTarget ? 0xffb200 : 0x2ecc40);
-      hm.opacity = (isTarget ? 0.95 : 0.85) * (0.72 + 0.28*pulse);
+      hm.opacity = (isTarget ? 0.95 : 0.5) * (0.72 + 0.28*pulse);
     }
     // name marker: NEVER during the goal/finished cinematics (they buried the
     // far goal), and only on players close enough for the tag to be useful —
@@ -996,12 +1004,21 @@ function renderFrame(dt:number, alpha:number, t:number){
     if(phase==='play' || phase==='countdown'){
       const isYou = i===HUMAN.id;
       const camDist = Math.hypot(_rp.x - camera.position.x, _rp.z - camera.position.z);
-      if(isYou || camDist < 30){
+      // Chase gates on camera distance; the wide broadcast/topdown cameras sit
+      // far from everyone, so they gate on distance to the ball instead (the
+      // 30 m camera gate left broadcast with almost no labels at all).
+      const wideCam = (presetOverride ?? rig2.mode) !== 'chase';
+      const nearEnough = wideCam
+        ? Math.hypot(_rp.x - ball.pos.x, _rp.z - ball.pos.z) < 52
+        : camDist < 30;
+      if(isYou || nearEnough){
         const s = projectToScreen(_rp, 1.88);
-        if(s && s.y > 118 && Math.hypot(s.x-window.innerWidth/2, s.y-window.innerHeight/2) < window.innerWidth*0.75){
+        // The HUD draws its score bug at 108·hudS and its own marker scale
+        // follows the same factor; match it so tags never land under the bug.
+        if(s && s.y > 108 * hudS + 12 && Math.hypot(s.x-window.innerWidth/2, s.y-window.innerHeight/2) < window.innerWidth*0.75){
           // The player you control is always "YOU", whichever shirt that is.
           const label = isYou ? 'YOU' : p.name;
-          const halfW = Math.max(28, label.length * 4.5 + 15);
+          const halfW = Math.max(28, label.length * 4.5 + 15) * hudS;
           markers.push({
             x: clamp(s.x, halfW + 6, window.innerWidth - halfW - 6),
             y: s.y,
@@ -1019,6 +1036,10 @@ function renderFrame(dt:number, alpha:number, t:number){
   // ball
   _bp.lerpVectors(ball.prevPos, ball.pos, alpha);
   ballVisual.update(dt, _bp, ball.vel, CONFIG.ball.radius);
+  // The gold ground ring is a "loose ball" cue: while someone owns it, the
+  // carrier already has a gold ring and two stacked gold hoops read as a
+  // medallion (review 2). Keep it for free balls only.
+  ballRing.visible = ball.ownerId < 0;
   // dotted trajectory: simulate the charged shot arc, dash per sample
   {
     const p0 = players[HUMAN.id];
@@ -1146,7 +1167,7 @@ function renderFrame(dt:number, alpha:number, t:number){
     }
   }
   for(let mi=markers.length-1; mi>=0; mi--){
-    if(markers[mi].y < 124) markers.splice(mi, 1);
+    if(markers[mi].y < 108 * hudS + 12) markers.splice(mi, 1);
   }
   hud.render(hs, match.stats, markers, dt, t);
   renderer.render(scene, camera);

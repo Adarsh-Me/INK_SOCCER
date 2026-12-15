@@ -473,6 +473,24 @@ export class Hud {
   }
 
   /**
+   * Compact-touch layout: a touch device in a narrow portrait viewport
+   * (< 640 CSS px wide, tall rather than wide). The HUD then switches to the
+   * phone arrangement — 104×72 corner radar under the CAM/PAUSE row, a slim
+   * stamina strip tucked under the score bug instead of the bottom pod, and
+   * no speed plate, because the joystick owns the bottom-left corner.
+   *
+   * `st.touch` mirrors `document.body.classList.contains('touch')` from
+   * main.ts; the class fallback keeps the decision honest for harnesses that
+   * only toggle the class. The portrait condition mirrors the compact-touch
+   * media query in index.html, so canvas geometry and the DOM pads agree.
+   */
+  private touchCompactAt(st: HudState): boolean {
+    if (this.w >= 640 || this.h < this.w) return false;
+    if (st.touch) return true;
+    return typeof document !== 'undefined' && document.body.classList.contains('touch');
+  }
+
+  /**
    * The DOM first-run onboarding strip (#onboard in index.html, shown once by
    * main.ts) also lives directly under the score bug. To avoid stacking two
    * tutorial prompts in the same band, the in-canvas controls ribbon yields
@@ -923,6 +941,10 @@ export class Hud {
 
   private drawBottomLeft(st: HudState, s: number): void {
     if (st.phase === 'menu' || st.phase === 'countdown') return;
+    // Compact touch: the joystick + DRIBBLE own the bottom-left corner and
+    // the slim stamina strip is the only bottom instrument left — no speed
+    // plate (it also sat under the stick at full tilt).
+    if (this.touchCompactAt(st)) return;
     const g = this.g;
     const x = 14 * s;
     const pw = 170 * s;
@@ -974,6 +996,10 @@ export class Hud {
 
   private drawStaminaCharge(st: HudState, s: number, t: number): void {
     void t;
+    if (this.touchCompactAt(st)) {
+      this.drawTouchStamina(st, s);
+      return;
+    }
     const g = this.g;
     const cx = this.w / 2;
     const frac = staminaFrac(st.player.stamina);
@@ -1077,6 +1103,120 @@ export class Hud {
       g.stroke();
       g.strokeStyle = cfrac >= 0.995 ? '#ffffff' : GOLD;
       g.lineWidth = 1.8 * s;
+      g.stroke();
+      g.restore();
+    }
+  }
+
+  /**
+   * Compact-touch stamina meter: a slim four-segment strip (≈180 px) centred
+   * between the CAM and PAUSE pads, just under the score bug. The old bottom
+   * pod was completely hidden by the stick and action pads; this strip is in
+   * the only top band the pads leave free. When KICK is held, the charge bar
+   * slots in immediately below it so the power read survives on phones too.
+   * Geometry mirrors the compact-touch CSS in index.html (CAM/PAUSE at
+   * top:132px, 46 px tall) and the 104×72 mini radar in `drawMiniRadar`.
+   */
+  private drawTouchStamina(st: HudState, s: number): void {
+    const g = this.g;
+    const cx = this.w / 2;
+    const frac = staminaFrac(st.player.stamina);
+    const low = frac <= 0.22;
+    const sw = Math.min(176 * s, this.w - 160);
+    const sh = 20 * s;
+    const sx = cx - sw / 2;
+    const sy = 118 * s; // 10*s below the score bug's 108*s bottom edge
+    this.plate(sx, sy, sw, sh, s, PANEL, low ? 'rgba(255,122,110,0.92)' : RIM);
+
+    const lf = 8 * s;
+    const ltrack = 1.4 * s;
+    this.text('STAMINA', sx + 11 * s, sy + sh * 0.68, {
+      size: lf, weight: 800, fill: low ? '#ff9a8a' : GOLD, tracking: ltrack,
+    });
+    const lw = this.measure('STAMINA', lf, 800, 'body', ltrack);
+
+    const gap = 3.5 * s;
+    const segSkew = 3.5 * s;
+    const segH = 10.5 * s;
+    const rightPad = 10 * s;
+    const left = sx + 11 * s + lw + 7 * s;
+    const segW = Math.max(6 * s, (sx + sw - rightPad - segSkew - left - gap * 3) / 4);
+    const x0 = sx + sw - rightPad - segSkew - (segW * 4 + gap * 3);
+    const y0 = sy + (sh - segH) / 2;
+    const fillCol = low ? '#ff6b5e' : GREEN;
+    const fillHi = low ? 'rgba(255,214,206,0.42)' : 'rgba(255,255,255,0.32)';
+    for (let i = 0; i < 4; i++) {
+      const x = x0 + i * (segW + gap);
+      const fillFrac = clamp01(frac * 4 - i);
+      this.slantPath(x, y0, segW, segH, segSkew);
+      g.save();
+      g.fillStyle = '#0a1018';
+      g.fill();
+      if (fillFrac > 0.001) {
+        g.clip();
+        g.fillStyle = fillCol;
+        g.fillRect(x - 2 * s, y0 - 2 * s, (segW + segSkew + 4 * s) * fillFrac, segH + 4 * s);
+        g.fillStyle = fillHi;
+        g.fillRect(x - 2 * s, y0 - 2 * s, (segW + segSkew + 4 * s) * fillFrac, segH * 0.42);
+      }
+      g.restore();
+      this.slantPath(x, y0, segW, segH, segSkew);
+      g.save();
+      g.lineJoin = 'miter';
+      g.strokeStyle = INK;
+      g.lineWidth = 2.4 * s;
+      g.stroke();
+      g.strokeStyle = low ? 'rgba(255,170,160,0.9)' : 'rgba(207,233,255,0.78)';
+      g.lineWidth = 0.9 * s;
+      g.stroke();
+      g.restore();
+    }
+
+    // Charge bar while KICK is held: label + % on a hairline row, then bar.
+    if (st.player.charging) {
+      const cfrac = clamp01(st.player.charge);
+      const cw = sw;
+      const ch = 10 * s;
+      const csk = 3.5 * s;
+      const cx0 = sx;
+      const cy0 = sy + sh + 16 * s;
+      this.text('CHARGE', cx0 + 2 * s, cy0 - 4 * s, {
+        size: 8 * s, weight: 800, fill: GOLD, tracking: 2 * s, inkWidth: 2.8 * s,
+      });
+      this.text(Math.round(cfrac * 100) + '%', cx0 + cw + csk - 2 * s, cy0 - 4 * s, {
+        size: 8.5 * s, weight: 800, fill: GOLD_HI, align: 'right', inkWidth: 2.8 * s, tracking: 0.6 * s,
+      });
+      this.slantPath(cx0, cy0, cw, ch, csk);
+      g.save();
+      g.fillStyle = 'rgba(7,10,15,0.9)';
+      g.fill();
+      if (cfrac > 0.001) {
+        g.clip();
+        // Cache the gradient by layout, like the full charge bar above.
+        const gradKey = 'touch|' + cx0 + '|' + cw;
+        if (!this.chargeGrad || this.chargeGradKey !== gradKey) {
+          const grad = g.createLinearGradient(cx0, 0, cx0 + cw, 0);
+          grad.addColorStop(0, '#8ecbff');
+          grad.addColorStop(0.42, '#ffd23f');
+          grad.addColorStop(0.8, '#ff8a3c');
+          grad.addColorStop(1, '#ff4757');
+          this.chargeGrad = grad;
+          this.chargeGradKey = gradKey;
+        }
+        g.fillStyle = this.chargeGrad;
+        g.fillRect(cx0 - 2 * s, cy0 - 2 * s, (cw + csk + 4 * s) * cfrac, ch + 4 * s);
+        g.fillStyle = 'rgba(255,255,255,0.28)';
+        g.fillRect(cx0 - 2 * s, cy0 - 2 * s, (cw + csk + 4 * s) * cfrac, ch * 0.38);
+      }
+      g.restore();
+      this.slantPath(cx0, cy0, cw, ch, csk);
+      g.save();
+      g.lineJoin = 'miter';
+      g.strokeStyle = INK;
+      g.lineWidth = 3.6 * s;
+      g.stroke();
+      g.strokeStyle = cfrac >= 0.995 ? '#ffffff' : GOLD;
+      g.lineWidth = 1.6 * s;
       g.stroke();
       g.restore();
     }
@@ -1186,6 +1326,11 @@ export class Hud {
     // Compact/narrow layout: the column is not painted (see render), so it has
     // no hit rectangles either — debugAbilityRects() stays exact everywhere.
     if (this.compactAt(size)) return 0;
+    // Touch mode hides the column too (the on-screen pads own the actions,
+    // see render). Report no rects there either, so hitAbility() can never
+    // fire an invisible chip under the pads and debugAbilityRects() stays
+    // exactly what was painted. Harness pages without body.touch are untouched.
+    if (typeof document !== 'undefined' && document.body.classList.contains('touch')) return 0;
     const keeper = HUMAN.role === 'keeper';
     const specs = keeper ? KEEPER_ABILITIES : STRIKER_ABILITIES;
     const n = specs.length;
@@ -1410,6 +1555,12 @@ export class Hud {
   }
 
   private drawMinimap(st: HudState, s: number, t: number, dt: number): void {
+    // Compact touch: a 104×72 corner widget instead of the full radar (the
+    // full one covered the far goal and the PAUSE pad at 390 px).
+    if (this.touchCompactAt(st)) {
+      this.drawMiniRadar(st, t);
+      return;
+    }
     const g = this.g;
     const L = this.topRightLayout(s);
     const x = L.x, y = L.y, pw = L.w, ph = L.h;
@@ -1656,6 +1807,154 @@ export class Hud {
     g.arc(bx - 0.9 * s, by - 0.9 * s, 0.9 * s, 0, Math.PI * 2);
     g.fillStyle = 'rgba(255,255,255,0.9)';
     g.fill();
+    g.restore();
+  }
+
+  /**
+   * Compact-touch radar, 104×72 CSS px: the full radar's read (pitch, goal
+   * mouths, penalty areas, players, YOU, ball) repacked into a corner widget
+   * under the PAUSE pad — clear of the pads (top:132px + 46px in the
+   * compact-touch CSS), the score bug and the far goal. Kept in CSS pixels so
+   * the tiny labels and dots stay legible; the full radar is untouched on
+   * desktop and larger touch layouts.
+   */
+  private drawMiniRadar(st: HudState, t: number): void {
+    const g = this.g;
+    const pw = 104;
+    const ph = 72;
+    const x = this.w - 16 - pw;
+    const y = 188; // 10px below the 46px CAM/PAUSE row at top:132px
+    this.plate(x, y, pw, ph, 0.62, PANEL, RIM);
+
+    this.text('RADAR', x + 11, y + 12, {
+      size: 8, weight: 800, fill: GOLD, tracking: 1.3,
+    });
+    g.save();
+    g.fillStyle = 'rgba(160,205,255,0.22)';
+    g.fillRect(x + 10, y + 16, pw - 20, 1);
+    g.restore();
+
+    const pitchX = x + 9;
+    const pitchY = y + 19;
+    const pitchW = pw - 18;
+    const pitchH = ph - 27;
+    const halfL = CONFIG.pitch.length / 2;
+    const halfW = CONFIG.pitch.width / 2;
+    const sxScale = pitchW / (halfL * 2);
+    const syScale = pitchH / (halfW * 2);
+    const mapX = (wx: number): number => pitchX + ((clamp(wx, -halfL, halfL) + halfL) / (halfL * 2)) * pitchW;
+    const mapY = (wz: number): number => pitchY + ((clamp(wz, -halfW, halfW) + halfW) / (halfW * 2)) * pitchH;
+
+    // Pitch surface + markings, clipped to the pitch.
+    g.save();
+    g.beginPath();
+    g.rect(pitchX, pitchY, pitchW, pitchH);
+    g.clip();
+    g.fillStyle = '#0c1720';
+    g.fillRect(pitchX, pitchY, pitchW, pitchH);
+    g.fillStyle = 'rgba(142,203,255,0.055)';
+    for (let i = 0; i < 7; i += 2) g.fillRect(pitchX + (i / 7) * pitchW, pitchY, pitchW / 7, pitchH);
+    g.strokeStyle = 'rgba(191,228,255,0.58)';
+    g.lineWidth = 1;
+    g.strokeRect(pitchX, pitchY, pitchW, pitchH);
+    g.beginPath();
+    g.moveTo(pitchX + pitchW / 2, pitchY);
+    g.lineTo(pitchX + pitchW / 2, pitchY + pitchH);
+    g.stroke();
+    g.beginPath();
+    g.ellipse(pitchX + pitchW / 2, pitchY + pitchH / 2, 9 * sxScale, 9 * syScale, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = 'rgba(191,228,255,0.6)';
+    g.beginPath();
+    g.arc(pitchX + pitchW / 2, pitchY + pitchH / 2, 1.2, 0, Math.PI * 2);
+    g.fill();
+    // Penalty areas only — six-yard boxes would turn to mush at 104 px.
+    g.strokeStyle = 'rgba(191,228,255,0.38)';
+    g.lineWidth = 0.9;
+    const pbDepth = 16 * sxScale;
+    const pbHalf = 20 * syScale;
+    g.strokeRect(pitchX, pitchY + pitchH / 2 - pbHalf, pbDepth, pbHalf * 2);
+    g.strokeRect(pitchX + pitchW - pbDepth, pitchY + pitchH / 2 - pbHalf, pbDepth, pbHalf * 2);
+    // Goal mouths (gold), same cue as the full radar.
+    g.strokeStyle = GOLD;
+    g.lineWidth = 2;
+    g.lineCap = 'round';
+    const gz = (CONFIG.pitch.goalWidth / 2) * syScale;
+    g.beginPath();
+    g.moveTo(pitchX, pitchY + pitchH / 2 - gz);
+    g.lineTo(pitchX, pitchY + pitchH / 2 + gz);
+    g.moveTo(pitchX + pitchW, pitchY + pitchH / 2 - gz);
+    g.lineTo(pitchX + pitchW, pitchY + pitchH / 2 + gz);
+    g.stroke();
+    g.restore();
+
+    // Players, then YOU, then the ball (same paint order as the full radar).
+    let youX = 0, youZ = 0, hasYou = false, youHasBall = false;
+    for (let i = 0; i < st.players.length; i++) {
+      const pl = st.players[i]!;
+      if (pl.isYou) { youX = pl.x; youZ = pl.z; hasYou = true; youHasBall = pl.hasBall; continue; }
+      const dx = mapX(pl.x);
+      const dy = mapY(pl.z);
+      g.save();
+      if (pl.hasBall) {
+        g.beginPath();
+        g.arc(dx, dy, 5, 0, Math.PI * 2);
+        g.strokeStyle = 'rgba(255,194,30,0.8)';
+        g.lineWidth = 1.3;
+        g.stroke();
+      }
+      g.beginPath();
+      g.arc(dx, dy, 2.6, 0, Math.PI * 2);
+      g.fillStyle = pl.team === 0 ? BLUE : RED;
+      g.fill();
+      g.strokeStyle = INK;
+      g.lineWidth = 1.1;
+      g.stroke();
+      g.restore();
+    }
+    if (hasYou) {
+      const dx = mapX(youX);
+      const dy = mapY(youZ);
+      g.save();
+      if (youHasBall) {
+        g.beginPath();
+        g.arc(dx, dy, 6.2, 0, Math.PI * 2);
+        g.strokeStyle = 'rgba(255,194,30,0.7)';
+        g.lineWidth = 1.3;
+        g.stroke();
+      }
+      g.beginPath();
+      g.arc(dx, dy, 4.6, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(7,9,13,0.72)';
+      g.lineWidth = 2.8;
+      g.stroke();
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 1.5;
+      g.stroke();
+      g.beginPath();
+      g.arc(dx, dy, 2.7, 0, Math.PI * 2);
+      g.fillStyle = '#ffffff';
+      g.fill();
+      g.strokeStyle = BLUE;
+      g.lineWidth = 1.6;
+      g.stroke();
+      g.restore();
+    }
+    const bx = mapX(st.ball.x);
+    const by = mapY(st.ball.z);
+    const pulse = 0.5 + 0.5 * Math.sin(t * 7);
+    g.save();
+    g.fillStyle = 'rgba(255,194,30,0.20)';
+    g.beginPath();
+    g.arc(bx, by, 5.5 + 1.6 * pulse, 0, Math.PI * 2);
+    g.fill();
+    g.beginPath();
+    g.arc(bx, by, 2.3, 0, Math.PI * 2);
+    g.fillStyle = GOLD;
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 1.1;
+    g.stroke();
     g.restore();
   }
 

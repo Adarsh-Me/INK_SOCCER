@@ -139,15 +139,16 @@ const KEEPER_BALL_Y = 0.12;
 const KEEPER_NET_CLEAR = 2.6;       // camera x >= -(HALF_L + 2.6): 0.4 m inside the back net
 
 // ---- broadcast --------------------------------------------------------------
-const BC_FOV_WIDE = 37;
+const BC_FOV_WIDE = 35.5;
 const BC_FOV_TIGHT = 34;
-const BC_Z_WIDE = 23;           // camera offset on the +Z side of the ball (m)
+const BC_Z_WIDE = 20.5;         // camera offset on the +Z side of the ball (m)
 const BC_Z_TIGHT = 16.5;
-const BC_H_WIDE = 12;           // camera height (m)
+const BC_H_WIDE = 11;           // camera height (m)
 const BC_H_TIGHT = 9.5;
-// Raised from 1.35 so the stadium (roof, crowd, scoreboard) fills the top of
-// the broadcast frame instead of a thin strip of empty snow.
-const BC_LOOK_Y = 3.0;
+// Raised from 1.35 so the top ray clears the horizon: the broadcast frame now
+// shows sky, roof and crowd above the play instead of a wall of fans over an
+// empty snowfield (review 2, top issue).
+const BC_LOOK_Y = 5.8;
 const BC_PAN_K = 6.5;           // 1/s pan anchor follow
 const BC_POS_K = 6.5;           // 1/s camera position follow
 const BC_LOOK_K = 9;            // 1/s look point follow

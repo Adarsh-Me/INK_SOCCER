@@ -2,9 +2,10 @@
 
 A cel-shaded arcade soccer game on a snowy dusk pitch — built in the house style of
 **BMX_Racer (DESCENT)** and **Wave-Racer (INK TIDE)**: hard colour bands, chromatic
-violet shadows, constant-width ink outlines, quantised fog, one committed palette,
-100% procedural assets (no models/textures/fonts/audio files), custom fixed-step
-physics, and a deterministic Playwright capture/probe harness.
+violet shadows, constant-width ink outlines, quantised fog, a committed snow-dusk
+world palette with a charcoal/ice/gold HUD and menu, procedural world geometry and
+textures, a bundled UAL2 character rig, bundled fonts and recorded SFX, custom
+fixed-step physics, and a deterministic Playwright capture/probe harness.
 
 The scene and control language come from snowy Roblox soccer footage (red vs blue,
 5:00 clock, Kick/Pass/Flick/Tackle/Lob/Dribble/Sprint); the rendering and feel come
@@ -26,6 +27,8 @@ npm run typecheck
 | Move (camera-yaw-relative) | WASD / arrows | Left stick | Left joystick |
 | Sprint (stamina) | Shift | LB | SPRINT |
 | Dribble (tight touch) | Space (hold) | RB | DRIBBLE |
+| Dodge / dodge shield (1.2 s) | Space (tap) | RB | DODGE chip |
+| Jump (hop; pass becomes a volley in the air) | V | D-pad up | JUMP |
 | Kick — hold to charge, release to shoot | LMB | RT | KICK (hold) |
 | Pass | RMB | A | PASS |
 | Flick (chip) | Q | X | FLICK |
@@ -38,12 +41,14 @@ npm run typecheck
 
 Mouse: click the game to pointer-lock — mouse movement rotates the orbit camera (yaw/pitch plain variables, 0.0022 rad/px, no dt scaling); the fixed `( )` bracket at screen centre is your aim pointer. Esc unlocks (no camera jump).
 
+The bottom-right HUD ability chips mirror these actions and are pointer-operable; clicking **DODGE** fires the same dodge as tapping Space.
+
 ## The match
 
-3v3 — you + two AI teammates (GK Bram, support Nova) vs three AI (GK Kovac,
-chaser Raz, support Orin). Five-minute clock. Goals reset to a countdown kickoff.
-Arena touchlines keep play flowing (no throw-ins). Slide tackles stun opponents
-for ~0.85s; sprinting drains a 4-segment stamina bar.
+4v4 — you + three AI team-mates (keeper, two wingers) vs four AI (keeper, striker,
+two wingers). Five-minute clock. Goals reset to a countdown kickoff. Arena
+touchlines keep play flowing (no throw-ins). Slide tackles stun opponents for
+~0.85s; sprinting drains a 4-segment stamina bar.
 
 ## Physics (custom, fixed 120 Hz + render interpolation)
 
@@ -59,16 +64,38 @@ for ~0.85s; sprinting drains a 4-segment stamina bar.
 
 ## Art pipeline
 
-- `src/render/celMaterial.ts` — band-ramp cel materials (3-4 hard bands, fwidth AA),
-  chromatic violet shadow lean, banded spec/rim, quantised 4-plateau fog, and an
+- `src/render/celMaterial.ts` — four hard ramp bands (fwidth AA), chromatic violet
+  shadow lean, warm/cool two-tone rim, banded spec, quantised 4-plateau fog, and an
   inverted-hull outline child displaced by **constant screen pixels**
-- `src/render/palette.ts` — the single palette (snow dusk: lavender pitch, violet
-  shadows, dawn-pink horizon, deep faceted ridges)
-- `src/render/sky.ts` — six hard sky bands + graphic sun; clouds are flat geometric
-  silhouettes in `src/world/world.ts`
+- `src/render/palette.ts` — the single in-world palette (snow dusk: lavender pitch,
+  violet shadows, dawn-pink horizon, deep faceted ridges); the HUD/menu palette is
+  separate (charcoal, ice blue, gold)
+- `src/render/sky.ts` — six hard sky bands, stepped sun afterglow, hard-dot stars,
+  a low moon and cut-paper cloud billboards merged into one alpha-tested mesh
+  (one draw call)
 - `src/render/textures.ts` — canvas-generated pitch (markings, scuffs, tree shadows),
-  ball, net, blob shadow, glow. No `MeshStandardMaterial`, no tone mapping.
-- Audio is 100% Web Audio synthesis.
+  a truncated-icosahedron ball panel map, net, blob shadow, glow. No
+  `MeshStandardMaterial`, no tone mapping.
+- Audio mixes Web Audio synth voices with seven bundled Mixkit samples (whistles,
+  kick, bounce, tackle, crowd, goal, ambience); a sampled voice falls back to
+  synthesis until its file has decoded.
+
+## Visual systems
+
+The current look (commit `2464a40`) is written up in
+[docs/VISUAL-OVERHAUL.md](docs/VISUAL-OVERHAUL.md). In short: the UAL2 squad with
+procedural faces, hair, kit numbers and keeper gloves; a four-stand snowbound
+stadium with instanced crowd, ad boards, floodlights, scoreboard and snow banks;
+snow-loaded goals and waving corner flags; a dusk sky (sun, moon, stars, cloud
+billboards) and 2,000-flake weather; pooled cel FX and the ink ball ribbon; a
+charcoal/ice/gold HUD and DOM menu; and the chase / keeper / broadcast / kickoff
+camera and ball presentation work.
+
+World colours come from `src/render/palette.ts`; front-end tokens live in
+`src/ui/menu/menu.css` and are mirrored by `src/ui/hud.ts`. Display type is
+**InkPixel** (Pixelify Sans) and body type is **InkDisplay** (Archivo), both
+bundled in `src/assets/fonts/`. `docs/visual-review.md` and `docs/perf-audit.md`
+are pre-fix snapshots, kept for history.
 
 ## Character & animation (Universal Animation Library 2)
 
@@ -76,6 +103,13 @@ Players are the **UAL2 mannequin** (`src/players/assets/ual-mannequin.glb`, CC0,
 Quaternius): one skinned mesh on a 65-bone `Armature` plus 43 library clips at 30 fps.
 `src/players/ualRig.ts` drives it; the boxy procedural rig in `playerMesh.ts` remains
 as the no-asset fallback.
+
+On top of the UAL2 body, `src/players/characterDetail.ts` builds a procedural face,
+six hairstyles (short crop, side part, curls, buzz, headband, longer top), pixel
+chest/back numerals, collar/sleeve/shorts/sock/boot trim, a captain armband and
+goalkeeper sleeves + padded gloves. Detail meshes are parented to bones, share cel
+materials, and LOD out beyond 24 m (returning inside 21 m); the base skinned body
+stays drawn.
 
 The Mixamo run cycle is **retargeted and baked onto this exact skeleton offline** in
 Blender (`harness/ual/02_bake_run.py`) and ships as
@@ -195,6 +229,26 @@ node harness/inspect-glb.mjs <file.glb> --anims       # GLB inventory: clips, sk
 above was checked: `idle`, `jog`, `run`, `sprint`, `slide`, `stun`, `recover`, `jump`,
 `throw`, `kick`, `pass`, `dive`, `celebrate`.
 
+Visual-overhaul harnesses (dev server running; stills go to `shots/game/`):
+
+```bash
+node harness/hud-check.mjs           # ability-chip paint/hit-test, ribbon, tags, live chip clicks
+node harness/cam-check.mjs           # chase / broadcast / kickoff / keeper stills
+node harness/goal-shots.mjs          # goals, nets, goal-mouth dressing, corner flags
+node harness/fx-tune-shots.mjs       # sprint, dodge, charged shot, goal, snow frames
+node harness/keeper-pelvis-check.mjs # keeper pelvis stays standing over 3 s
+node harness/dodge-chip-check.mjs    # SPACE and the HUD DODGE chip both dodge
+node harness/light-shots.mjs         # cel-lighting stills (chase, broadcast, close-up)
+node harness/atmos-shots.mjs         # sky and snowfall stills
+node harness/hud-shots.mjs           # HUD stills in every match state
+```
+
+`hud-check` asserts (21 checks: chip geometry/paint/hit agreement, ribbon lifecycle,
+name-tag backing, menu fallback, live chip clicks, no page errors). `cam-check`, the
+`*shots`, `goal-gameplay`, `beauty*` and `char-turn` scripts write reference frames
+for human review; `light-shader-bench` and `_perf-audit.mjs` / `_perf-optimizer.mjs`
+produce the numeric output quoted in the overhaul doc.
+
 In-page debug API (`window.__STRIKER__`): `simulate(seconds)` fixed-step,
 `setControls()`, `setPhase()`, `setCameraPreset('chase'|'broadcast'|'topdown'|'behindgoal')`,
 `teleportBall/teleportPlayer/giveBall`, `setPaused(bool)` (freeze for an exact screenshot),
@@ -204,14 +258,14 @@ In-page debug API (`window.__STRIKER__`): `simulate(seconds)` fixed-step,
 
 ```
 src/core     config, palette contracts, input, mathx (damp), rng, types
-src/render   cel materials, sky, canvas textures
-src/world    pitch, goals, trees, mountains, clouds, floodlights
-src/players  UAL2 skinned rig + clip state machine, procedural fallback rig
+src/render   cel materials, sky + clouds, canvas textures, sprint snow clods
+src/world    pitch, trees, mountains, banner flags; stadium bowl; goal/corner dressing; weather
+src/players  UAL2 skinned rig + clip state machine, procedural faces/hair/kit detail, fallback rig
 src/soccer   match/entities, player+ball physics, gameplay actions, AI
-src/camera   spring chase rig + broadcast camera
-src/ui       canvas-2D ink HUD, screens, touch controls
-src/audio    synthesized Web Audio (kick/whistle/crowd/...)
-src/fx       pooled particles, ball trail, charge rings
+src/camera   spring chase + keeper stance, adaptive broadcast, kickoff swoop
+src/ui       canvas-2D HUD; DOM menu screens; touch controls
+src/audio    Web Audio synth voices + bundled Mixkit samples
+src/fx       pooled cel FX, ink ball ribbon, ball spin/squash, charge rings
 src/rigLab   animation viewer used by harness/riglab.mjs (rig-lab.html)
-src/main.ts  fixed-step loop, match flow, harness API
+src/main.ts  fixed-step loop, match flow, camera/HUD/FX wiring, harness API
 ```

@@ -17,18 +17,27 @@
              -webkit-touch-callout:none; }
       /* First-run onboarding: a slim strip tucked under the scoreboard so it
          never covers the play area. One tap (or 7 s) dismisses it. */
-      #onboard { position:absolute; left:50%; top:106px; transform:translateX(-50%);
-                 z-index:25; padding:6px 16px 7px; background:rgba(7,9,13,.9); color:#f2f6fb;
-                 border:2px solid #ffc21e; border-radius:10px; text-align:center;
-                 letter-spacing:.06em; font-size:11px; font-weight:800; line-height:1.5;
-                 pointer-events:none; white-space:nowrap;
-                 box-shadow:0 6px 18px rgba(0,0,0,.45);
-                 transition:opacity .35s ease; }
-      #onboard.hidden { opacity:0; }
-      #onboard b { color:#ffc21e; }
-      #onboard small { display:inline-block; margin-left:12px; padding-left:12px;
-                       border-left:1px solid rgba(255,194,30,.4);
-                       font-size:9px; letter-spacing:.18em; color:#93a1b3; }
+      /* The HUD score bug's bottom edge is 108 * clamp(h/810, .62, 1.6) px, so
+         the strip has to clear that at 1080p/1440p too (106px overlapped it). */
+      #onboard { position:absolute; left:50%; top:calc(clamp(66.96px, 13.333vh, 172.8px) + 8px);
+                   transform:translateX(-50%); max-width:92vw;
+                   z-index:25; padding:6px 16px 7px; background:rgba(7,9,13,.9); color:#f2f6fb;
+                   border:2px solid #ffc21e; border-radius:10px; text-align:center;
+                   letter-spacing:.06em; font-size:11px; font-weight:800; line-height:1.5;
+                   pointer-events:none; white-space:nowrap;
+                   box-shadow:0 6px 18px rgba(0,0,0,.45);
+                   transition:opacity .35s ease; }
+        #onboard.hidden { opacity:0; }
+        #onboard b { color:#ffc21e; }
+        #onboard small { display:inline-block; margin-left:12px; padding-left:12px;
+                         border-left:1px solid rgba(255,194,30,.4);
+                         font-size:9px; letter-spacing:.18em; color:#93a1b3; }
+        @media (max-width: 640px) {
+          /* Phones: the keyboard hints are irrelevant — keep only the tap line,
+             one row, tucked between the stamina strip and the radar. */
+          #onboard { top:148px; font-size:0; white-space:nowrap; padding:5px 12px 6px; }
+          #onboard small { display:inline-block; margin-left:0; padding-left:0; border-left:none; font-size:9.5px; letter-spacing:.16em; }
+        }
       /* End-of-run card: season result / daily challenge summary. */
       #runcard { position:absolute; inset:0; display:none; place-items:center; z-index:26;
                  background:rgba(12,8,26,.55); }
@@ -47,7 +56,7 @@
       /* Every other menu screen sits over a dimmed, cooler version of the pitch
          so the dark panels read as foreground. Never applied in gameplay. */
       body.menu-open:not(.menu-showcase) #gl {
-        filter: brightness(0.84) saturate(0.94) contrast(1.05) hue-rotate(-8deg);
+        filter: brightness(0.94) saturate(0.98) contrast(1.04) hue-rotate(-8deg);
         transition: filter 240ms ease;
       }
       body.scorecard-open #gl {
@@ -62,6 +71,7 @@
       body.touch #touch { display:block; }
       /* The DOM menu owns the screen: the touch pads must not show through it. */
       body.touch.menu-open #touch { display:none; }
+      body.touch.scorecard-open #touch { display:none; }
       .tbtn { pointer-events:auto; position:absolute; display:grid; place-items:center; border-radius:50%;
         border:2px solid rgba(255,255,255,.85); color:#fff; font-weight:800; letter-spacing:.06em;
         background:rgba(24,16,48,.55); backdrop-filter: blur(2px); user-select:none; touch-action:none;
@@ -89,6 +99,67 @@
       #k-dive-l { right:196px; bottom:96px; width:64px; height:64px; font-size:10px; background:rgba(14,165,183,.65); }
       #t-cam { left:16px; top:122px; width:52px; height:52px; font-size:10px; border-radius:14px; }
       #t-pause { right:16px; top:122px; width:52px; height:52px; font-size:16px; border-radius:14px; }
+      /* Compact-touch (portrait phones <= 640px). hud.ts mirrors this layout:
+         the 46px CAM/PAUSE row sits at top:132px, the 104x72 mini radar starts
+         at y=188 and the slim stamina strip is centred under the score bug.
+         The pads shrink and drop to the bottom so the centre/right pitch stays
+         readable and the player is no longer buried under the cluster. */
+      @media (orientation: portrait) and (max-width: 640px) {
+        #t-cam, #t-pause { top: 132px; width: 46px; height: 46px; border-radius: 13px; }
+        #t-cam { font-size: 9px; }
+        #t-pause { font-size: 13px; }
+        #t-stick-base { left: 16px; bottom: 66px; width: 112px; height: 112px; }
+        #t-stick-knob { width: 50px; height: 50px; margin: -25px 0 0 -25px; }
+        #t-kick { right: 12px; bottom: 62px; width: 76px; height: 76px; font-size: 14px; }
+        #t-pass { right: 96px; bottom: 62px; width: 54px; height: 54px; font-size: 11px; }
+        #t-sprint { right: 100px; bottom: 124px; width: 46px; height: 46px; font-size: 9.5px; }
+        #t-dribble { right: 156px; bottom: 62px; width: 48px; height: 48px; font-size: 9.5px; }
+        #t-flick { right: 42px; bottom: 148px; width: 48px; height: 48px; font-size: 10px; }
+        #t-tackle { right: 26px; bottom: 204px; width: 48px; height: 48px; font-size: 9.5px; }
+        #t-jump { right: 96px; bottom: 204px; width: 48px; height: 48px; font-size: 10px; }
+        #k-punch { right: 12px; bottom: 62px; width: 76px; height: 76px; font-size: 14px; }
+        #k-throw { right: 96px; bottom: 62px; width: 54px; height: 54px; font-size: 11px; }
+        #k-jump { right: 96px; bottom: 204px; width: 48px; height: 48px; font-size: 10px; }
+        #k-dive-r { right: 26px; bottom: 204px; width: 48px; height: 48px; font-size: 9px; }
+        #k-dive-l { right: 156px; bottom: 62px; width: 48px; height: 48px; font-size: 9px; }
+      }
+      /* Landscape phones: same idea rotated. The right cluster drops below the
+         CAM/PAUSE row (no more JUMP-under-PAUSE at 800x450) and shrinks enough
+         that the centre of the pitch stays clear. */
+      @media (orientation: landscape) and (max-height: 520px) {
+        #t-stick-base { left: 16px; bottom: 68px; width: 104px; height: 104px; }
+        #t-stick-knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+        #t-kick { right: 14px; bottom: 16px; width: 70px; height: 70px; font-size: 13px; }
+        #t-pass { right: 96px; bottom: 16px; width: 52px; height: 52px; font-size: 10.5px; }
+        #t-sprint { right: 100px; bottom: 96px; width: 44px; height: 44px; font-size: 9px; }
+        #t-dribble { right: 156px; bottom: 16px; width: 44px; height: 44px; font-size: 8.5px; }
+        #t-flick { right: 46px; bottom: 150px; width: 44px; height: 44px; font-size: 9.5px; }
+        #t-tackle { right: 20px; bottom: 206px; width: 44px; height: 44px; font-size: 9px; }
+        #t-jump { right: 96px; bottom: 206px; width: 44px; height: 44px; font-size: 9.5px; }
+        #k-punch { right: 14px; bottom: 16px; width: 70px; height: 70px; font-size: 13px; }
+        #k-throw { right: 96px; bottom: 16px; width: 52px; height: 52px; font-size: 10.5px; }
+        #k-jump { right: 96px; bottom: 206px; width: 44px; height: 44px; font-size: 9.5px; }
+        #k-dive-r { right: 20px; bottom: 206px; width: 44px; height: 44px; font-size: 9px; }
+        #k-dive-l { right: 156px; bottom: 16px; width: 44px; height: 44px; font-size: 8.5px; }
+      }
+      /* Short landscape phones (e.g. 844x390, 640x360): tighter pads so the
+         top row still clears the PAUSE button and the bottom clears the stick. */
+      @media (orientation: landscape) and (max-height: 420px) {
+        #t-stick-base { left: 14px; bottom: 70px; width: 92px; height: 92px; }
+        #t-stick-knob { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+        #t-kick { right: 12px; bottom: 10px; width: 62px; height: 62px; font-size: 12px; }
+        #t-pass { right: 80px; bottom: 10px; width: 46px; height: 46px; font-size: 10px; }
+        #t-sprint { right: 90px; bottom: 80px; width: 38px; height: 38px; font-size: 8.5px; }
+        #t-dribble { right: 154px; bottom: 10px; width: 38px; height: 38px; font-size: 8px; }
+        #t-flick { right: 42px; bottom: 80px; width: 38px; height: 38px; font-size: 8.5px; }
+        #t-tackle { right: 98px; bottom: 128px; width: 38px; height: 38px; font-size: 8px; }
+        #t-jump { right: 42px; bottom: 128px; width: 38px; height: 38px; font-size: 8.5px; }
+        #k-punch { right: 12px; bottom: 10px; width: 62px; height: 62px; font-size: 12px; }
+        #k-throw { right: 80px; bottom: 10px; width: 46px; height: 46px; font-size: 10px; }
+        #k-jump { right: 42px; bottom: 128px; width: 38px; height: 38px; font-size: 8.5px; }
+        #k-dive-r { right: 98px; bottom: 128px; width: 38px; height: 38px; font-size: 8px; }
+        #k-dive-l { right: 154px; bottom: 10px; width: 38px; height: 38px; font-size: 8px; }
+      }
     </style>
   </head>
   <body>
@@ -116,7 +187,7 @@
         <div id="boot">Ink Striker</div>
         <div id="onboard" class="hidden">
           <b>W A S D</b> move &nbsp;·&nbsp; <b>MOUSE</b> aim &nbsp;·&nbsp; <b>LMB</b> shoot &nbsp;·&nbsp; <b>RMB</b> pass &nbsp;·&nbsp; <b>SHIFT</b> sprint
-          <small>TAP OR PRESS ANY KEY TO START</small>
+          <small>TAP OR PRESS ANY KEY TO CONTINUE</small>
         </div>
         <div id="runcard"><div class="card"><h2 id="rc-title"></h2><p id="rc-body"></p><div class="hint" id="rc-hint"></div></div></div>
     </div>
