@@ -905,11 +905,11 @@ function renderFrame(dt:number, alpha:number, t:number){
       // behind; the look target is pushed left to park him clear of the card.
       const me = players[HUMAN.id];
       const orbit = t * 0.12;
-      const rad = 4.2;
+      const rad = 3.7;
       const leftX = Math.sin(orbit), leftZ = -Math.cos(orbit);
-      camera.position.set(me.pos.x + Math.cos(orbit) * rad, 2.62 + Math.sin(t * 0.3) * 0.22, me.pos.z + Math.sin(orbit) * rad);
-      camera.lookAt(me.pos.x + leftX * 1.75, 1.0, me.pos.z + leftZ * 1.75);
-      camera.fov = 50;
+      camera.position.set(me.pos.x + Math.cos(orbit) * rad, 2.36 + Math.sin(t * 0.3) * 0.2, me.pos.z + Math.sin(orbit) * rad);
+      camera.lookAt(me.pos.x + leftX * 1.5, 0.96, me.pos.z + leftZ * 1.5);
+      camera.fov = 47;
     }
     camera.updateProjectionMatrix();
   }

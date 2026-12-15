@@ -1054,6 +1054,243 @@
 }
 .im-score .acts > :only-child { grid-column: 1 / -1; }
 
+/* ============================================================================
+   HOME — the "MATCHDAY" hub (`.im-home`)
+
+   The old home was a flat stack of equal rows (status pill, dots, two stats,
+   two white slots, CTA) that read like a settings form. This is a game hub:
+   a matchday ribbon, the DUSK CUP title, a four-node season path with the
+   next kit as the reward node, two mode tiles, one huge KICK OFF button and
+   a quiet loadout row.
+   ========================================================================= */
+.im-home {
+  width: min(544px, 94vw);
+  padding: 13px 18px 11px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(76, 141, 255, 0.22), rgba(76, 141, 255, 0) 56%),
+    radial-gradient(90% 70% at 0% 100%, rgba(255, 194, 30, 0.10), rgba(255, 194, 30, 0) 60%),
+    linear-gradient(180deg, #27313d 0%, #1b2129 30%, #12171d 100%);
+}
+
+/* ---- matchday ribbon ---------------------------------------------------- */
+.hm-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.hm-ribbon {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-display);
+  font-size: 12px; font-weight: 800; letter-spacing: 0.15em;
+  color: #04180b;
+  padding: 3px 11px 4px 9px;
+  border: 2.5px solid #08351a;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--green-hi), var(--green));
+  box-shadow: 0 3px 0 rgba(4, 7, 11, 0.6), 0 0 16px rgba(53, 224, 106, 0.35);
+}
+.hm-live { width: 7px; height: 7px; border-radius: 50%; background: #04180b; animation: hm-blink 1.2s ease-in-out infinite; }
+.hm-bar-sp { flex: 1; }
+.hm-formtag { font-size: 10px; font-weight: 800; letter-spacing: 0.13em; color: var(--muted); white-space: nowrap; }
+@keyframes hm-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes hm-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+/* ---- title block -------------------------------------------------------- */
+.hm-head { margin: 0 0 8px; }
+.hm-kicker { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.hm-kick-lab { font-size: 10px; font-weight: 900; letter-spacing: 0.2em; color: var(--gold); }
+.hm-kick-rule { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255, 194, 30, 0.55), rgba(255, 194, 30, 0)); }
+.hm-title {
+  font-family: var(--font-display);
+  font-size: 46px; line-height: 0.94; font-weight: 800; letter-spacing: 0.005em;
+  color: #ffffff;
+  text-shadow: 0 4px 0 rgba(4, 7, 11, 0.92), 0 0 30px rgba(76, 141, 255, 0.35);
+}
+.hm-title .gold { color: var(--gold); text-shadow: 0 4px 0 rgba(4, 7, 11, 0.92), 0 0 26px rgba(255, 194, 30, 0.45); }
+.hm-sub { margin-top: 4px; font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--muted); }
+
+/* ---- season path -------------------------------------------------------- */
+.hm-track { display: flex; align-items: flex-start; margin: 8px 0 2px; }
+.hm-nodecol { flex: 0 0 54px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.hm-node {
+  width: 36px; height: 36px;
+  display: grid; place-items: center;
+  /* numerals in the grotesque: the pixel face's 2 reads like an 8 at badge size */
+  font-family: 'InkDisplay', ui-rounded, system-ui, sans-serif;
+  font-size: 16px; font-weight: 900;
+  border: 3px solid #0a0716;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2e3a47, #222b36);
+  color: #bfe6ff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+.hm-node.w { background: linear-gradient(180deg, var(--green-hi), #1fbc4a); color: #04310f; box-shadow: 0 0 14px rgba(53, 224, 106, 0.48), inset 0 2px 0 rgba(255, 255, 255, 0.4); }
+.hm-node.l { background: linear-gradient(180deg, #ff9a9a, #d32f2f); color: #ffffff; }
+.hm-node.d { background: linear-gradient(180deg, #a9bccf, #3d4a5a); color: #0f141a; }
+.hm-node.now {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: #3d2a00;
+  box-shadow: 0 0 0 4px rgba(255, 194, 30, 0.24), 0 0 22px rgba(255, 194, 30, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  animation: hm-pulse 1.5s ease-in-out infinite;
+}
+.hm-node.next { opacity: 0.8; }
+.hm-nodelab { font-family: var(--font-display); font-size: 9.5px; font-weight: 800; letter-spacing: 0.1em; color: #8b9db2; }
+.hm-nodelab.w { color: var(--green-hi); }
+.hm-nodelab.l { color: #ff9a9a; }
+.hm-nodelab.now { color: var(--gold); }
+.hm-nodediff { font-size: 8.5px; font-weight: 700; letter-spacing: 0.02em; color: #6d7c8e; white-space: nowrap; }
+.hm-link { flex: 1 1 auto; min-width: 6px; height: 3px; margin-top: 17px; border-radius: 3px; background: rgba(150, 190, 255, 0.16); }
+.hm-link.on { background: linear-gradient(90deg, var(--green), #a6ffc2); box-shadow: 0 0 10px rgba(53, 224, 106, 0.4); }
+
+/* reward node: the next kit still locked behind wins */
+.hm-rewardcol { flex: 0 0 62px; }
+.hm-reward {
+  position: relative;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 3px solid #0a0716;
+  border-radius: 50%;
+  background: #111820;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 0 0 2px rgba(255, 194, 30, 0.16);
+}
+.hm-rew-swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.5); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.hm-rew-tag {
+  position: absolute; bottom: -5px;
+  font-family: var(--font-display); font-size: 7px; font-weight: 800; letter-spacing: 0.1em;
+  color: #3d2a00; background: var(--gold);
+  border: 1.5px solid #0a0716; border-radius: 4px; padding: 0 3px;
+}
+.hm-reward.won { font-size: 22px; background: linear-gradient(180deg, #3a2e12, #1a1407); box-shadow: 0 0 18px rgba(255, 194, 30, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.12); }
+
+/* ---- the big CTA -------------------------------------------------------- */
+.im-cta.hm-kick { margin-top: 8px; padding: 8px 10px 9px; border-radius: 18px; font-size: 30px; letter-spacing: 0.06em; }
+.hm-kick-main { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hm-kick-ico { font-size: 21px; line-height: 1; transform: translateY(-1px); }
+.hm-kick-sub {
+  display: block;
+  font-family: 'InkDisplay', ui-rounded, system-ui, sans-serif;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.13em;
+  margin-top: 1px;
+  opacity: 0.74;
+}
+
+/* ---- mode tiles --------------------------------------------------------- */
+.hm-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
+.hm-tile {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0; min-height: 50px;
+  padding: 5px 8px 6px 7px;
+  border: 3px solid #0a0716;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(52, 64, 80, 0.88), rgba(18, 23, 30, 0.94));
+  color: var(--paper);
+  font: inherit; text-align: left; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(4, 7, 11, 0.62), inset 0 2px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 90ms ease, filter 120ms ease;
+}
+.hm-tile:hover { filter: brightness(1.12); }
+.hm-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(4, 7, 11, 0.62); }
+.hm-tile.daily { border-color: rgba(242, 101, 34, 0.55); }
+.hm-tile.quick { border-color: rgba(76, 141, 255, 0.5); }
+.hm-tile.off { opacity: 0.55; cursor: default; }
+.hm-tile.off:hover { filter: none; }
+.hm-tile-ico {
+  flex: 0 0 auto; width: 30px; height: 30px;
+  display: grid; place-items: center;
+  font-size: 16px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+}
+.hm-tile.daily .hm-tile-ico { background: linear-gradient(180deg, rgba(242, 101, 34, 0.42), rgba(242, 101, 34, 0.12)); border-color: rgba(242, 101, 34, 0.5); }
+.hm-tile.quick .hm-tile-ico { background: linear-gradient(180deg, rgba(76, 141, 255, 0.38), rgba(76, 141, 255, 0.1)); border-color: rgba(76, 141, 255, 0.45); }
+.hm-tile-txt { flex: 1; min-width: 0; }
+.hm-tile-txt b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.15;
+  white-space: nowrap;
+}
+.hm-tile-txt i {
+  display: block;
+  font-style: normal;
+  font-size: 9.5px; font-weight: 600; line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hm-chip {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 8.5px; font-weight: 800; letter-spacing: 0.1em;
+  padding: 3px 6px 4px;
+  border: 2px solid #0a0716;
+  border-radius: 7px;
+}
+.hm-chip.ready { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: #3d2a00; animation: hm-pulse 1.6s ease-in-out infinite; }
+.hm-chip.done { background: #2a3340; color: #93a1b3; }
+.hm-chip.go { background: linear-gradient(180deg, #7db0ff, #3b78e6); color: #03163a; }
+
+/* ---- loadout ------------------------------------------------------------ */
+.hm-loadout { margin-top: 9px; }
+.hm-load-lab { font-size: 9px; font-weight: 900; letter-spacing: 0.18em; color: #7c8b9d; margin-bottom: 4px; }
+.hm-slots { margin: 0; gap: 8px; }
+.im-slot.hm-slot {
+  min-height: 42px;
+  padding: 4px 8px;
+  gap: 7px;
+  border: 3px solid rgba(150, 190, 255, 0.24);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(52, 64, 80, 0.9), rgba(18, 23, 30, 0.94));
+  color: var(--paper);
+  box-shadow: 0 3px 0 rgba(4, 7, 11, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.1);
+}
+.im-slot.hm-slot .swatch { width: 24px; height: 24px; border-radius: 7px; }
+.im-slot.hm-slot .txt b { font-size: 12.5px; }
+.im-slot.hm-slot .txt i { font-size: 8.5px; letter-spacing: 0.14em; color: #7f8ea0; }
+.hm-chev { margin-left: auto; color: #6d7c8e; font-size: 16px; font-weight: 800; line-height: 1; }
+
+/* ---- footnote ----------------------------------------------------------- */
+.hm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; min-height: 18px; }
+.hm-link {
+  background: none; border: none; padding: 2px 0;
+  font: inherit; font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+  color: #9fb0c4; cursor: pointer;
+  text-decoration: underline dotted rgba(159, 176, 196, 0.45);
+}
+.hm-link:hover { color: #ffffff; }
+.hm-form { font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; color: #6d7c8e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-controls { max-height: 190px; overflow-y: auto; margin-top: 4px; }
+
+/* home scrim: keep the hero lit like the kit locker, darken the card side */
+.im.home .im-scrim {
+  background:
+    radial-gradient(ellipse 38% 62% at 27% 58%, rgba(255, 236, 190, 0.16) 0%, rgba(255, 236, 190, 0) 64%),
+    radial-gradient(ellipse 66% 58% at 72% 38%, rgba(20, 96, 150, 0.22) 0%, rgba(6, 10, 16, 0) 72%),
+    linear-gradient(to left, rgba(6, 10, 16, 0.6) 0%, rgba(6, 10, 16, 0.18) 46%, rgba(6, 10, 16, 0) 70%),
+    linear-gradient(to bottom, rgba(6, 10, 16, 0.55), rgba(6, 10, 16, 0.14) 46%, rgba(6, 10, 16, 0.55));
+}
+
+@media (max-width: 640px), (max-height: 560px) {
+  .im-home { padding: 11px 12px 10px; }
+  .hm-title { font-size: 36px; }
+  .hm-sub { font-size: 10.5px; }
+  .hm-nodecol { flex-basis: 44px; }
+  .hm-node { width: 30px; height: 30px; font-size: 13px; border-width: 2.5px; }
+  .hm-nodelab { font-size: 8.5px; }
+  .hm-nodediff { font-size: 8px; }
+  .hm-rewardcol { flex-basis: 52px; }
+  .hm-reward { width: 38px; height: 38px; }
+  .hm-rew-swatch { width: 22px; height: 22px; }
+  .hm-link { margin-top: 14px; }
+  .im-cta.hm-kick { font-size: 25px; padding: 7px 8px 8px; }
+  .hm-kick-sub { font-size: 9.5px; letter-spacing: 0.1em; }
+  .hm-modes { grid-template-columns: 1fr; gap: 7px; margin-top: 8px; }
+  .hm-tile { min-height: 44px; padding: 4px 8px; }
+  .hm-tile-txt b { font-size: 12px; }
+  .hm-tile-txt i { font-size: 9px; }
+  .hm-loadout { margin-top: 8px; }
+  .im-slot.hm-slot { min-height: 40px; padding: 3px 7px; }
+  .im-slot.hm-slot .txt b { font-size: 11.5px; }
+  .hm-foot { margin-top: 6px; }
+  .hm-form { font-size: 8.5px; }
+}
+
 /* ---- responsive --------------------------------------------------------- */
 @media (max-width: 1100px) {
   .im-brand .b1, .im-brand .b3 { font-size: 46px; -webkit-text-stroke-width: 7px; }

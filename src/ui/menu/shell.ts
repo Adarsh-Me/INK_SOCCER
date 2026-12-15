@@ -227,6 +227,7 @@ export class MenuShell {
     // The kit locker frames a live character on the left, so it gets a lighter
     // scrim and its own spotlight instead of the standard menu dimming.
     this.root.classList.toggle('showcase', id === 'kit');
+    this.root.classList.toggle('home', id === 'home');
     document.body.classList.toggle('menu-showcase', id === 'kit');
     // The touch controls sit at z 20, under this layer (z 22) but still visible
     // through the scrim: hide them outright while the menu owns the screen.
@@ -239,6 +240,7 @@ export class MenuShell {
     this.current = null;
     this.root.classList.remove('open');
     this.root.classList.remove('showcase');
+    this.root.classList.remove('home');
     document.body.classList.remove('menu-showcase');
     document.body.classList.remove('menu-open');
     for (const btn of this.tabButtons.values()) btn.classList.remove('active');
